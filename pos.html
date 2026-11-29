@@ -3919,7 +3919,6 @@ function renderVarMgr(){
     var lb=el('span',{class:'u'},sizeLabel(v.size||'')+(add?' · 추가한 옵션':chg?' · 바꿈':''));
     row.appendChild(sz);row.appendChild(ty);row.appendChild(co);row.appendChild(lb);
     row.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'edit'},'변경'));
-    if(chg)row.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'undo'},'↺ 원래대로'));
     if(/[,，\/、]/.test(v.color||''))row.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'split',title:'쉼표·슬래시로 묶인 색상을 옵션 하나씩으로 나눠요'},'색상별로 나누기'));
     var del=el('button',{class:'btn outl sm',type:'button','data-vact':'del',style:'color:#e5252a'},'삭제');row.appendChild(del);
     box.appendChild(row);
