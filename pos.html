@@ -3916,14 +3916,13 @@ function renderVarMgr(){
     var ty=el('input',{class:'pin',maxlength:'12','aria-label':'타입',placeholder:'타입(E·N·T…)',style:'width:110px;text-align:left'});ty.value=v.type||'';
     var co=el('input',{class:'pin',maxlength:'20','aria-label':'색상·옵션',placeholder:'색상·옵션',style:'width:130px;text-align:left'});co.value=v.color||'';
     var chg=!!(SET.vedit&&SET.vedit[v.code]),add=(SET.vadd||[]).some(function(a){return a.code===v.code});
-    var lb=el('span',{class:'u'},sizeLabel(v.size||'')+(add?' · 추가한 옵션':chg?' · 바꿈':''));
+    var lb=el('span',{class:'u'},sizeLabel(v.size||'')+(add?' · 추가한 옵션':''));
     row.appendChild(sz);row.appendChild(ty);row.appendChild(co);row.appendChild(lb);
     row.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'edit'},'변경'));
     if(/[,，\/、]/.test(v.color||''))row.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'split',title:'쉼표·슬래시로 묶인 색상을 옵션 하나씩으로 나눠요'},'색상별로 나누기'));
     var del=el('button',{class:'btn outl sm',type:'button','data-vact':'del',style:'color:#e5252a'},'삭제');row.appendChild(del);
     box.appendChild(row);
   });
-  if(SET.vorder&&SET.vorder[cur.oid]){var rb=el('div',{class:'adj','data-vreset':'1',style:'margin:2px 0 6px'});rb.appendChild(el('button',{class:'btn outl sm',type:'button','data-vact':'vreset'},'↺ 기본 순서로 되돌리기'));box.appendChild(rb)}
   Object.keys(SET.vedit||{}).forEach(function(c){
     var x=SET.vedit[c];if(!x||!x.del||x.oid!==cur.oid)return;
     var r=el('div',{class:'adj','data-vcode':c,style:'gap:6px;margin-bottom:6px;opacity:.75'});
