@@ -2787,7 +2787,7 @@ function renderProdPane(){
     +'<section class="sh-sec"><h4>사진·제품 설정 클라우드 동기화 (모든 기기에서 보기)</h4><p class="hint">사진은 기기마다 따로 저장돼서 PC에서 넣은 사진이 아이패드에는 안 보여요. 회사 저장소(비공개)에 올려 두면 모든 기기가 열 때 자동으로 받아 가요. 올라가는 것: 사진, 상세페이지, 슬라이드 순서, 옵션 순서·이름·설명, 제품 삭제·숨김, 가격 수정, 메뉴 설정, 할인·결제 설정 (상담 기록·장바구니·비밀번호는 안 올라가요).</p>'
     +'<p class="hint">쓰기 토큰이 저장된 기기는 사진·제품 설정을 <b>자동으로 올리고 받아요</b>(어느 기기에서 고치든 모든 기기가 같아져요). 읽기 토큰만 있는 기기는 받기만 해요.</p>'
     +'<p class="hint" id="cloudInfo">'+esc(cloudInfoText())+'</p>'
-    +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn" type="button" data-pp="cloudsync">지금 동기화</button><button class="btn outl" type="button" data-pp="cloudall">이 기기의 사진·설정 전부 올리기</button><button class="btn outl" type="button" data-pp="cloudforce">클라우드와 똑같이 맞추기(받기 우선)</button></div></section>'
+    +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn" type="button" data-pp="cloudsync">지금 동기화</button><button class="btn outl" type="button" data-pp="cloudall">이 기기의 사진·설정 전부 올리기</button><button class="btn outl" type="button" data-pp="cloudcheck">연결·토큰 점검</button><button class="btn outl" type="button" data-pp="cloudforce">클라우드와 똑같이 맞추기(받기 우선)</button></div></section>'
     +'<section class="sh-sec"><h4>연결 안 된 사진 점검</h4><p class="hint">저장해 둔 사진인데 화면에 안 보일 때 눌러 보세요. 제품 이름이 바뀌어(타입 묶기·합치기·가격표 교체 등) 연결이 끊긴 사진을 찾아서, 가까운 제품에 다시 이어 줘요(사진 파일은 그대로 두고 연결 이름만 옮겨요).</p><div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="orph">사진 점검하기</button></div><ul class="mlist" id="orphList"></ul></section>'
     +'<section class="sh-sec"><h4>사진 백업</h4><p class="hint">사진은 이 기기에만 저장돼요. 다른 태블릿으로 옮기거나 기기를 바꿀 때 백업 파일을 내보내 그 기기에서 불러와요. 예전 POS의 사진 백업 파일도 불러올 수 있어요. 지금 사진 '+PHOTO.size+'장.</p>'
     +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="phexp">백업 내보내기</button><label class="btn outl" style="cursor:pointer"><input type="file" id="phImp" accept="application/json,.json" hidden>백업 불러오기</label></div></section>'
@@ -2887,6 +2887,7 @@ $('prodPane').addEventListener('click',function(e){
     if(sw0){sw0.postMessage({type:'pos-precache'});toast('오프라인용 파일을 받는 중이에요…')}else{toast('아직 준비 중이에요. 이 화면을 한 번 새로고침한 뒤 다시 눌러 주세요')}
     setTimeout(offCheck,3000);
   }
+  else if(a==='cloudcheck'){cloudCheck()}
   else if(a==='cloudforce'){
     var cf0=cloudCfg();if(!cf0.repo||!(cf0.rt||cf0.wt)){toast('저장소·토큰이 없어요');return}
     if(confirm('이 기기를 클라우드와 똑같이 맞춰요. 이 기기에서만 바꾼 설정과 클라우드에 없는 사진은 지워져요. 계속할까요?')){
@@ -3836,6 +3837,33 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 setInterval(function(){if(document.getElementById('offInfo'))offCheck()},4000);
 window.addEventListener('online',function(){offCheck();try{cloudStatus('인터넷이 다시 연결됐어요 · 동기화를 이어가요');cloudTick()}catch(e){}});
 window.addEventListener('offline',function(){offCheck();try{cloudBadge()}catch(e){}});
+
+/* ───── 토큰·연결 점검: 이 기기에 저장된 저장소 주소와 토큰이 실제로 되는지 하나씩 확인해요(쓰기는 작은 파일을 만들었다 지워서 확인) ───── */
+function cloudCheck(){
+  var out=[],c=cloudCfg(),say=function(ok,t){out.push((ok===true?'✅ ':ok===false?'❌ ':'ℹ️ ')+t)};
+  function show(){var e=document.getElementById('cloudInfo');if(e){e.style.whiteSpace='pre-line';e.textContent=out.join('\n')}}
+  function why(st){return st===401?'토큰이 틀렸거나 만료됐어요(새 토큰을 만들어 다시 저장해 주세요)':st===403?'권한이 부족해요(저장소 접근과 Contents 읽기/쓰기 권한을 확인해 주세요)':st===404?'저장소 주소가 틀렸거나 이 토큰이 그 저장소에 접근할 수 없어요':'응답 '+st}
+  if(!navigator.onLine){say(false,'지금 인터넷이 연결돼 있지 않아요. 연결된 뒤에 다시 눌러 주세요');show();return Promise.resolve()}
+  if(!c.repo){say(false,'저장소 주소가 없어요 (앱 설정 > 작업 폴더 불러오기에 예: linus707/SOLAMEN 저장)');show();return Promise.resolve()}
+  say(true,'저장소 주소: '+c.repo);say(null,'읽기 토큰 '+(c.rt?'저장됨':'없음')+' · 쓰기 토큰 '+(c.wt?'저장됨':'없음'));
+  out.push('점검 중…');show();
+  var chain=Promise.resolve();
+  function step(f){chain=chain.then(f)}
+  step(function(){out.pop();return fetch('https://api.github.com/repos/'+c.repo,{headers:{Authorization:'Bearer '+(c.rt||c.wt),Accept:'application/vnd.github+json'}}).then(function(r){
+    say(r.ok,'읽기: 저장소 열기 '+(r.ok?'정상':why(r.status)));return r.ok}).catch(function(){say(false,'읽기: GitHub에 연결하지 못했어요(인터넷·방화벽 확인)');return false})});
+  step(function(ok){if(!ok){show();throw 'stop'}
+    return cloudGetManifest().then(function(mf){var n=Object.keys(mf.data.photos||{}).length;say(true,'사진 목록(index.json) 읽기 정상 · 클라우드 사진 '+n+'장'+(mf.data.cfg?' · 설정 있음':''))}).catch(function(e){say(false,'사진 목록 읽기 실패: '+(e&&e.message||e))})});
+  step(function(){
+    if(!c.wt){say(null,'쓰기 토큰이 없어서 올리기는 안 돼요(받기만 가능). 올리려면 앱 설정 > 지시함 연결에 쓰기 토큰을 저장해 주세요');return}
+    return cloudEnsureBranch().then(function(){
+      var path=CLOUD.dir+'/_연결점검.txt',body={message:'POS 연결 점검',content:utf8b64('check '+Date.now()),branch:CLOUD.br};
+      return ghFetch('/contents/'+encodeURI(path),{method:'PUT',body:JSON.stringify(body)},true).then(function(r){
+        if(!r.ok){say(false,'쓰기: 파일 올리기 '+why(r.status));return}
+        return r.json().then(function(j){return ghFetch('/contents/'+encodeURI(path),{method:'DELETE',body:JSON.stringify({message:'POS 연결 점검 정리',sha:j.content.sha,branch:CLOUD.br})},true)}).then(function(d){say(true,'쓰기: 올리기·지우기 정상 → 이 기기에서 사진·설정을 올릴 수 있어요'+(d&&!d.ok?' (점검 파일 삭제만 실패: _연결점검.txt를 직접 지워도 돼요)':''))})});
+    }).catch(function(e){say(false,'쓰기: '+(e&&e.message||e))})});
+  step(function(){var m=cloudMeta();say(null,'마지막 동기화: '+(m.last?new Date(m.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'기록 없음')+(m.lastMsg?' · '+m.lastMsg:''));show()});
+  return chain.catch(function(e){if(e!=='stop'){say(false,'점검 중 오류: '+(e&&e.message||e));show()}});
+}
 function clipImages(e){ // 붙여넣기에서 사진 꺼내기(사파리는 files가 비고 items에만 들어 있을 때가 있어요)
   var cd=e.clipboardData,out=[];if(!cd)return out;
   Array.prototype.forEach.call(cd.files||[],function(f){if(/^image\//.test(f.type))out.push(f)});
