@@ -911,7 +911,7 @@ async function startNow(tid){
     let sha;try{const g=await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(br)}`,{headers:H});if(g.ok)sha=(await g.json()).sha}catch{}
     const body=`# 시작 요청\n- 번호: ${fid}\n- 담당: ${x.who}\n- 시각: ${new Date().toISOString()}\n- 보낸이: 대표(리노) · 앱 시작 버튼\n`;
     const r=await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}`,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:`시작 요청 ${fid}: ${x.who}`,content:b64enc(body),branch:br,...(sha?{sha}:{})})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")":(j.message||"저장하지 못했어요 ("+r.status+")"))}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")":(j.message||"저장하지 못했어요 ("+r.status+")"))}
     x.startAt=Date.now();x.u=Date.now();const ph=x.ct&&D.contents.find(c=>c.id===x.ct);if(ph&&!ph.body)ph.memo=`${x.who} 시작 요청 ${stampHM(x.startAt)} · 1~2분 안에 일을 시작해요`;
     save();render(true);toast("시작 요청을 보냈어요 · "+x.who+"이(가) 곧 일을 시작해요");
   }catch(e){alert("시작 요청을 보내지 못했어요: "+(e.message||e))}
@@ -1989,7 +1989,7 @@ async function refreshAgents(){
   if(!CFG.repoToken||!repoOk(repo)){alert("먼저 설정의 'Linus Company 작업 폴더 불러오기'에서 저장소와 읽기 전용 토큰을 저장해 주세요");return}
   try{
     const r=await ghRepo(`/repos/${repo}/contents/tools/staff_registry.json?ref=${encodeURIComponent(br)}`);
-    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===404?"tools/staff_registry.json 을 찾지 못했어요":"읽지 못했어요 ("+r.status+")");
+    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===404?"tools/staff_registry.json 을 찾지 못했어요":"읽지 못했어요 ("+r.status+")");
     /* 상시 직원(staff) + 호출형 팀원(specialists: 세움·다온·나루·하린 …)을 함께 읽어요 */
     const reg=JSON.parse(b64text((await r.json()).content)),st=(reg.staff||[]).concat((reg.specialists||[]).filter(x=>x&&x.emp_id&&x.name).map(x=>({stage:1,...x})));
     if(!st.length)throw new Error("직원 목록이 비어 있어요");
@@ -2055,7 +2055,7 @@ async function inboxWhy(){
   const H={Authorization:"Bearer "+W,Accept:"application/vnd.github+json"},api=u=>fetch("https://api.github.com"+u,{headers:H});
   try{
     const u=await api("/user");
-    if(u.status===401)return "❌ 토큰이 올바르지 않거나 만료됐어요 (401). GitHub에서 새 토큰을 만들어 다시 저장해 주세요.";
+    if(u.status===401)return "❌ 토큰이 올바르지 않거나 만료됐어요 (401).\n→ 고치는 법: GitHub 로그인 › 프로필 › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token\n   ① Repository access: Only select repositories › "+(repo.split("/")[1]||"SOLAMEN")+"\n   ② Permissions › Repository permissions › Contents: Read and write\n   ③ Expiration: 가능한 길게(예: 1년)\n   ④ 만든 토큰(github_pat_…)을 복사해 이 앱 설정 › 지시함 연결에 저장\n(토큰은 만들 때 한 번만 보여요. 채팅에는 붙여 넣지 마세요)";
     const r=await api(`/repos/${repo}`);
     if(r.status===404||r.status===403)return `❌ 이 토큰은 ${repo} 저장소를 볼 수 없어요 (${r.status}).\n→ 토큰 만들 때 Repository access를 「Only select repositories → ${repo.split("/")[1]||"SOLAMEN"}」로 골랐는지, 저장소 소유 계정(${repo.split("/")[0]})으로 로그인해서 만들었는지 확인해 주세요. 저장소 이름 철자도 확인해 주세요.`;
     if(!r.ok)return "⚠️ 저장소를 확인하지 못했어요 ("+r.status+"). 잠시 뒤 다시 해 보세요.";
@@ -2081,7 +2081,7 @@ async function sendInbox(id){
   try{
     const r=await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI("지시/"+fid+".md")}`,{method:"PUT",headers:{Authorization:"Bearer "+CFG.repoWToken,Accept:"application/vnd.github+json","Content-Type":"application/json"},
       body:JSON.stringify({message:`지시 ${fid}: ${x.who} — ${x.title.slice(0,50)}`,content:b64enc(instrMd(x)),branch:br})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")"+(j.message?" · GitHub 응답: "+String(j.message).slice(0,160):""):r.status===422?"같은 번호의 지시가 이미 있어요":(j.message||"저장하지 못했어요 ("+r.status+")"))}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")"+(j.message?" · GitHub 응답: "+String(j.message).slice(0,160):""):r.status===422?"같은 번호의 지시가 이미 있어요":(j.message||"저장하지 못했어요 ("+r.status+")"))}
     x.inbox=1;x.as="sent";x.u=Date.now();save();render();
     toast(/^수정 요청/.test(x.title)?"수정 지시를 보냈어요 · "+x.who+((c=>c>=0&&c<11172&&c%28)(x.who.charCodeAt(x.who.length-1)-44032)?"이":"가")+" 바로 착수해요 (보통 1~3분)":"지시함에 저장했어요 · 바로 시키려면 ‘⚡ 지금 바로 실행’, 아니면 다음 정기 확인(매일 08:00)에 착수해요");
   }catch(e){const why=/40[134]/.test(String(e.message||e))?"\n\n🔎 원인 점검\n"+await inboxWhy():"";alert("지시함에 보내지 못했어요: "+(e.message||e)+why+"\n\n(‘지시문 복사’나 ‘이 직원만 깨우기’로 직접 전달할 수도 있어요)")}
@@ -2769,7 +2769,7 @@ async function saveInboxToken(){if(connGuard())return;
   if(/^ghp_/.test(tk)&&!confirm("이 토큰(ghp_…)은 권한이 넓어요. Linus Company 저장소 하나만, Contents: Read and write로 만든 토큰(github_pat_…)을 권해요. 그래도 계속할까요?"))return;
   try{
     const r=await fetch("https://api.github.com/repos/"+repo,{headers:{Authorization:"Bearer "+tk,Accept:"application/vnd.github+json"}});
-    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===404?"저장소를 찾지 못했어요(토큰이 이 저장소를 가리키는지 확인)":"확인하지 못했어요 ("+r.status+")");
+    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===404?"저장소를 찾지 못했어요(토큰이 이 저장소를 가리키는지 확인)":"확인하지 못했어요 ("+r.status+")");
     const j=await r.json();
     if(j.permissions&&!j.permissions.push)throw new Error("이 토큰에는 쓰기 권한이 없어요. Contents를 Read and write로 만들어 주세요");
     CFG.repoWToken=tk;saveCfg();sdClear("iwt");render();toast("지시함에 연결했어요");
@@ -3845,7 +3845,7 @@ async function mUpload(batch,list){
     const f=list[i].f,name=(i+1)+"_"+mSafeName(f.name),path="지시/첨부/"+String(batch).replace(/[^\w-]/g,"")+"/"+name;
     const r=await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}`,{method:"PUT",headers:{Authorization:"Bearer "+CFG.repoWToken,Accept:"application/vnd.github+json","Content-Type":"application/json"},
       body:JSON.stringify({message:`첨부 ${batch}: ${name.slice(0,50)}`,content:await fileB64(f),branch:br})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(f.name+" — "+(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")"+(j.message?" · GitHub 응답: "+String(j.message).slice(0,160):""):(j.message||"저장하지 못했어요 ("+r.status+")")))}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(f.name+" — "+(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===403||r.status===404?"쓰기 권한이 없거나 저장소/브랜치를 찾지 못했어요 ("+r.status+")"+(j.message?" · GitHub 응답: "+String(j.message).slice(0,160):""):(j.message||"저장하지 못했어요 ("+r.status+")")))}
     out.push({name:String(f.name||name).slice(0,80),path,size:f.size,type:f.type||""});
   }
   return out;
@@ -4231,7 +4231,7 @@ async function loadSkills(){
   setSync("🧩 스킬 읽는 중…");
   try{
     const r=await ghRepo(`/repos/${repo}/git/trees/${encodeURIComponent(br)}?recursive=1`);
-    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요":r.status===404?"저장소나 브랜치를 찾지 못했어요":"읽지 못했어요 ("+r.status+")");
+    if(!r.ok)throw new Error(r.status===401?"토큰이 올바르지 않거나 만료됐어요 (401)":r.status===404?"저장소나 브랜치를 찾지 못했어요":"읽지 못했어요 ("+r.status+")");
     const tree=await r.json(),g={};
     (tree.tree||[]).forEach(e=>{
       if(e.type!=="blob")return;
