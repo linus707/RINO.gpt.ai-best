@@ -3109,8 +3109,8 @@ window.addEventListener("resize",()=>{try{posFit()}catch{}});
   function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch{}peek=m==="auto"; /* 자동 숨김은 켜자마자 잠깐 보였다가 사라져요 */apply();arm()}
   function open(){if(mode==="show")return;peek=true;apply();arm()}
   tab.addEventListener("click",open);
-  /* 마우스를 왼쪽 가장자리에 대면 열려요 */
-  document.addEventListener("mousemove",e=>{if(mode!=="show"&&!peek&&wide()&&e.clientX<=6)open()});
+  /* 자동 숨김일 때만 마우스를 왼쪽 가장자리에 대면 열려요. 숨김은 ▶ 아이콘을 누를 때까지 그대로 숨겨 둬요 */
+  document.addEventListener("mousemove",e=>{if(mode==="auto"&&!peek&&wide()&&e.clientX<=6)open()});
   box.addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)});
   const d=document.getElementById("drawer");
   if(d){["pointermove","pointerdown","touchstart"].forEach(ev=>d.addEventListener(ev,()=>{if(peek)arm()},{passive:true}));
