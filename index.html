@@ -1098,7 +1098,9 @@ function setBrandUrl(tag,v){
 const views={
 home(){
   const t=today();
-  return `${isGlass()&&isAdmin()?gHome():`<div class="hero idn"><div><div class="sub">Linus Company</div></div></div>`}
+  /* 글라스 홈(관리자)은 위치 표시 무대만 보여요. 브랜드 소개·미수금·할 일·일정·디데이·공지 카드는 빼고, 각 메뉴에서 봐요 */
+  if(isGlass()&&isAdmin())return `${gHome()}${acctHomeCard()}${syncCard()}`;
+  return `<div class="hero idn"><div><div class="sub">Linus Company</div></div></div>
   ${acctHomeCard()}${syncCard()}
   <div class="card idcard"><div class="body"><div class="idl">Linus personal academy</div>
   <div class="idt">A little comfort for your everyday — 지친 하루에 작은 위로를 가치로 하는 브랜드 컴퍼니</div>
