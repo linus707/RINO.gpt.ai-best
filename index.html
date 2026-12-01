@@ -133,6 +133,23 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 /* 입력 */
 input,select,textarea{width:100%;background:var(--fill);border:0;border-radius:10px;padding:11px 12px;font-size:16px;outline:0;transition:box-shadow .15s}
 input::placeholder,textarea::placeholder{color:var(--mut)}
+.prc-wrap{overflow:auto;max-height:72vh;border:.5px solid var(--sep);border-radius:12px;background:var(--bg)}
+.prct{border-collapse:separate;border-spacing:0;width:100%;min-width:800px;font-size:14px}
+.prct th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-size:12px;color:var(--mut);font-weight:700;padding:9px 6px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.prct td{padding:0 2px;border-bottom:.5px solid var(--sep)}
+.prct tbody tr:hover td{background:var(--fill2)}
+.prct .r{text-align:right}
+.prct th:first-child,.prct td:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+.prct th:first-child{z-index:3}
+.prct input.pc{width:100%!important;height:auto!important;background:transparent!important;border:0!important;border-radius:6px!important;padding:9px 6px!important;font-size:14px!important;min-width:0;box-shadow:none!important}
+.prct input.pc:hover{background:var(--fill2)!important}
+.prct input.pc:focus{background:var(--fill)!important;box-shadow:0 0 0 2px rgba(200,85,61,.45)!important}
+.prct input.n{text-align:right;font-variant-numeric:tabular-nums}
+.prct td.d{text-align:right;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prct td.d.neg{color:var(--red)}
+.prct td.x{width:40px;text-align:center}
+.prct .c-nm{width:190px;min-width:170px}.prct .c-cd{width:84px}.prct .c-ct{width:92px}.prct .c-n{width:98px}.prct .c-d{width:82px}
+.prct td:first-child{border-right:.5px solid var(--sep)}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(200,85,61,.3)}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
 input[type=range]{padding:0;height:28px;accent-color:var(--accent);background:transparent;box-shadow:none}
@@ -1887,27 +1904,52 @@ function prcImport(){
 function prcEdit(id){
   const x=id?D.prices.find(q=>q.id===id):{name:"",price:"",cost:"",cat:"",memo:""};if(!x)return;
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="제품"><div class="row"><b class="grow" style="font-size:18px">${id?"제품 고치기":"＋ 제품 추가"}</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
-  <div class="form" style="border:0;padding:0"><input id="pn" maxlength="80" placeholder="제품명" value="${esc(x.name)}"><input id="pc" placeholder="분류 (선택, 예: 매트리스)" value="${esc(x.cat||"")}">
-  <label class="m">판매가 (원)<input id="pp" type="number" min="0" inputmode="numeric" value="${esc(x.price)}"></label><label class="m">회사에 납부할 단가 (원)<input id="pk" type="number" min="0" inputmode="numeric" value="${esc(x.cost||"")}"></label>
+  <div class="form" style="border:0;padding:0"><input id="pn" maxlength="80" placeholder="제품명" value="${esc(x.name)}"><input id="pc" placeholder="분류 (선택, 예: 매트리스)" value="${esc(x.cat||"")}"><input id="pcd" maxlength="30" placeholder="코드 (선택)" value="${esc(x.code||"")}">
+  <label class="m">판매가 (원)<input id="pp" type="number" min="0" inputmode="numeric" value="${esc(x.price)}"></label><label class="m">출고가 (원, 비우면 공급가×1.1)<input id="po" type="number" min="0" inputmode="numeric" value="${esc(x.out||"")}"></label><label class="m">공급가 · 회사에 납부할 단가 (원)<input id="pk" type="number" min="0" inputmode="numeric" value="${esc(x.cost||"")}"></label>
   <button class="btn" onclick="prcSave('${id||""}')">저장</button></div></div>`;
   $("#modal").classList.add("open");
 }
 function prcSave(id){
   const name=$("#pn").value.trim().slice(0,80),price=Math.round(+$("#pp").value||0);if(!name||price<=0){alert("제품명과 판매가를 입력해 주세요");return}
-  const cost=Math.max(0,Math.round(+$("#pk").value||0)),rec={name,cat:$("#pc").value.trim().slice(0,20),price,cost,out:cost?Math.round(cost*1.1):0};
+  const cost=Math.max(0,Math.round(+$("#pk").value||0)),rec={name,cat:$("#pc").value.trim().slice(0,20),code:$("#pcd").value.trim().slice(0,30),price,cost,out:Math.max(0,Math.round(+$("#po").value||0))||(cost?Math.round(cost*1.1):0)};
   if(id){const x=D.prices.find(q=>q.id===id);if(x)Object.assign(x,rec)}else D.prices.push({id:uid(),...rec});
   closeModal();save();render();
 }
 function prcDel(id){if(dataGuard())return;if(!isAdmin()||!confirm("이 제품을 단가표에서 지울까요?"))return;D.prices=D.prices.filter(x=>x.id!==id);save();render()}
 function prcClear(){if(dataGuard())return;if(!isAdmin()||!confirm(`단가표 ${D.prices.length}개를 모두 지울까요? (장부 기록은 그대로예요)`))return;D.prices=[];save();render()}
+const prcFmt=n=>n>0?Number(n).toLocaleString("ko-KR"):"";
+function prcDiff(x){const d=(+x.price||0)-(+x.cost||0),has=+x.cost>0&&+x.price>0;return{t:has?d.toLocaleString("ko-KR"):"-",p:has?(Math.round(d/x.price*1000)/10)+"%":"-",neg:has&&d<0}}
+function prcRow(x){
+  const d=prcDiff(x),t=(c,cls,v,ph)=>`<td><input class="pc ${cls}" data-c="${c}" value="${esc(v)}" ${cls==="n"?'inputmode="numeric" ':""}placeholder="${ph||""}" onchange="prcCell(this)" onkeydown="prcKey(event)" onfocus="this.select()"></td>`;
+  return `<tr data-id="${esc(x.id)}">${t("name","",x.name)}${t("code","",x.code||"","-")}${t("cat","",x.cat||"","-")}${t("price","n",prcFmt(x.price))}${t("out","n",prcFmt(x.out),"-")}${t("cost","n",prcFmt(x.cost),"-")}<td class="d${d.neg?" neg":""}" data-d="t">${d.t}</td><td class="d${d.neg?" neg":""}" data-d="p">${d.p}</td><td class="x"><button class="icon del" style="width:28px;height:28px" onclick="prcDel('${esc(x.id)}')" aria-label="삭제">✕</button></td></tr>`;
+}
+/* 칸을 고치면 그 자리에서 바로 저장해요(화면 순서는 다시 그릴 때 정렬돼요). 공급가를 고치면 출고가가 비었거나 '공급가×1.1' 그대로였을 때만 같이 맞춰요 */
+function prcCell(el){
+  const tr=el.closest("tr"),x=D.prices.find(q=>q.id===tr.dataset.id);if(!x)return;
+  const c=el.dataset.c;
+  if(c==="name"){const v=el.value.trim().slice(0,80);if(!v){el.value=x.name;toast("제품명은 비울 수 없어요");return}x.name=v;el.value=v}
+  else if(c==="code"||c==="cat"){const v=el.value.trim().slice(0,c==="code"?30:20);x[c]=v;el.value=v}
+  else{
+    const n=Math.max(0,prcNum(el.value));
+    if(c==="price"&&n<=0){el.value=prcFmt(x.price);toast("판매가는 0보다 커야 해요");return}
+    if(c==="cost"){const oc=+x.cost||0,auto=!(+x.out)||Math.round(oc*1.1)===+x.out;x.cost=n;if(auto){x.out=n?Math.round(n*1.1):0;const o=tr.querySelector('[data-c="out"]');if(o)o.value=prcFmt(x.out)}}
+    else x[c]=n;
+    el.value=prcFmt(n);
+    const d=prcDiff(x);tr.querySelectorAll("td.d").forEach(td=>{td.textContent=d[td.dataset.d];td.classList.toggle("neg",d.neg)});
+  }
+  save();toast("저장했어요");
+}
+function prcKey(e){
+  if(e.key!=="Enter")return;e.preventDefault();
+  const el=e.target,tr=el.closest("tr"),nx=e.shiftKey?tr.previousElementSibling:tr.nextElementSibling;
+  el.blur();if(nx){const i=nx.querySelector(`[data-c="${el.dataset.c}"]`);if(i)i.focus()}
+}
 function prcView(){
   /* 제품이 수천 개라 한 번에 다 그리면 화면이 멈춰요. 100개씩만 그리고 '더 보기'로 늘려요. */
   const q=prcQ.trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean),all=D.prices.filter(x=>!terms.length||terms.every(t=>((x.code||"")+" "+x.name+" "+(x.cat||"")).toLowerCase().includes(t))).sort((a,b)=>(a.cat||"").localeCompare(b.cat||"","ko")||a.name.localeCompare(b.name,"ko")),rows=all.slice(0,prcLim);
   return `<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="btn grow" onclick="prcOpenImport()">표 붙여넣기 · CSV 가져오기</button><button class="btn ghost" onclick="prcEdit()">＋ 제품</button></div>
   <input placeholder="제품 검색 (${D.prices.length}개)" value="${esc(prcQ)}" oninput="prcQ=this.value;prcLim=100;clearTimeout(window._prcT);window._prcT=setTimeout(()=>render(true),200)" style="margin-bottom:8px">${q?`<div class="m" style="margin:0 4px 8px">검색 결과 ${all.length.toLocaleString("ko-KR")}개</div>`:""}
-  <div class="card"><h3>제품 단가표 <span class="m sub" style="margin:0">판매가 · 납부 단가 · 차액</span></h3><div class="body">${rows.map(x=>`<div class="row" style="gap:8px;padding:8px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t">${esc(x.name)}</div><div class="m">${x.code?esc(x.code)+" · ":""}${x.cat?esc(x.cat)+" · ":""}판매가 ${won(x.price)} · 납부(공급가) ${x.cost?won(x.cost):"미입력"}${x.out?" · 출고가 "+won(x.out):""}</div></div>
-    <div style="text-align:right"><b>${x.cost?won(x.price-x.cost):"-"}</b><div class="m">차액</div></div>
-    <button class="icon" style="width:32px;height:32px" onclick="prcEdit('${x.id}')" aria-label="고치기">✎</button><button class="icon del" style="width:32px;height:32px" onclick="prcDel('${x.id}')" aria-label="삭제">✕</button></div>`).join("")||'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
+  <div class="card"><h3>제품 단가표 <span class="m sub" style="margin:0">칸을 눌러 바로 고쳐요 · Enter로 아래 칸 이동</span></h3><div class="body" style="padding:8px 6px">${rows.length?`<div class="prc-wrap"><table class="prct"><thead><tr><th class="c-nm">제품명</th><th class="c-cd">코드</th><th class="c-ct">분류</th><th class="r c-n">판매가</th><th class="r c-n">출고가</th><th class="r c-n">공급가</th><th class="r c-d">차액</th><th class="r c-d">차액률</th><th></th></tr></thead><tbody>${rows.map(prcRow).join("")}</tbody></table></div>`:'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
   ${all.length>rows.length?`<button class="btn ghost" style="margin-top:10px;width:100%" onclick="prcLim+=200;render()">더 보기 (${(all.length-rows.length).toLocaleString("ko-KR")}개 남음)</button>`:""}
   ${D.prices.length?'<button class="btn ghost" style="margin-top:10px" onclick="prcClear()">단가표 모두 지우기</button>':""}</div></div>
   <div class="m sub" style="margin:8px 4px">장부 기록에서 제품명을 고르면 판매가와 납부 단가가 자동으로 채워져요. 차액은 판매가 − 납부 단가이고, 할인·배송료는 장부에서 건마다 반영해요.</div>`;
