@@ -1,6 +1,6 @@
 # 에이스침대 정림동점 — 제품 소개 블로그 기준 템플릿
 
-> 기준 샘플: `docs/blog/acebed-bra1441.md` (LUNATO-Ⅳ 구조로 정리, 2026-12-01), `docs/blog/acebed-tango.md`
+> 기준 샘플: `docs/blog/acebed-lunato4.md` (구조 원본), `docs/blog/acebed-bra1441.md` (같은 구조로 적용), `docs/blog/acebed-tango.md`
 > 글의 흐름·문체는 샘플 포스팅을 따르고, 아래 **고정 문구**, **본문 구조**, **표 만들기**를 지킵니다.
 
 ---
