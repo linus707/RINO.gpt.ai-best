@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#ebe5da">
 <!-- 광고(애드센스)는 config.js 에 게시자 ID를 넣었을 때만 불러와요. 아래 구글 주소들은 그때 광고가 뜨도록 허용해 둔 거예요. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://www.googletagservices.com https://adservice.google.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://googleads.g.doubleclick.net; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -13,61 +13,90 @@
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header class="hero">
-  <h1 id="title">여행 숙소 지도</h1>
-  <p id="subtitle" class="sub"></p>
-  <form id="find" class="find" role="search" autocomplete="off">
-    <input id="q" type="search" placeholder="도시·동네 검색 (예: 후쿠오카, 하카타)" aria-label="도시 검색"
-           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" enterkeyhint="search">
-    <button class="find-go" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M15.5 15.5 20 20m-3-9.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg></button>
-    <div id="results" class="results" role="listbox" hidden></div>
-  </form>
-  <div id="quick" class="quick" aria-label="바로가기"></div>
-</header>
-
-<main class="wrap">
-  <section class="sec" aria-labelledby="cities-h">
-    <h2 id="cities-h">도시별 숙소</h2>
-    <div id="cities" class="city-grid reveal"></div>
-  </section>
-
-  <aside id="ad-top" class="ad" hidden aria-label="광고"><span class="ad-label">광고</span></aside>
-
-  <section class="sec" id="weather" aria-labelledby="weather-h">
-    <div class="sec-head">
-      <h2 id="weather-h">이달의 여행지 날씨</h2>
-      <div class="seg" role="group" aria-label="달 선택">
-        <button type="button" data-m="0" class="on">이번 달</button>
-        <button type="button" data-m="1">다음 달</button>
-      </div>
+<!-- 화면 1: 여행지 (레퍼런스의 "여행 일정" 화면) -->
+<section id="v-trip" class="view on" aria-label="여행지">
+  <header class="hero" id="hero">
+    <div class="hero-img" id="hero-img"></div>
+    <div class="hero-top">
+      <form id="find" class="find" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5 20 20m-3-9.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+        <input id="q" type="search" placeholder="도시·동네 검색 (예: 후쿠오카, 하카타)" aria-label="도시 검색"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" enterkeyhint="search">
+        <div id="results" class="results" role="listbox" hidden></div>
+      </form>
+      <button class="circ" id="share" type="button" aria-label="공유"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
     </div>
-    <p id="weather-note" class="note"></p>
-    <div id="weather-row" class="weather-row reveal"></div>
-    <p class="source">기온·강수: 일본 도시는 일본 기상청(JMA) 평년값(1991~2020), 그 밖의 도시는 미국 NOAA NCEI 관측값(2015~2024 평균). 실제 날씨는 해마다 달라요.</p>
-  </section>
-</main>
+    <div class="hero-txt">
+      <h1 id="title"><span id="t-city"></span> <em id="t-tail">여행</em></h1>
+      <p id="t-sub"></p>
+    </div>
+  </header>
 
-<footer class="foot">
-  <p id="disclosure"></p>
-  <details id="credits" class="credits" hidden>
-    <summary>사진 출처</summary>
-    <ul id="credit-list"></ul>
-    <p>사진은 원본을 4:3으로 자르고 크기를 줄였어요. 각 사진의 라이선스를 따라요.</p>
-  </details>
-</footer>
+  <div class="sheet" id="sheet">
+    <nav class="days" id="days" aria-label="도시 고르기"></nav>
 
-<div id="backdrop" class="backdrop" hidden></div>
-<article id="wx" class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="wx-title" hidden>
-  <button id="wx-close" class="wx-close" type="button" aria-label="닫기">✕</button>
-  <h3 id="wx-title"></h3>
-  <p id="wx-sub" class="note"></p>
-  <table class="wx-table">
-    <thead><tr><th scope="col">월</th><th scope="col">최고</th><th scope="col">최저</th><th scope="col">강수</th><th scope="col">옷차림</th></tr></thead>
-    <tbody id="wx-body"></tbody>
-  </table>
-  <p id="wx-src" class="source"></p>
-  <div id="wx-actions" class="wx-actions"></div>
-</article>
+    <button class="route-card" id="route-card" type="button" aria-label="지도 크게 보기">
+      <div class="rc-txt"><b>여행지 지도</b><small id="rc-sub"></small></div>
+      <svg class="rc-map" id="rc-map" aria-hidden="true"></svg>
+      <span class="pill-dark"><svg viewBox="0 0 24 24"><path d="M4 7h11m0 0-3-3m3 3-3 3M20 17H9m0 0 3-3m-3 3 3 3"/></svg>지도 보기</span>
+    </button>
+
+    <div class="day-head">
+      <h2 id="d-title"></h2>
+      <span class="wx-pill" id="d-wx"></span>
+    </div>
+    <ol class="timeline" id="timeline"></ol>
+
+    <aside id="ad-top" class="ad" hidden aria-label="광고"><span class="ad-label">광고</span></aside>
+    <footer class="foot">
+      <p class="source">기온·강수: 일본 도시는 일본 기상청(JMA) 평년값(1991~2020), 그 밖의 도시는 미국 NOAA NCEI 관측값(2015~2024 평균). 실제 날씨는 해마다 달라요. 지도: Natural Earth.</p>
+      <p id="disclosure"></p>
+      <details id="credits" class="credits" hidden>
+        <summary>사진 출처</summary>
+        <ul id="credit-list"></ul>
+        <p>사진은 원본을 4:3으로 자르고 크기를 줄였어요. 각 사진의 라이선스를 따라요.</p>
+      </details>
+    </footer>
+  </div>
+  <a class="cta" id="cta" href="#"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="cta-t">숙소 지도 열기</span></a>
+</section>
+
+<!-- 화면 2: 지도 (레퍼런스의 "경로" 화면) -->
+<section id="v-map" class="view" aria-label="여행지 지도" hidden>
+  <div class="map-wrap" id="map-wrap"><svg id="map" class="map" aria-hidden="true"></svg></div>
+  <div class="map-top">
+    <button class="circ" data-back type="button" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="map-pill"><span id="m-title">여행지 · 서울 출발</span><b id="m-km">0 km</b></div>
+  </div>
+  <div class="map-sheet">
+    <div class="ms-head"><h2 id="m-count"></h2><small id="m-month"></small></div>
+    <div class="ms-cards" id="ms-cards"></div>
+    <button class="ms-bar" id="ms-bar" type="button"><span><svg viewBox="0 0 24 24"><path d="M2.5 13.5 21 8l-1.5-2-7 2.5L7 4 5 5l3.5 5L5 11l-2-1.5L1.5 10z"/></svg>여행 카드</span><em id="ms-bar-t"></em></button>
+  </div>
+</section>
+
+<!-- 화면 3: 여행 카드 (레퍼런스의 "탑승권" 화면) -->
+<section id="v-pass" class="view" aria-label="여행 카드" hidden>
+  <div class="pass-top">
+    <button class="circ" data-back type="button" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2>여행 카드</h2>
+  </div>
+  <article class="pass" id="pass">
+    <div class="p-img" id="p-img"><i>얼뚱트립</i><span>여행 카드</span></div>
+    <div class="p-route">
+      <div><b id="p-from">SEL</b><small id="p-from-n">서울</small></div>
+      <div class="p-mid"><span>✈</span><small id="p-km"></small></div>
+      <div class="r"><b id="p-to"></b><small id="p-to-n"></small></div>
+    </div>
+    <dl class="p-grid" id="p-grid"></dl>
+    <div class="p-cut" aria-hidden="true"></div>
+    <div class="p-foot">
+      <div class="p-bars" id="p-bars" aria-label="월별 최고 기온"></div>
+      <div class="p-ft"><small id="p-ft-k">12개월 날씨</small><b id="p-ft-t"></b><a id="p-ft-a" href="#">↓ 숙소 지도 열기</a></div>
+    </div>
+  </article>
+  <button class="done" id="done" type="button"><i>✓</i><span id="done-t">여행 준비 완료</span></button>
+</section>
 
 <script src="config.js"></script>
 <script src="home.js"></script>
