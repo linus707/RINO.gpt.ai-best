@@ -25,6 +25,11 @@ export default function AuthCallback() {
       } else setError(r.message || r.code);
       return;
     }
+    // 하위 경로 배포에서 404 경유로 돌아온 경우 등, 코드가 남아 있으면 직접 세션으로 바꾼다
+    const sb = supabase;
+    if (r.kind === 'code' && sb) {
+      sb.auth.getSession().then(({ data }) => { if (!data.session) sb.auth.exchangeCodeForSession(r.code).catch(() => {}); });
+    }
     let tries = 0;
     const t = setInterval(async () => {
       const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };

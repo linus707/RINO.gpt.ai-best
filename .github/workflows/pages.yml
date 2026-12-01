@@ -18,12 +18,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: travel-app/package-lock.json
+      # 리노 트립 여행 앱(Expo) 웹 빌드 → linuscompany.co.kr/trip/
+      # 아래 키는 앱에 들어가는 공개용 키(Publishable key)라 여기 적어도 안전해요. 비밀 키는 절대 넣지 않아요.
+      - name: Build trip app (web)
+        working-directory: travel-app
+        run: npm ci && npx expo export --platform web --output-dir dist
+        env:
+          EXPO_WEB_BASE: /trip
+          EXPO_PUBLIC_SUPABASE_URL: https://ggnrtmotsjzffivuegzq.supabase.co
+          EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_aZRq5s0h-vKAAXSNd6yGlw_KIPujw3O
       - name: Collect site files
         run: |
           mkdir _site
           cp -r travel-map _site/travel-map && rm -rf _site/travel-map/worker
           cp -r travel _site/travel
           cp -r fonts _site/fonts
+          cp -r travel-app/dist _site/trip
+          cp 404.html _site/
           if [ -f ads.txt ]; then cp ads.txt _site/; fi
           cp index.html home-btn.js price.html buy.html pos.html translate.html japanese.html japanese.webmanifest japanese-icon.svg japanese-icon-*.png prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
       - name: Stamp build id into POS

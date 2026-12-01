@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { parseAuthCallback } from '@/lib/authUrl';
 import { supabase } from '@/lib/supabase';
+import { WEB_BASE } from '@/lib/webBase';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -26,7 +27,7 @@ const EXISTS = new Set(['identity_already_exists', 'email_exists', 'user_already
 const need = () => { if (!supabase) throw new Error('DEMO_MODE'); return supabase; };
 
 /** 소셜 로그인 후 돌아올 주소 (Supabase 대시보드의 Redirect URLs에 등록해야 한다) */
-export const redirectTo = () => (Platform.OS === 'web' ? `${window.location.origin}/auth/callback` : Linking.createURL('auth/callback'));
+export const redirectTo = () => (Platform.OS === 'web' ? `${window.location.origin}${WEB_BASE}/auth/callback` : Linking.createURL('auth/callback'));
 
 /** 돌아온 주소를 읽어 세션을 완성한다 (앱: 아래 oauth에서, 웹: /auth/callback 화면에서) */
 export async function completeFromUrl(url: string, provider: OAuthProvider) {
