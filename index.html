@@ -493,7 +493,19 @@ body.gskin .navbtn.on,body.gskin .navbtn:hover{color:var(--tx)}
 .ngdot{position:absolute;left:24px;top:8px;width:8px;height:8px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
 
 /* ── 홈: 위치 표시 무대 · 상세 카드 · 자료 패널 ── */
-.ghome{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;margin-bottom:6px}
+.gsearch{position:relative;z-index:40;display:flex;align-items:center;gap:10px;height:50px;padding:0 18px;margin:0 0 14px;border-radius:25px;color:#fffaf4;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(30,18,10,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.26);box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.3);max-width:760px}
+.gsearch svg{width:19px;height:19px;flex:none;opacity:.8}
+.gsearch input{flex:1;min-width:0;height:100%;border:0!important;background:none!important;box-shadow:none!important;padding:0;color:#fffaf4;font-size:15.5px;outline:0}
+.gsearch input::placeholder{color:rgba(255,244,232,.6)}
+.gsres{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(60vh,520px);overflow:auto;padding:8px;border-radius:22px;background:#2b1d15;border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.gsres.on{display:block}
+.gsh{font-size:12px;font-weight:700;color:rgba(255,244,232,.6);padding:10px 10px 4px}.gsh b{color:#ffe1b8}
+.gsr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:14px;background:none;color:#fffaf4;text-align:left}
+.gsr:hover,.gsr:focus{background:rgba(255,255,255,.1)}
+.gsr i{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-style:normal;font-size:15px;flex:none}
+.gsr div{min-width:0;font-size:14.5px;font-weight:600}.gsr small{display:block;font-size:12px;font-weight:500;color:rgba(255,244,232,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsmore{font-size:12px;color:rgba(255,244,232,.55);padding:4px 10px 8px}
+.ghome{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;margin-bottom:6px}
 .gstage{position:relative;height:min(62vh,560px);min-height:400px}
 .gpin{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);cursor:pointer;animation:gpinIn .7s cubic-bezier(.2,.9,.25,1.3) both}
 @keyframes gpinIn{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
@@ -4647,6 +4659,7 @@ function render(keepFocus){
    사진 위에 매장·얼뚱트립·스트릿포토·재고 위치 표시가 떠 있고, 누르면 상세 카드와 오른쪽 자료 패널이 그 자료로 바뀌어요.
    숫자는 모두 실제 자료(수익·장부·컨텐츠·Celender·물품)에서 계산해요. 관리자 홈에만 보여요. */
 let GSEL="store",GF="매출";
+const G_PINS=["trip","store"]; /* 홈 무대에 띄울 표시(스트릿포토·물품·재고는 뺐어요) */
 const gMk=()=>today().slice(0,7);
 const gPrevMk=()=>{const d=new Date(today()+"T00:00:00");d.setDate(1);d.setMonth(d.getMonth()-1);return monthKey(d.getFullYear(),d.getMonth())};
 const gRev=(co,mk)=>D.revenue.filter(r=>r.co===co&&(r.date||"").startsWith(mk)).reduce((a,r)=>a+(+r.amount||0),0);
@@ -4667,12 +4680,12 @@ function gData(){
   const cTop=blog.slice().sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"))[0];
   const ini=s=>esc(String(s||"·").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2)||"·");
   return [
-   {k:"store",x:52,y:58,nx:56,ny:58,name:"정림동점",sub:{매출:gNum(gMan(rev))+"만원",판매:led.length+"건",재고:"확인 "+low.length,컨텐츠:"글 "+furn.length},
+   {k:"store",x:56,y:56,nx:58,ny:60,name:"정림동점",sub:{매출:gNum(gMan(rev))+"만원",판매:led.length+"건",재고:"확인 "+low.length,컨텐츠:"글 "+furn.length},
     card:{badge:"이번 달 장부",title:`에이스침대 정림동점 · ${M}월`,meta:`판매 ${led.length}건 · 평균 ${gNum(avg)}만원 · 장부 기준`,n:gMan(rev),unit:"만원 이번 달",up:upT,go:["수익·장부 열기","revenue"]},
     panel:{tag:"슬립",title:`정림동점 ${M}월`,stats:[["이번 달 매출",gMan(rev),"만원",upP==null?"":(upP>=0?"↑":"↓")+Math.abs(upP)+"%","area"],["판매 건수",led.length,"건","주별","lol",wk],["평균 객단가",avg,"만원","","line"],["목표 달성",gp,"%",goal?gNum(gMan(goal))+"만원":"목표 없음","gauge",gp]],
      work:[`${M}월 목표 진행`,goal?`${gNum(gMan(rev))} / ${gNum(gMan(goal))}만원`:"수익 › 요약에서 월 목표를 넣어 보세요",Math.min(4,Math.round(gp/25))],
      list:["최근 판매",led.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,4).map(r=>[ini(r.item),esc(r.item||"제품"),esc((r.date||"").slice(5).replace("-","/"))+(r.seller?" · "+esc(r.seller):""),gNum(gMan(ledTotalOf(r)))+"만원","revenue"]),"이번 달 장부 기록이 아직 없어요"]}},
-   {k:"trip",x:24,y:32,nx:28,ny:34,name:"얼뚱트립",sub:{매출:gNum(gMan(tripRev))+"만원",판매:"-",재고:"-",컨텐츠:blog.length+"개 진행"},
+   {k:"trip",x:24,y:30,nx:26,ny:30,name:"얼뚱트립",sub:{매출:gNum(gMan(tripRev))+"만원",판매:"-",재고:"-",컨텐츠:blog.length+"개 진행"},
     card:{badge:cTop?stInfo(cTop.stage)[1]:"진행 중 없음",title:cTop?esc(cTop.title):"진행 중인 여행 글이 없어요",meta:cTop?`${CH.blog}${cTop.due?" · 마감 "+esc(cTop.due.slice(5).replace("-","/")):""}`:"컨텐츠에서 새 글을 추가해 보세요",n:blog.length,unit:"개 진행 중",up:review.length?`검수 대기 ${review.length}`:"",go:["컨텐츠 열기","contents"]},
     panel:{tag:"트립",title:"얼뚱트립 컨텐츠",stats:[["진행 중",blog.length,"개","","lol",ST.filter(x=>x[0]!=="done").map(x=>blog.filter(c=>stKey(c.stage)===x[0]).length)],["검수 대기",review.length,"개",review.length?"확인":"","line"],["이번 달 수익",gMan(tripRev),"만원","","area"],["발행 완료",D.contents.filter(c=>c.ch==="blog"&&c.stage==="done").length,"개","누적","gauge",Math.min(100,D.contents.filter(c=>c.ch==="blog"&&c.stage==="done").length*10)]],
      work:["가장 가까운 마감",cTop?esc(cTop.title):"진행 중인 글 없음",cTop?Math.max(1,ST.findIndex(x=>x[0]===stKey(cTop.stage))):0],
@@ -4705,16 +4718,14 @@ const gPos=p=>gNarrow()?[p.nx,p.ny]:[p.x,p.y];
 function gHome(){
   document.querySelectorAll("body>.gpop").forEach(x=>x.remove());
   if(!isAdmin())return "";
-  const P=gData(),sel=P.find(p=>p.k===GSEL)||P[0];
+  const P=gData().filter(p=>G_PINS.includes(p.k));if(!G_PINS.includes(GSEL))GSEL="store";const sel=P.find(p=>p.k===GSEL)||P[0];
   const pins=P.map((p,i)=>{const q=gPos(p);return `<div class="gpin ${p.k===sel.k?"sel":""}" data-k="${p.k}" style="left:${q[0]}%;top:${q[1]}%;animation-delay:${.2+i*.12}s" onclick="gSelect('${p.k}')"><span class="lab"><i>${gIc(p.k)}</i>${p.name}<em>· ${p.sub[GF]}</em></span><span class="stem"></span><span class="dt"></span></div>`}).join("");
   const mk=gMk(),cos=coList().filter(c=>c.tag!=="공통"),vals=cos.map(c=>gRev(c.tag,mk)),tot=vals.reduce((a,b)=>a+b,0),COL=["#ffe1b8","#ffb76b","#fff6ec","#e8a46a"];
   let off=0;const segs=cos.map((c,i)=>{const p=tot?vals[i]/tot:0,o=off;off+=p;return {c,p,o,col:COL[i%4]}});
   const bars=[];for(let i=11;i>=0;i--){const d=new Date(today()+"T00:00:00");d.setDate(1);d.setMonth(d.getMonth()-i);const k=monthKey(d.getFullYear(),d.getMonth());bars.push([d.getMonth()+1,gMan(gRev(REV_GOAL,k))])}
   const bmx=Math.max(1,...bars.map(b=>b[1]));
-  return `<div id="ghome"><div class="ghome"><div class="gstage" id="gstage">
-    <div class="gchip" onclick="go('revenue')">${esc(PAGES.find(x=>x[0]==="home")[2])} <small>· ${+mk.slice(5)}월 한눈에</small></div>
+  return `<div id="ghome"><div class="gsearch" id="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gsq" type="search" enterkeyhint="search" autocomplete="off" placeholder="무엇이든 검색 — 고객·제품·컨텐츠·일정·할 일·재고·메시지·메뉴" value="${esc(GQ)}" oninput="gSearch(this.value)" onkeydown="if(event.key==='Enter'){const a=document.querySelector('#gsres .gsr');if(a)a.click()}else if(event.key==='Escape'){gSearch('');this.value=''}"><div class="gsres" id="gsres"></div></div><div class="ghome"><div class="gstage" id="gstage">
     <svg class="gtrail" id="gtrail"><path id="gtrailP"/></svg>${pins}
-    <div class="gfilt">${["매출","판매","재고","컨텐츠"].map(f=>`<button class="${f===GF?"on":""}" onclick="gFilter('${f}')">${f}</button>`).join("")}</div>
     ${gNarrow()?"":`<div class="gpop" id="gpop">${gPopHtml(sel.card)}</div>`}</div>
     <aside class="card gpanel" id="gpanel"><div class="gph"><span class="tg">${sel.panel.tag}</span><h2>${sel.panel.title}</h2></div><div class="pb" id="gpb">${gPanelHtml(sel.panel)}</div></aside></div>
     <div class="gbot"><div class="card" style="padding:18px 20px"><h3 style="margin:0 0 2px;padding:0">브랜드별 수익</h3><div class="m sub" style="margin:0 0 10px">${+mk.slice(5)}월 · 수익 기록 기준</div>
@@ -4723,6 +4734,43 @@ function gHome(){
     <div class="card" style="padding:18px 20px;cursor:pointer" onclick="go('revenue')"><h3 style="margin:0 0 2px;padding:0">월별 매출 · 정림동점</h3><div class="m sub" style="margin:0">최근 12개월 · 만원</div>
       <div class="gbars" id="gbars">${bars.map((b,i)=>`<span class="${i===11?"hi":""}" data-h="${Math.round(b[1]/bmx*100)}"><em>${b[0]}</em>${i===11?`<b class="tip">${b[0]}월 · ${gNum(b[1])}만원</b>`:""}</span>`).join("")}</div></div></div></div>`;
 }
+
+/* ───── 홈 검색: 장부(고객·제품)·단가표·컨텐츠·일정·할 일·업무·재고·메시지·디데이·메뉴를 한 번에 찾아요 ───── */
+let GQ="";
+function gSearchIndex(){
+  const R=[],add=(icon,kind,title,sub,act,text)=>R.push({icon,kind,title:String(title||""),sub:String(sub||""),act,text:(String(title||"")+" "+String(sub||"")+" "+String(text||"")).toLowerCase()});
+  PAGES.filter(p=>!p[4]&&(!p[3]||isAdmin())).forEach(p=>add("☰","메뉴",p[2],"메뉴로 이동",`go('${p[0]}')`));
+  [["translate.html","키보드 번역"],["japanese.html","일본어 회화"],["travel/","여행 숙소·날씨"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
+  if(isAdmin()){
+    D.ledger.forEach(r=>add("📒","장부",(r.cname||"고객")+" · "+(r.item||"제품"),(r.date||"")+(r.seller?" · "+r.seller:"")+" · "+won(ledTotalOf(r)),`gGoLed(${JSON.stringify(r.cname||r.item||"")})`,(r.cphone||"")+" "+(r.memo||"")+" "+(r.code||"")+" "+(r.lines||[]).map(l=>(l.item||"")+" "+(l.code||"")).join(" ")));
+    D.prices.forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));
+    D.contents.forEach(c=>add("🗂","컨텐츠",c.title,(CH[c.ch]||"")+" · "+stInfo(c.stage)[1]+(c.due?" · 마감 "+c.due:""),`gGoCon(${JSON.stringify(c.title)})`,c.memo));
+    D.todo.forEach(t=>add("☑️","할 일",t.title,(t.date||"")+(t.done?" · 완료":""),`go('todo')`));
+    D.revenue.forEach(r=>add("💰","수익",(r.co||"")+" · "+won(r.amount),(r.date||"")+(r.memo?" · "+r.memo:""),`go('revenue')`,r.ch));
+  }
+  D.events.forEach(e=>add("📅","일정",e.title,(e.date||"")+(e.time?" "+e.time:"")+" · "+schCat(e.cat)[1],`gGoEv(${JSON.stringify(e.date||"")})`,e.memo));
+  D.dday.forEach(d=>add("⏳","디데이",d.title,d.date,`go('dday')`));
+  vtasks().forEach(t=>add("✅","업무",t.title,(t.who||"")+(t.due?" · "+t.due:"")+(t.done?" · 완료":""),`go('tasks')`,t.memo));
+  D.inv.forEach(x=>add("📦","재고",x.name,[x.spec,x.color].filter(Boolean).join(" · ")+" · 남은 "+x.qty+(x.unit||"개"),`gGoInv(${JSON.stringify(x.name)})`,x.loc+" "+x.memo));
+  D.msgs.forEach(m=>add("💬","메시지",String(m.text||"").slice(0,60),(m.by||"")+" · "+new Date(m.t||0).toLocaleDateString("ko-KR"),`gGoMsg(${JSON.stringify(m.room||"notice")})`));
+  return R;
+}
+function gSearch(v){
+  GQ=v;const box=$("#gsres");if(!box)return;const q=v.trim().toLowerCase();
+  if(!q){box.innerHTML="";box.classList.remove("on");return}
+  const terms=q.split(/\s+/),hits=gSearchIndex().filter(r=>terms.every(t=>r.text.includes(t)));
+  const by={};hits.forEach(h=>(by[h.kind]=by[h.kind]||[]).push(h));
+  const order=["메뉴","장부","단가표","컨텐츠","일정","할 일","업무","재고","수익","디데이","메시지"];
+  box.innerHTML=hits.length?order.filter(k=>by[k]).map(k=>`<div class="gsh">${k} <b>${by[k].length}</b></div>`+by[k].slice(0,k==="메뉴"?3:5).map(h=>`<button class="gsr" onclick="${esc(h.act)};gSearch('')"><i>${h.icon}</i><div>${esc(h.title)}<small>${esc(h.sub)}</small></div></button>`).join("")+(by[k].length>5&&k!=="메뉴"?`<div class="gsmore">외 ${by[k].length-5}개 — 검색어를 더 적어 보세요</div>`:"")).join(""):`<div class="gsmore" style="padding:14px">「${esc(v)}」와 맞는 자료가 없어요</div>`;
+  box.classList.add("on");
+}
+function gGoLed(q){revCo=REV_GOAL;revTab="led";ledQ=q;go("revenue")}
+function gGoPrc(q){revCo=REV_GOAL;revTab="prc";prcQ=q;go("revenue")}
+function gGoCon(q){window._q=q;cStage="all";go("contents")}
+function gGoEv(d){if(d){schSel=d;schM=d.slice(0,7)}go("schedule")}
+function gGoInv(q){invQ=q;go("inventory")}
+function gGoMsg(r){mRoom=r;mForce=true;go("messenger")}
+document.addEventListener("click",e=>{if(!e.target.closest||e.target.closest("#gsearch"))return;const b=$("#gsres");if(b)b.classList.remove("on")});
 function gCount(root){(root||document).querySelectorAll(".gcn").forEach(el=>{const to=+el.dataset.n||0;if(matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=gNum(to);return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=gNum(Math.round(to*e));if(p<1)requestAnimationFrame(f)})(t0)})}
 function gGrow(root){setTimeout(()=>{(root||document).querySelectorAll(".glol i").forEach((x,j)=>setTimeout(()=>x.style.height=x.dataset.h+"%",j*60));(root||document).querySelectorAll(".ggp").forEach(g=>{g.style.transition="stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)";g.style.strokeDasharray=g.dataset.p+" 100"})},80)}
 function gAfter(){
@@ -4738,7 +4786,7 @@ function gPlace(){
   const dt=st.querySelector(`.gpin[data-k="${GSEL}"] .dt`);if(!dt)return;
   const S=st.getBoundingClientRect(),r=dt.getBoundingClientRect(),pw=pop.offsetWidth||300,ph=pop.offsetHeight||320;
   /* 이름표를 가리지 않게: 오른쪽 → 이름표 왼쪽 → 점 아래 → 이름표 위 순서로 자리를 찾아요 */
-  const lab=dt.parentElement.querySelector(".lab").getBoundingClientRect(),L=lab.left-S.left,R=Math.max(lab.right,r.right)-S.left,dx=r.left-S.left+r.width/2,dy=r.top-S.top+r.height/2,lim=S.width-110;
+  const lab=dt.parentElement.querySelector(".lab").getBoundingClientRect(),L=lab.left-S.left,R=Math.max(lab.right,r.right)-S.left,dx=r.left-S.left+r.width/2,dy=r.top-S.top+r.height/2,lim=S.width;
   let x,y;
   if(R+20+pw<=lim){x=R+20;y=dy-ph*.5}
   else if(L-20-pw>=0){x=L-20-pw;y=dy-ph*.5}
