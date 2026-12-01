@@ -377,6 +377,8 @@ a.pd-ln:hover{background:var(--sub)}
 .ptab th,.ptab td{padding:9px 12px;border-bottom:1px solid var(--hair);text-align:left}
 .ptab th{position:sticky;top:0;background:#fff;font-size:12px;color:var(--tx3);font-weight:700}
 .ptab .r{text-align:right;white-space:nowrap}
+.ptab th,.ptab td{padding-left:6px;padding-right:6px}
+.ptab .pin{width:86px;font-size:13px}
 .ptab td small{display:block;color:var(--tx3);font-size:12px}
 .ptab tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 .sh-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -694,7 +696,7 @@ select.pin{height:36px;font-weight:700;font-size:14px}
   .ph-row{flex-direction:column}
   .sheet{padding:18px 16px 14px}
   .ptab th,.ptab td{padding:9px 8px}
-  .ptab .pin{width:96px}
+  .ptab .pin{width:76px}
   .gear{font-size:0;gap:4px}
   .gear .badge{font-size:12px}
   .dcell .dr{grid-template-columns:28px 1fr 28px}
@@ -997,7 +999,7 @@ select.pin{height:36px;font-weight:700;font-size:14px}
         <button class="btn outl sm" type="button" id="adjApply">원래 가격에서 조정</button>
       </div>
       <p class="hint">예: -10 은 원래 가격의 10% 할인. 천 원 단위로 반올림돼요. 칸에 금액을 직접 적어도 돼요.</p>
-      <div class="ptab-wrap"><table class="ptab"><thead><tr><th>옵션</th><th class="r">원래 가격</th><th class="r">판매가</th></tr></thead><tbody id="ptBody"></tbody></table></div>
+      <div class="ptab-wrap"><table class="ptab"><thead><tr><th>옵션</th><th class="r">원래 가격</th><th class="r">판매가</th><th class="r">출고가</th><th class="r">공급가</th></tr></thead><tbody id="ptBody"></tbody></table></div>
     </section>
 
     <div class="sh-foot">
@@ -1235,7 +1237,7 @@ var $=function(id){return document.getElementById(id)};
    켜면 장바구니·견적·상담·판매 기록·가격 수정·사진을 'buyt.'(사진은 'buy-photos-test')에 따로 저장해 실제 기록과 섞이지 않아요.
    처음 켤 때 실제 설정·가격표를 복사해 와요. 비밀번호('buy.pw')는 실제와 같이 써요. */
 var TEST=(function(){try{return localStorage.getItem('buy.testmode')==='1'}catch(e){return false}})(),NS=TEST?'buyt.':'buy.';
-if(TEST)try{['settings','prices','pricelist','pricesrc','custom'].forEach(function(k){if(localStorage.getItem('buyt.'+k)==null&&localStorage.getItem('buy.'+k)!=null)localStorage.setItem('buyt.'+k,localStorage.getItem('buy.'+k))})}catch(e){}
+if(TEST)try{['settings','prices','costs','pricelist','pricesrc','custom'].forEach(function(k){if(localStorage.getItem('buyt.'+k)==null&&localStorage.getItem('buy.'+k)!=null)localStorage.setItem('buyt.'+k,localStorage.getItem('buy.'+k))})}catch(e){}
 
 /* ───── 기존 매장 POS(2026-11-17 이전 pos.html)의 데이터를 한 번 옮겨 와요 ─────
    예전 POS는 같은 주소(pos.html)에 'pos.' 이름으로 저장했어요. 처음 열 때 'buy.' 이름으로 옮기고(예전 데이터는 지우지 않아요),
@@ -1290,6 +1292,12 @@ var G={},CODE={},group=null,cur=null,vi=0,qty=1,months=0,meta={};
    한 품목에 둘 다 있으면 '품목' 사진이 먼저예요 */
 var PRICE_KEY=NS+'prices';
 function loadPrices(){try{var o=JSON.parse(localStorage.getItem(PRICE_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+/* 출고가·공급가(원가): localStorage NS+'costs' = { 품목코드: {o:출고가, s:공급가} } — 손님 화면에는 안 나오고 제품 설정 › 가격에서만 보고 고쳐요 */
+var COSTS_KEY=NS+'costs';
+function loadCosts(){try{var o=JSON.parse(localStorage.getItem(COSTS_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+var COSTS=loadCosts();
+function saveCosts(){try{localStorage.setItem(COSTS_KEY,JSON.stringify(COSTS));cloudSetDirty();return true}catch(e){return false}}
+function costOf(v){var c=COSTS[v.code];return c?{o:c.o>0?c.o:null,s:c.s>0?c.s:null}:{o:v.bo>0?v.bo:null,s:v.bs>0?v.bs:null}}
 function savePrices(){try{localStorage.setItem(PRICE_KEY,JSON.stringify(PRICES));cloudSetDirty();return true}catch(e){return false}}
 var PRICES=loadPrices(),PHOTO=new Map(); // PHOTO: id → 화면용 주소(blob:)
 function phDB(){return new Promise(function(ok,no){var r=indexedDB.open(TEST?'buy-photos-test':'buy-photos',1);r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
@@ -1637,7 +1645,7 @@ function buildCustom(pl){
   pl.items.forEach(function(it){
     if(!maps[it.group]||HIDE_RE.test(it.model))return;
     var ov=PRICES[it.code],price=ov>0?ov:it.price;
-    var v={size:it.size||'',color:it.color||'',price:price,base:it.price,code:it.code,rate:it.rate==null?null:it.rate,kw:it.kw||'',type:it.type||''};
+    var v={size:it.size||'',color:it.color||'',price:price,base:it.price,code:it.code,rate:it.rate==null?null:it.rate,kw:it.kw||'',type:it.type||'',bo:it.out||0,bs:it.sup||0};
     var e=maps[it.group][it.model]=maps[it.group][it.model]||{vs:[],main:true,ord:it.ord,oid:it.group+'|'+it.model};
     e.vs.push(v);e.ord=Math.min(e.ord,it.ord);if(it.desc&&!e.desc)e.desc=it.desc;
   });
@@ -1932,7 +1940,7 @@ function search(){
 
 
 /* ───── 가격표·검색 탭 ─────
-   엑셀 가격표: 1행 제목 — 메뉴 · 모델명 · 정상가(원)은 꼭, 순서 · 규격 · 색상 · 할인율(%) · 검색어 · 상품코드는 있으면 써요.
+   엑셀 가격표: 1행 제목 — 메뉴 · 모델명 · 판매가(원)은 꼭, 순서 · 규격 · 색상 · 출고가(원) · 공급가(원) · 할인율(%) · 검색어 · 상품코드는 있으면 써요.
    .xlsx(「가격표」 시트, 없으면 첫 시트) 또는 .csv. 적용하면 이 기기에서 이 가격표만 써요(기본 가격표 prices.json은 숨김). */
 var PL_KEY=NS+'pricelist';
 function loadPL(){try{var o=JSON.parse(localStorage.getItem(PL_KEY)||'null');return o&&Array.isArray(o.items)&&o.items.length?o:null}catch(e){return null}}
@@ -1960,10 +1968,11 @@ function renderPlPane(){
   var cnt=plCounts();
   $('plPane').innerHTML='<section class="sh-sec"><h4>가격표</h4>'
     +'<div class="srow"><span class="lb">지금 쓰는 가격표<small>'+esc(meta.source||'-')+' · '+(PRICELIST?'불러온 날':'기준일')+' '+esc(meta.updated||'-')+(PRICELIST?' · '+won(PRICELIST.items.length)+'줄':'')+'</small></span></div>'
-    +'<p class="hint">엑셀 1행에 <b>메뉴 · 모델명 · 정상가(원)</b> 제목은 꼭 있어야 하고, <b>순서 · 규격 · 색상 · 할인율(%) · 검색어 · 상품코드 · 설명</b>은 있으면 써요. 메뉴는 매트리스·프레임·사이드옵션·슬립케어·사은품 중 하나예요. 「가격표」 시트가 있으면 그 시트를, 없으면 첫 시트를 읽어요.</p>'
+    +'<p class="hint">엑셀 1행에 <b>메뉴 · 모델명 · 판매가(원)</b> 제목은 꼭 있어야 하고, <b>순서 · 규격 · 색상 · 출고가(원) · 공급가(원) · 할인율(%) · 검색어 · 상품코드 · 설명</b>은 있으면 써요. 메뉴는 매트리스·프레임·사이드옵션·슬립케어·사은품 중 하나예요. 「가격표」 시트가 있으면 그 시트를, 없으면 첫 시트를 읽어요.</p>'
     +'<div class="sh-foot" style="justify-content:flex-start"><label class="btn"><input type="file" id="plFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>엑셀 가격표 불러오기</label>'
     +'<a class="btn outl" href="pos-price-template.xlsx" download="pos-price-template.xlsx">엑셀 양식 내려받기</a>'
     +'<a class="btn outl" href="pos-price-store.xlsx" download="pos-price-store.xlsx">매장 가격표 엑셀로 받기</a>'
+    +'<button class="btn outl" type="button" data-pl="export">지금 가격표 내보내기(판매가·출고가·공급가)</button>'
     +(PRICELIST?'<button class="btn outl" type="button" data-pl="reset" style="color:var(--err);border-color:var(--err)">불러온 엑셀 지우기</button>':'')
     +(PSRC==='store'?'<button class="btn outl" type="button" data-pl="src-builtin">전체 정상가 파일로</button>':'')
     +(PSRC==='builtin'?'<button class="btn outl" type="button" data-pl="src-store">매장 가격표로</button>':'')+'</div>'
@@ -2041,8 +2050,8 @@ var MENU_NAMES={'매트리스':'matt','메트리스':'matt','매트':'matt','프
 function parsePriceRows(rows){
   var h=(rows[0]||[]).map(function(x){return String(x==null?'':x).replace(/\s+/g,'')});
   var col=function(){var names=arguments;return h.findIndex(function(x){return Array.prototype.some.call(names,function(n){return x.indexOf(n)===0})})};
-  var C={menu:col('메뉴'),ord:col('순서'),model:col('모델명','제품명','품명'),size:col('규격','사이즈'),color:col('색상','옵션'),price:col('정상가','가격','판매가'),rate:col('할인율'),type:col('타입','구분'),kw:col('검색어','별칭'),code:col('상품코드','코드'),desc:col('설명')};
-  var miss=[['메뉴',C.menu],['모델명',C.model],['정상가(원)',C.price]].filter(function(x){return x[1]<0}).map(function(x){return x[0]});
+  var C={menu:col('메뉴'),ord:col('순서'),model:col('모델명','제품명','품명'),size:col('규격','사이즈'),color:col('색상','옵션'),price:col('판매가','정상가','가격'),out:col('출고가'),sup:col('공급가'),rate:col('할인율'),type:col('타입','구분'),kw:col('검색어','별칭'),code:col('상품코드','코드'),desc:col('설명')};
+  var miss=[['메뉴',C.menu],['모델명',C.model],['판매가(원)',C.price]].filter(function(x){return x[1]<0}).map(function(x){return x[0]});
   if(miss.length)throw new Error('1행에서 「'+miss.join('」「')+'」 제목을 찾지 못했어요. 양식의 1행 제목을 그대로 두고 다시 저장해 주세요');
   var cell=function(r,k){return k<0?'':String(r[k]==null?'':r[k]).trim()};
   var items=[],errors=[],seen={};
@@ -2054,15 +2063,18 @@ function parsePriceRows(rows){
     if(!menu)return errors.push([line,'메뉴가 비어 있어요']);
     if(!g)return errors.push([line,'메뉴 「'+menu+'」를 모르겠어요 (매트리스·프레임·사이드옵션·슬립케어·사은품)']);
     if(!model)return errors.push([line,'모델명이 비어 있어요']);
-    if(!/^\d+(\.\d+)?$/.test(priceT)||!(+priceT>0))return errors.push([line,'정상가 「'+cell(r,C.price)+'」가 0보다 큰 숫자가 아니에요']);
+    if(!/^\d+(\.\d+)?$/.test(priceT)||!(+priceT>0))return errors.push([line,'판매가 「'+cell(r,C.price)+'」가 0보다 큰 숫자가 아니에요']);
     var rate=null;
     if(rateT){if(!/^\d+(\.\d+)?$/.test(rateT)||+rateT>100)return errors.push([line,'할인율 「'+cell(r,C.rate)+'」는 0~100 숫자로 적어 주세요']);rate=+rateT}
     var size=cell(r,C.size).toUpperCase(),color=cell(r,C.color);
     var code=cell(r,C.code)||('M:'+[model].concat(cell(r,C.type)?[cell(r,C.type)]:[],[size,color]).join('|'));
     if(seen[code]){errors.push([line,'상품코드·이름이 위 줄과 같아요 ('+(code.indexOf('M:')===0?'모델명·규격·색상':code)+') — 따로 저장했어요']);code+='#'+line}
     seen[code]=1;
+    var oT=cell(r,C.out).replace(/[,원\s₩]/g,''),sT=cell(r,C.sup).replace(/[,원\s₩]/g,''),out=null,sup=null;
+    if(oT){if(/^\d+(\.\d+)?$/.test(oT)&&+oT>0)out=Math.round(+oT);else errors.push([line,'출고가 「'+cell(r,C.out)+'」가 숫자가 아니라서 비워 두고 불러왔어요'])}
+    if(sT){if(/^\d+(\.\d+)?$/.test(sT)&&+sT>0)sup=Math.round(+sT);else errors.push([line,'공급가 「'+cell(r,C.sup)+'」가 숫자가 아니라서 비워 두고 불러왔어요'])}
     var ordT=cell(r,C.ord);
-    items.push({code:code,group:g,model:model,type:cell(r,C.type),size:size,color:color,price:Math.round(+priceT),rate:rate,kw:cell(r,C.kw),desc:cell(r,C.desc).slice(0,200),ord:/^\d+$/.test(ordT)?+ordT:1e6+line});
+    items.push({code:code,group:g,model:model,type:cell(r,C.type),size:size,color:color,price:Math.round(+priceT),out:out,sup:sup,rate:rate,kw:cell(r,C.kw),desc:cell(r,C.desc).slice(0,200),ord:/^\d+$/.test(ordT)?+ordT:1e6+line});
   });
   return {items:items,errors:errors};
 }
@@ -2084,6 +2096,25 @@ function importFile(f){
     $('impModal').hidden=false;
   }).catch(function(e){impError(e&&e.message||String(e))});
 }
+/* 지금 가격표를 엑셀에서 열리는 CSV로 내보내요: 판매가(고친 값 포함)·출고가·공급가가 들어 있어서, 엑셀에서 고쳐 「엑셀 가격표 불러오기」로 다시 넣을 수 있어요 */
+function exportPriceCsv(){
+  if(!SRC){toast('가격표를 아직 못 읽었어요');return}
+  var q=function(x){x=x==null?'':String(x);return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  var L=[['메뉴','순서','모델명','타입','규격','색상','판매가(원)','출고가(원)','공급가(원)','할인율(%)','검색어','상품코드','설명']];
+  GROUPS.forEach(function(g){
+    var box=G[g.id];if(!box)return;
+    (g.gift?box.own||[]:box.models).forEach(function(m,mi){
+      (m.variants||[]).forEach(function(v){
+        var c=costOf(v);
+        L.push([g.name,mi+1,m.name,v.type||'',v.size||'',v.color||'',v.price,c.o||'',c.s||'',v.rate==null?'':v.rate,v.kw||'',v.code,mi===0||!m.desc?m.desc||'':m.desc]);
+      });
+    });
+  });
+  if(L.length<2){toast('내보낼 가격이 없어요');return}
+  var blob=new Blob(['\ufeff'+L.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  downloadBlob('pos-가격표_'+localDate()+'.csv',blob);
+  toast('가격표를 내보냈어요 ('+(L.length-1)+'줄)');
+}
 $('plPane').addEventListener('change',function(e){
   if(e.target.id!=='plFile')return;
   var f=e.target.files&&e.target.files[0];e.target.value='';if(f){touch();importFile(f)}
@@ -2091,6 +2122,7 @@ $('plPane').addEventListener('change',function(e){
 $('plPane').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;touch();
   var a=b.getAttribute('data-pl');
+  if(a==='export'){exportPriceCsv();return}
   if(a==='reset'){
     if(!confirm('이 기기에서 불러온 엑셀 가격표를 지울까요?\n'+(PSRC==='custom'?'매장 가격표(기본)로 돌아가요. ':'')+'(엑셀 파일 자체는 그대로 있어요)'))return;
     try{localStorage.removeItem(PL_KEY)}catch(x){}
@@ -3928,7 +3960,15 @@ function renderPriceTable(){
     inp.value=won(v.price);
     inp.addEventListener('input',function(){markRow(tr,inp,v)});
     inp.addEventListener('blur',function(){var n=numOf(inp.value);if(n>0)inp.value=won(n)});
-    c.appendChild(inp);tr.appendChild(c);body.appendChild(tr);
+    c.appendChild(inp);tr.appendChild(c);
+    var cs=costOf(v);
+    [['o','출고가',cs.o],['s','공급가',cs.s]].forEach(function(x){
+      var cc=el('td',{class:'r'}),ci=el('input',{class:'pin num','data-cost':x[0],inputmode:'numeric',placeholder:'-','aria-label':(v.size||'기본')+' '+(v.color||'')+' '+x[1]});
+      ci.value=x[2]?won(x[2]):'';
+      ci.addEventListener('blur',function(){var n=numOf(ci.value);ci.value=n>0?won(n):''});
+      cc.appendChild(ci);tr.appendChild(cc);
+    });
+    body.appendChild(tr);
     markRow(tr,inp,v);
   });
   renderVarMgr();
@@ -4404,6 +4444,12 @@ $('ptSave').addEventListener('click',function(){
     v.price=n;
   });
   if(!savePrices()){toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요');return}
+  rows.forEach(function(tr,i){
+    var v=cur.variants[i],o=numOf(tr.querySelector('[data-cost="o"]').value),sp=numOf(tr.querySelector('[data-cost="s"]').value);
+    o=o>0?Math.round(o):0;sp=sp>0?Math.round(sp):0;
+    if(o===(v.bo||0)&&sp===(v.bs||0))delete COSTS[v.code];else COSTS[v.code]={o:o,s:sp};
+  });
+  saveCosts();
   refresh();renderPriceTable();setInfo();toast('가격을 저장했어요');
 });
 $('ptReset').addEventListener('click',function(){
@@ -4565,12 +4611,12 @@ function cloudPutFile(path,b64,sha,msg){
 function cloudDelFile(path,sha,msg){return ghFetch('/contents/'+encodeURI(path),{method:'DELETE',body:JSON.stringify({message:msg,sha:sha,branch:CLOUD.br})},true)}
 function cfgKeyAt(cfg,k){return cfg&&cfg.keys&&cfg.keys[k]!=null?cfg.keys[k]:((cfg&&cfg.at)||0)}
 function cloudCfgSnapshot(remote){ // 항목마다 더 늦게 바뀐 쪽을 고르고, 서버에만 있는 항목은 그대로 둬요
-  var m=cloudMeta(),kat=m.kat||{},out={at:Date.now(),keys:{},set:{},prices:{},custom:[]},rs=(remote&&remote.set)||{};
+  var m=cloudMeta(),kat=m.kat||{},out={at:Date.now(),keys:{},set:{},prices:{},costs:{},custom:[]},rs=(remote&&remote.set)||{};
   CFG_KEYS.forEach(function(k){
-    var la=kat[k]||0,ra=remote?cfgKeyAt(remote,k):0,hasR=k==='prices'?remote&&remote.prices!==undefined:k==='custom'?remote&&remote.custom!==undefined:rs[k]!==undefined;
-    var useL=la>0&&(la>=ra||!hasR),v=useL?cfgVal(k):(hasR?(k==='prices'?remote.prices:k==='custom'?remote.custom:rs[k]):cfgVal(k));
+    var la=kat[k]||0,ra=remote?cfgKeyAt(remote,k):0,hasR=k==='prices'?remote&&remote.prices!==undefined:k==='costs'?remote&&remote.costs!==undefined:k==='custom'?remote&&remote.custom!==undefined:rs[k]!==undefined;
+    var useL=la>0&&(la>=ra||!hasR),v=useL?cfgVal(k):(hasR?(k==='prices'?remote.prices:k==='costs'?remote.costs:k==='custom'?remote.custom:rs[k]):cfgVal(k));
     out.keys[k]=useL?la:ra;
-    if(k==='prices')out.prices=v||{};else if(k==='custom')out.custom=v||[];else if(v!==undefined)out.set[k]=v;
+    if(k==='prices')out.prices=v||{};else if(k==='costs')out.costs=v||{};else if(k==='custom')out.custom=v||[];else if(v!==undefined)out.set[k]=v;
   });
   return out;
 }
@@ -4581,8 +4627,8 @@ function cloudNote(kind,id){
   if(kind==='put'){m.q.put[id]=1;delete m.q.del[id]}else{m.q.del[id]=1;delete m.q.put[id]}
   cloudMetaSave(m);cloudSchedule();
 }
-var CFG_KEYS=CL_KEYS.concat(['prices','custom']);
-function cfgVal(k){return k==='prices'?PRICES:k==='custom'?customList():SET[k]}
+var CFG_KEYS=CL_KEYS.concat(['prices','costs','custom']);
+function cfgVal(k){return k==='prices'?PRICES:k==='costs'?COSTS:k==='custom'?customList():SET[k]}
 function hs(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length}
 function cfgHash(k){var v=cfgVal(k);return hs(v===undefined?'':JSON.stringify(v))}
 function cloudKeysInit(){ // 처음 한 번: 예전에 올리던 기기면 지금 설정을 최신으로, 아니면 지금 상태를 기준으로 삼아요
@@ -4663,6 +4709,7 @@ function cloudApplyCfg(cfg){
     CFG_KEYS.forEach(function(k){
       var ra=cfgKeyAt(cfg,k);if(ra<=(m.kat[k]||0))return; // 이 기기가 더 늦게 고친 항목은 그대로 둬요
       if(k==='prices'){if(cfg.prices&&typeof cfg.prices==='object'){PRICES=cfg.prices;savePrices();did=1}}
+      else if(k==='costs'){if(cfg.costs&&typeof cfg.costs==='object'){COSTS=cfg.costs;saveCosts();did=1}}
       else if(k==='custom'){if(Array.isArray(cfg.custom)){saveCustom(cfg.custom);did=1}}
       else if(cfg.set&&cfg.set[k]!==undefined){SET[k]=cfg.set[k];did=1}
       m.kat[k]=ra;
