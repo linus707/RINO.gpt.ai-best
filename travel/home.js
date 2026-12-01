@@ -123,6 +123,7 @@
     if (c.map) { cta.href = c.map; cta.classList.remove('soft'); $('cta-t').textContent = `${c.name} 숙소 지도 열기`; }
     else { cta.href = '#pass'; cta.classList.add('soft'); $('cta-t').textContent = `${c.name} 여행 카드 보기`; }
     drawMini();
+    if (window.TravelStay) window.TravelStay.city(c);
   }
   $('timeline').addEventListener('click', (e) => { if (e.target.closest('[data-act=pass]')) show('pass'); });
   $('cta').addEventListener('click', (e) => { if ($('cta').getAttribute('href') === '#pass') { e.preventDefault(); show('pass'); } });
@@ -152,14 +153,18 @@
     $('p-to').textContent = c.code || c.en.slice(0, 3).toUpperCase(); $('p-to-n').textContent = `${c.name} · ${c.country}`;
     $('p-km').textContent = `${fmt(km(O, c))} km · 직선`;
     const cell = (k, v, t) => `<div><dt>${k}</dt><dd${t ? ' class="t"' : ''}>${esc(v)}</dd></div>`;
-    $('p-grid').innerHTML = w ? cell('여행 달', m + '월') + cell('최고', w.hi + '°') + cell('최저', w.lo + '°') + cell('옷차림', outfit(w.hi, w.rain), 1) + cell('강수', w.rain + 'mm') + cell('다음 달', nx ? `${nx.hi}°/${nx.lo}°` : '-')
+    const T = window.TravelStay ? window.TravelStay.trip(c.id) : null, W = window.TravelStay ? window.TravelStay.wishOf(c.id) : [];
+    const tm = T ? Number(T.start.slice(5, 7)) : m, tw = monthData(c.id, tm) || w;
+    if (T) { const n = Math.round((Date.parse(T.end) - Date.parse(T.start)) / 864e5); $('p-grid').innerHTML = cell('출발', T.start.slice(5).replace('-', '/')) + cell('돌아옴', T.end.slice(5).replace('-', '/')) + cell('일정', `${n}박 · ${T.adults || 2}명`) + (tw ? cell('그때 기온', `${tw.hi}°/${tw.lo}°`) + cell('옷차림', outfit(tw.hi, tw.rain), 1) + cell('강수', tw.rain + 'mm') : '') + (W.length ? cell('찜한 숙소', W.slice(0, 2).map((x) => x.name).join(', ') + (W.length > 2 ? ` 외 ${W.length - 2}` : ''), 1).replace('<div>', '<div class="wide">') : ''); }
+    else $('p-grid').innerHTML = w ? cell('여행 달', m + '월') + cell('최고', w.hi + '°') + cell('최저', w.lo + '°') + cell('옷차림', outfit(w.hi, w.rain), 1) + cell('강수', w.rain + 'mm') + cell('다음 달', nx ? `${nx.hi}°/${nx.lo}°` : '-')
       : cell('여행 달', m + '월') + cell('날씨', '준비 중') + cell('지도', c.map ? '있음' : '준비 중');
     $('p-bars').innerHTML = d ? d.months.map((x, i) => `<span class="${i + 1 === m ? 'cur' : ''}" data-h="${Math.max(6, Math.round((x.hi + 5) / 40 * 100))}" title="${i + 1}월 ${x.hi}°"></span>`).join('') : '';
     setTimeout(() => $('p-bars').querySelectorAll('span').forEach((s, i) => setTimeout(() => (s.style.height = s.dataset.h + '%'), reduce ? 0 : i * 40)), reduce ? 0 : 400);
     $('p-ft-k').textContent = d ? `12개월 최고 기온 · ${d.period || ''}` : '날씨 자료';
     $('p-ft-t').textContent = d ? `가장 따뜻한 달 ${d.months.reduce((a, x, i) => (x.hi > d.months[a].hi ? i : a), 0) + 1}월` : '준비 중';
     const a = $('p-ft-a'); a.href = c.map || MAP_PAGE + '?q=' + encodeURIComponent(c.name); a.textContent = c.map ? '↓ 숙소 지도 열기' : '↓ 지도에서 숙소 찾기';
-    $('done-t').textContent = `${c.name} 여행 준비 완료`;
+    $('done-t').textContent = T ? `${c.name} 여행 저장됨` : `${c.name} 여행 저장하기`;
+    $('done').onclick = () => { show('trip'); setTimeout(() => { const b = document.getElementById('trip-add'); if (b) b.click(); }, 350); };
   }
 
   // ───────── 화면 전환 ─────────
@@ -207,5 +212,5 @@
     addEventListener('resize', () => { clearTimeout(start.t); start.t = setTimeout(() => (cur === 'map' ? drawBig() : cur === 'trip' ? drawMini() : 0), 200); });
   }
   start();
-  window.__travelHome = { outfit, km: (id) => km(O, cities.find((c) => c.id === id)), matches: (q) => matches(q).map((c) => c.id) };
+  window.__travelHome = { city: (id) => cities.find((c) => c.id === id), pick: (id) => pick(id), show: (v) => show(v), outfit, km: (id) => km(O, cities.find((c) => c.id === id)), matches: (q) => matches(q).map((c) => c.id) };
 })();
