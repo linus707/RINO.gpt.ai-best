@@ -20,7 +20,7 @@ npx expo start
 ## 서버(Supabase) 연결하기
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만들어요.
-2. SQL Editor에서 `supabase/migrations/` 안의 파일을 **이름 순서대로** 실행하고(`..._init.sql` → `..._itinerary_reorder.sql` → `..._auth_accounts.sql` → `..._saved_places_google.sql` → `..._lists_stays.sql` → `..._guidebook_course_codes.sql`), 이어서 `supabase/seed.sql`(오사카 샘플)을 실행해요.
+2. **가장 쉬운 방법**: SQL Editor에 `supabase/setup_all.sql` 전체를 붙여 넣고 한 번 Run (마이그레이션 + 샘플을 합친 파일, 결과가 4 / 8이면 성공). 또는 `supabase/migrations/` 안의 파일을 **이름 순서대로** 실행하고(`..._init.sql` → `..._itinerary_reorder.sql` → `..._auth_accounts.sql` → `..._saved_places_google.sql` → `..._lists_stays.sql` → `..._guidebook_course_codes.sql` → `..._api_grants.sql`), 이어서 `supabase/seed.sql`(오사카 샘플)을 실행해요.
 3. Authentication → Sign In / Providers에서 **Anonymous sign-ins**를 켜요. 로그인 전에도 사용자별로 무료 횟수를 세기 위해서예요.
 4. `.env.example`을 복사해 `.env`를 만들고, Project URL과 anon(공개) 키를 넣어요.
 5. `npx expo start`를 다시 실행하면 데모 모드 표시가 사라져요.
