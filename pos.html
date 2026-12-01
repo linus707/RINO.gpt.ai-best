@@ -1297,7 +1297,29 @@ var COSTS_KEY=NS+'costs';
 function loadCosts(){try{var o=JSON.parse(localStorage.getItem(COSTS_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
 var COSTS=loadCosts();
 function saveCosts(){try{localStorage.setItem(COSTS_KEY,JSON.stringify(COSTS));cloudSetDirty();return true}catch(e){return false}}
-function costOf(v){var c=COSTS[v.code];return c?{o:c.o>0?c.o:null,s:c.s>0?c.s:null}:{o:v.bo>0?v.bo:null,s:v.bs>0?v.bs:null}}
+/* ───── 워크스페이스 단가표(수익 › 단가표, D.prices)와 같은 자료를 같이 써요 ─────
+   같은 사이트의 앱 안(iframe)이면 앱의 자료에 바로 연결하고, 새 창·PWA로 열었으면 같은 기기의 'rino-ws'를 읽고 써요.
+   상품코드가 같은 줄의 판매가·출고가·공급가가 한 곳에서 관리돼서 PC·아이패드·폰 어디서 고쳐도 앱 동기화로 같이 바뀌어요. */
+var WSX=null,WSIG='';
+function wsApi(){try{if(window.parent&&window.parent!==window&&window.parent.WS&&window.parent.WS.D)return window.parent.WS}catch(e){}return null}
+function wsData(){var a=wsApi();if(a)return a.D;try{var d=JSON.parse(localStorage.getItem('rino-ws')||'null');return d&&Array.isArray(d.prices)?d:null}catch(e){return null}}
+function wsIdx(){if(WSX)return WSX;WSX={};var d=wsData();if(d&&Array.isArray(d.prices))d.prices.forEach(function(x){if(x&&x.code)WSX[x.code]=x});return WSX}
+function wsSig(){var i=wsIdx();return Object.keys(i).map(function(c){var x=i[c];return c+':'+x.price+':'+(x.cost||x.sup||0)+':'+(x.out||0)}).join('|')}
+function wsWrite(d){var a=wsApi();if(a){a.save()}else{try{d.updated=Date.now();localStorage.setItem('rino-ws',JSON.stringify(d))}catch(e){}}WSX=null;WSIG=wsSig()}
+function wsUpsert(v,price,o,sp,name,cat){
+  var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];
+  if(!x){if(!(o||sp||price!==v.base))return;x={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:v.code,name:name,cat:cat||'',price:price,cost:sp,out:o};d.prices.push(x)}
+  else{x.price=price;x.cost=sp;x.out=o}
+  if(!wsApi())x.u=Date.now();
+  wsWrite(d);
+}
+function wsPriceReset(v){var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];if(!x)return;x.price=v.base;if(!wsApi())x.u=Date.now();wsWrite(d)}
+function priceOv(code,base){var x=wsIdx()[code];if(x&&x.price>0&&x.price!==base)return Math.round(x.price);return PRICES[code]}
+function costOf(v){
+  var x=wsIdx()[v.code],c=COSTS[v.code]||{};
+  var o=x&&x.out>0?x.out:(c.o>0?c.o:(v.bo>0?v.bo:null)),sp=x&&(x.cost>0||x.sup>0)?(x.cost>0?x.cost:x.sup):(c.s>0?c.s:(v.bs>0?v.bs:null));
+  return {o:o,s:sp};
+}
 function savePrices(){try{localStorage.setItem(PRICE_KEY,JSON.stringify(PRICES));cloudSetDirty();return true}catch(e){return false}}
 var PRICES=loadPrices(),PHOTO=new Map(); // PHOTO: id → 화면용 주소(blob:)
 function phDB(){return new Promise(function(ok,no){var r=indexedDB.open(TEST?'buy-photos-test':'buy-photos',1);r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
@@ -1533,7 +1555,7 @@ function build(data){
     if(HIDE_RE.test(name))return; // 진열용 모델은 손님 화면에 보이지 않게 빼요
     var m=name.match(SIZE_RE),key,v;
     // base: 가격표 금액, price: 화면에 쓰는 금액(설정에서 바꾼 값이 있으면 그 값)
-    var ov=PRICES[it[0]],price=ov>0?ov:it[3];
+    var ov=priceOv(it[0],it[3]),price=ov>0?ov:it[3];
     if(m){key=m[1];v={size:m[2]+(m[3]||''),color:m[4]||'',price:price,base:it[3],code:it[0]}}
     else{key=name;v={size:'',color:'',price:price,base:it[3],code:it[0]}}
     var e=maps[cg.gid][key]=maps[cg.gid][key]||{vs:[],main:false,oid:cg.gid+'|'+key};
@@ -1550,7 +1572,7 @@ function applyEdits(maps){
   customList().forEach(function(c,k){
     if(!c||!c.code||!c.name||!(+c.price>0))return;
     var gid=maps[c.group]?c.group:firstMenuId(),key=String(c.name).trim();
-    var ov=PRICES[c.code],price=ov>0?ov:Math.round(+c.price);
+    var ov=priceOv(c.code,Math.round(+c.price)),price=ov>0?ov:Math.round(+c.price);
     var e=maps[gid][key]=maps[gid][key]||{vs:[],main:true,ord:5e6+k,oid:gid+'|'+key};
     e.mine=true;e.vs.push({size:String(c.size||'').toUpperCase(),color:c.color||'',type:c.type!=null?String(c.type):undefined,_ts:c.type!=null?1:undefined,price:price,base:Math.round(+c.price),code:c.code,rate:null,kw:''});
   });
@@ -1558,7 +1580,7 @@ function applyEdits(maps){
   (SET.vadd||[]).forEach(function(a){
     var gid=String(a.oid).split('|')[0],key=String(a.oid).slice(gid.length+1),e=maps[gid]&&maps[gid][key];
     if(!e||!a.code)return;
-    var ov=PRICES[a.code];e.vs.push({size:String(a.size||'').toUpperCase(),color:a.color||'',type:a.type!=null?String(a.type):undefined,_ts:a.type!=null?1:undefined,price:ov>0?ov:Math.round(+a.price),base:Math.round(+a.price),code:a.code,rate:null,kw:''});
+    var ov=priceOv(a.code,Math.round(+a.price));e.vs.push({size:String(a.size||'').toUpperCase(),color:a.color||'',type:a.type!=null?String(a.type):undefined,_ts:a.type!=null?1:undefined,price:ov>0?ov:Math.round(+a.price),base:Math.round(+a.price),code:a.code,rate:null,kw:''});
   });
   var ve=SET.vedit||{};
   Object.keys(maps).forEach(function(gid){Object.keys(maps[gid]).forEach(function(k){
@@ -1644,7 +1666,7 @@ function buildCustom(pl){
   GROUPS.forEach(function(g){G[g.id]={def:g,models:[],byName:{}};maps[g.id]={}});
   pl.items.forEach(function(it){
     if(!maps[it.group]||HIDE_RE.test(it.model))return;
-    var ov=PRICES[it.code],price=ov>0?ov:it.price;
+    var ov=priceOv(it.code,it.price),price=ov>0?ov:it.price;
     var v={size:it.size||'',color:it.color||'',price:price,base:it.price,code:it.code,rate:it.rate==null?null:it.rate,kw:it.kw||'',type:it.type||'',bo:it.out||0,bs:it.sup||0};
     var e=maps[it.group][it.model]=maps[it.group][it.model]||{vs:[],main:true,ord:it.ord,oid:it.group+'|'+it.model};
     e.vs.push(v);e.ord=Math.min(e.ord,it.ord);if(it.desc&&!e.desc)e.desc=it.desc;
@@ -4448,6 +4470,7 @@ $('ptSave').addEventListener('click',function(){
     var v=cur.variants[i],o=numOf(tr.querySelector('[data-cost="o"]').value),sp=numOf(tr.querySelector('[data-cost="s"]').value);
     o=o>0?Math.round(o):0;sp=sp>0?Math.round(sp):0;
     if(o===(v.bo||0)&&sp===(v.bs||0))delete COSTS[v.code];else COSTS[v.code]={o:o,s:sp};
+    wsUpsert(v,numOf(tr.querySelector('input').value),o,sp,[cur.name,v.type,v.size,v.color].filter(Boolean).join(' '),G[cur.gid]&&G[cur.gid].def?G[cur.gid].def.name:'');
   });
   saveCosts();
   refresh();renderPriceTable();setInfo();toast('가격을 저장했어요');
@@ -4455,7 +4478,7 @@ $('ptSave').addEventListener('click',function(){
 $('ptReset').addEventListener('click',function(){
   if(!cur.variants.some(function(v){return PRICES[v.code]!=null})){toast('이 모델은 바꾼 가격이 없어요');return}
   if(!confirm('「'+cur.name+'」의 가격을 가격표 금액으로 되돌릴까요?'))return;
-  cur.variants.forEach(function(v){delete PRICES[v.code];v.price=v.base});
+  cur.variants.forEach(function(v){delete PRICES[v.code];v.price=v.base;wsPriceReset(v)});
   savePrices();refresh();renderPriceTable();setInfo();toast('원래 가격으로 되돌렸어요');
 });
 $('allReset').addEventListener('click',function(){
@@ -4467,6 +4490,11 @@ $('allReset').addEventListener('click',function(){
 });
 
 
+/* 앱·다른 탭에서 단가표가 바뀌면 이 화면도 바로 새로 그려요 */
+function wsCheck(){var sg=wsSig();if(sg===WSIG)return;WSIG=sg;if(SRC)rebuildAll(true)}
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.t!=='ws-changed')return;WSX=null;wsCheck()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){WSX=null;wsCheck()}});
+WSIG=wsSig();
 // 가격표를 만든 뒤에 옮길 것: 사은품·숨긴 제품(품목 코드 → 모델), 사진(예전 IndexedDB 'pos-photos' → 'buy-photos')
 function migrateLater(){
   var m2;try{m2=TEST?null:JSON.parse(localStorage.getItem('buy.migrate2')||'null')}catch(e){m2=null}

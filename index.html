@@ -511,7 +511,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* 오늘 할 일: 매일 루틴(D.routine, 날마다 체크 초기화) + 오늘만 할 일(D.todo) */
 const RT_TEST=["[테스트] 아침에 물 한 잔 마시기","[테스트] 오늘 할 일 3개 적기"];
 const RT_OLD="아침 스트레칭|컨텐츠 1개 진행|댓글·DM 확인|수익 지표 체크|내일 할 일 3개 적기";
-const seed=()=>({updated:0,del:{},set:{staff:[],agents:[],brands:[],links:[],stage:1,pins:null,goal:1000000,ledGoals:{},ledGoalsM:{},ledGoalBy:"real",u:0},revenue:[],ledger:[],ledtrash:[],prices:[],dday:[],todo:[],contents:[],tasks:[],stock:[],msgs:[],events:[],inv:[],invreq:[],invlog:[],proto:[],protorun:[],pushsubs:[],sop:[
+const seed=()=>({updated:0,del:{},set:{staff:[],agents:[],brands:[],links:[],stage:1,pins:null,goal:1000000,ledGoals:{},ledGoalsM:{},ledGoalBy:"real",u:0},revenue:[],ledger:[],ledtrash:[],prices:[],biz:{u:0,chk:{}},dday:[],todo:[],contents:[],tasks:[],stock:[],msgs:[],events:[],inv:[],invreq:[],invlog:[],proto:[],protorun:[],pushsubs:[],sop:[
   {id:uid(),title:"블로그 발행 SOP",steps:["키워드 선정","초안 작성","사진 선별·보정","SEO 점검","발행 후 인스타 공유"]},
   {id:uid(),title:"인스타 릴스 SOP",steps:["후킹 문장 정하기","영상 컷 편집","자막·BGM","캡션·해시태그","예약 발행"]}],
   routine:{date:today(),u:0,items:RT_TEST.map(n=>[n,0])}});
@@ -578,6 +578,7 @@ function merge(a,b){
     o[l].sort((x,y)=>(order.has(x.id)?order.get(x.id):-1)-(order.has(y.id)?order.get(y.id):-1)||0);
   });
   o.set=(b.set.u||0)>(a.set.u||0)?b.set:a.set;
+  o.biz=((b.biz||{}).u||0)>((a.biz||{}).u||0)?b.biz:(a.biz||{u:0,chk:{}});
   /* 루틴: 항목 목록은 나중에 고친 쪽, 체크는 같은 날짜끼리 이름으로 합쳐요 */
   {const ra=a.routine,rb=b.routine,base=(rb.u||0)>(ra.u||0)?rb:ra,dt=ra.date>=rb.date?ra.date:rb.date;
    const on=new Set([ra,rb].filter(r=>r.date===dt).flatMap(r=>r.items.filter(x=>x[1]).map(x=>x[0])));
@@ -742,7 +743,7 @@ async function syncNow(){
     let rd=null,write=true;
     if(CFG.gistId){
       rd=await fetchRemote();
-      if(rd){if(CFG.fresh)D.set.u=0;const M=merge(D,rd);const ch=JSON.stringify(M)!==JSON.stringify(D);write=JSON.stringify(M)!==JSON.stringify(rd);const pm=new Set(D.msgs.map(x=>x.id));D=M;if(ch){persist();resnap();msgrScan(pm);render()}}
+      if(rd){if(CFG.fresh)D.set.u=0;const M=merge(D,rd);const ch=JSON.stringify(M)!==JSON.stringify(D);const pch=ch&&JSON.stringify(M.prices)!==JSON.stringify(D.prices);write=JSON.stringify(M)!==JSON.stringify(rd);const pm=new Set(D.msgs.map(x=>x.id));D=M;if(ch){persist();resnap();msgrScan(pm);render();if(pch)wsNotify()}}
     }
     if(write){
       const files={"rino-workspace.json":{content:JSON.stringify(D)}};
@@ -757,7 +758,10 @@ async function syncNow(){
 }
 const pull=syncNow,push=syncNow;
 let _t;
-const save=()=>{stamp();D.updated=Date.now();persist();clearTimeout(_t);if(CFG.token)_t=setTimeout(syncNow,1500)};
+const save=()=>{stamp();D.updated=Date.now();persist();clearTimeout(_t);if(CFG.token)_t=setTimeout(syncNow,1500);clearTimeout(save._w);save._w=setTimeout(()=>{try{wsNotify()}catch{}},400)};
+/* 매장 POS(같은 사이트의 iframe·새 창)와 데이터를 나누는 다리: POS가 단가표(D.prices)를 읽고 고쳐요 */
+window.WS={get D(){return D},save:()=>save()};
+function wsNotify(){try{const f=document.querySelector("#posbox iframe");if(f&&f.contentWindow)f.contentWindow.postMessage({t:"ws-changed"},location.origin)}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()});
 /* 실시간 반영: 앱이 화면에 떠 있는 동안 어느 화면에서든 10초마다 다른 기기(PC·스마트폰)에서 고친 내용을 받아 와요.
    글을 입력하는 중이거나 창(모달)이 열려 있으면 화면이 다시 그려져 입력이 끊기지 않도록 그 차례는 건너뛰어요(메신저 화면은 예전처럼 항상 받아 와요). */
@@ -4025,7 +4029,8 @@ const bizSave=()=>{try{localStorage.setItem("rino-biz",JSON.stringify(BIZ))}catc
 function bizMask(t){let n=0;const r=t.replace(/\b\d{6}[-\s]?[1-4]\d{6}\b/g,()=>{n++;return "[주민번호 가림]"}).replace(/\b\d{2,6}(?:-\d{2,8}){2,}\b|\b\d{10,16}\b/g,()=>{n++;return "[번호 가림]"});return{t:r,n}}
 const bizRich=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
 function bizTabSet(k){bizDraft=($("#bizin")||{value:bizDraft}).value;bizTab=k;render()}
-function bizChk(k){BIZ.chk[k]=BIZ.chk[k]?0:1;bizSave();render()}
+const bizC=()=>D.biz&&D.biz.u?D.biz.chk:BIZ.chk;
+function bizChk(k){const c={...bizC()};c[k]=c[k]?0:1;BIZ.chk=c;D.biz={u:Date.now(),chk:c};bizSave();save();render()}
 function bizAsk(i){const s=BIZ_STEPS[i];bizDraft=`${i}단계(${s.t})를 시작하고 싶어요. 지금 제가 해야 할 일을 순서대로 알려 주세요.`;bizTab="chat";render();setTimeout(()=>{const e=$("#bizin");if(e)e.focus()},50)}
 function bizClear(){if(!confirm("이 기기의 세움 대화 기록을 지울까요? (체크리스트는 그대로예요)"))return;BIZ.log=[];bizSave();render()}
 async function bizSend(){
@@ -4050,12 +4055,12 @@ function bizDispatch(){
   bizDraft="";if(el)el.value="";
 }
 views.biz=()=>{
-  const done=BIZ_STEPS.reduce((a,s,i)=>a+s.c.filter((_,j)=>BIZ.chk[i+"."+j]).length,0),all=BIZ_STEPS.reduce((a,s)=>a+s.c.length,0);
+  const done=BIZ_STEPS.reduce((a,s,i)=>a+s.c.filter((_,j)=>bizC()[i+"."+j]).length,0),all=BIZ_STEPS.reduce((a,s)=>a+s.c.length,0);
   const tabs=[["chat","💬 세움과 대화"],["steps",`✅ 단계 ${done}/${all}`],["kb","📚 자료"]];
   const head=`<h1>사업자 설립</h1><div class="sub">개인사업자 설립 전문가 <b>세움</b>과 이야기하고, 단계를 체크하고, 자료를 모아 봐요</div>
   <div class="chips">${tabs.map(([k,n])=>`<button class="${bizTab===k?"on":""}" onclick="bizTabSet('${k}')">${n}</button>`).join("")}</div>`;
   const warn=`<div class="m sub" style="margin:8px 0">⚠️ 주민번호·계좌·카드·인증서·비밀번호는 입력하지 마세요. 세움은 안내와 초안만 해요. 신고·제출·납부는 리노가 직접, 최종 판단은 세무사 확인이 필요해요.</div>`;
-  if(bizTab==="steps")return head+BIZ_STEPS.map((s,i)=>{const n=s.c.filter((_,j)=>BIZ.chk[i+"."+j]).length;return `<div class="card"><h3>${i}. ${esc(s.t)} <span class="m sub" style="margin:0">${n}/${s.c.length}</span></h3><div class="body"><div class="m sub">${esc(s.d)}</div>${s.c.map((c,j)=>`<label class="m" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="width:auto;margin-top:3px" ${BIZ.chk[i+"."+j]?"checked":""} onchange="bizChk('${i}.${j}')"><span class="${BIZ.chk[i+"."+j]?"done":""}">${esc(c)}</span></label>`).join("")}<button class="pill" style="background:var(--make);margin-top:6px" onclick="bizAsk(${i})">💬 세움에게 이 단계 물어보기</button></div></div>`}).join("");
+  if(bizTab==="steps")return head+BIZ_STEPS.map((s,i)=>{const n=s.c.filter((_,j)=>bizC()[i+"."+j]).length;return `<div class="card"><h3>${i}. ${esc(s.t)} <span class="m sub" style="margin:0">${n}/${s.c.length}</span></h3><div class="body"><div class="m sub">${esc(s.d)}</div>${s.c.map((c,j)=>`<label class="m" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="width:auto;margin-top:3px" ${bizC()[i+"."+j]?"checked":""} onchange="bizChk('${i}.${j}')"><span class="${bizC()[i+"."+j]?"done":""}">${esc(c)}</span></label>`).join("")}<button class="pill" style="background:var(--make);margin-top:6px" onclick="bizAsk(${i})">💬 세움에게 이 단계 물어보기</button></div></div>`}).join("");
   if(bizTab==="kb")return head+`<div class="m sub" style="margin:8px 0">공식 기관 페이지 요약이에요 (2026-10-14 수집). 원문을 직접 열어 확인하지는 못했어요. 신청 전에는 링크의 원문이나 국세상담센터 126에서 한 번 더 확인해 주세요.</div>`+BIZ_FACTS.map(f=>`<div class="card"><h3>${esc(f[0])}</h3><div class="body"><div class="m" style="white-space:pre-wrap">${esc(f[1])}</div><a class="pill" style="background:var(--g);display:inline-block;margin-top:6px" href="${esc(f[2])}" target="_blank" rel="noopener">출처 ↗</a></div></div>`).join("")+BIZ_LINKS.map(([g,l])=>`<div class="card"><h3>${esc(g)}</h3><div class="body"><div class="chips">${l.map(([n,u])=>`<a class="pill" style="background:var(--g)" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(" ")}</div></div></div>`).join("")+`<div class="m sub">자세한 자료집은 SOLAMEN 저장소 <b>기획/사업자설립/</b>에 있어요.</div>`;
   const log=BIZ.log.map(x=>`<div class="bubble ${x.r==="u"?"me":"sys"}"><div class="m" style="white-space:pre-wrap">${x.r==="u"?esc(x.t):bizRich(x.t)}</div></div>`).join("")||`<div class="empty" style="text-align:center">아직 대화가 없어요. 아래에 첫 질문을 써 보세요.<br>예) "새 사업자를 따로 내는 게 좋을까요, 기존 사업자에 업종을 더할까요?"</div>`;
   return head+warn+`<div class="chatlog" id="bizlog" style="max-height:52vh;overflow:auto">${log}${bizBusy?'<div class="bubble sys"><div class="m">세움이 생각 중… ✨</div></div>':""}</div>
