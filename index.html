@@ -121,6 +121,11 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .doc,body.gskin .doc{background:#ffffff!important;color:#111111!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .doc *{color:inherit;text-shadow:none}
 .doc a{color:#1a56c4}
+/* 수정 요청·메모 카드도 밝은 종이에 검은 글자 */
+.dnote,body.gskin .dnote{color:#111111!important;text-shadow:none!important}
+.dnote *{text-shadow:none!important}
+.dnote .m,.dnote .sub{color:#555555!important}
+.dnote .pill{color:#ffffff!important}
 .doc h3{margin:16px 0 4px;font-size:17px;font-weight:600}.doc hr{border:0;border-top:.5px solid var(--sep);margin:14px 0}
 .doc code{background:var(--fill);border-radius:6px;padding:1px 5px;font-size:.92em}.doc a{color:var(--accent)}
 .ph{background:rgba(255,204,0,.32);border-radius:6px;padding:0 4px}
@@ -2490,7 +2495,7 @@ function docNotesHtml(c){
   if(!names.includes(noteWho))noteWho=names.includes("기호")?"기호":(names[0]||"");
   const row=n=>{
     const t=n.tk&&D.tasks.find(x=>x.id===n.tk),st=t?asInfo(t.as)[1]:"";
-    return `<div style="margin:8px 0;padding:10px 12px;border-radius:12px;background:${n.to?"var(--card2,#f4efe9)":"var(--card,#fff)"};border:1px solid var(--line,#e5e5e5)">
+    return `<div class="dnote" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:${n.to?"#f4efe9":"#ffffff"};border:1px solid #e5e0d8">
     <div class="m sub">${esc(n.by||"")} · ${new Date(n.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}${n.to?" · 📨 "+esc(n.to)+"에게 수정 지시":""}${st?" · "+st:""}</div>
     <div style="white-space:pre-wrap;margin-top:4px">${esc(n.txt)}</div>${n.img?`<img src="${n.img}" alt="첨부 사진" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:6px">`:""}${(n.fn||[]).length?`<div class="m sub" style="margin-top:4px">📎 ${esc(n.fn.join(", "))}</div>`:""}
     ${t&&t.rep?`<div class="m" style="margin-top:6px;white-space:pre-wrap">📝 ${esc(t.rep)}</div>`:""}
