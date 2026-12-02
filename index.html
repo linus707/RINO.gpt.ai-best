@@ -489,7 +489,7 @@ body.gskin #bgph .bgimg{transition:opacity .5s;transform:none!important}
 
 /* ── 사이드바 6개 묶음 + 미끄러지는 하이라이트 ── */
 #navlist{position:relative}
-#navpill{position:absolute;left:0;right:0;top:0;height:44px;border-radius:14px;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.2,.9,.25,1.15),height .3s,opacity .2s;background:var(--g-soft)}
+#navpill{position:absolute;left:0;right:0;top:0;height:44px;border-radius:14px;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.25,.8,.25,1),height .3s,opacity .2s;background:var(--g-soft)}
 body.gskin #navpill{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(0,0,0,.16)}
 .ngrp .navbtn{position:relative;z-index:1}
 body.gskin .navbtn{color:var(--mut);background:none!important}
@@ -641,8 +641,10 @@ const PAGES=[["home","🏠","홈"],["todo","☑️","오늘 할 일",1],["conten
 const NAV_GROUPS=[["",["home","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
 const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"talk",t:"소통",i:"messenger",ks:["messenger","todo"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory","revenue"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
 const NAVOPEN=new Set();
-function navTog(k,isOpen){if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
-function navPill(){const pl=$("#navpill");if(!pl)return;const place=()=>{const L=$("#navlist"),on=L&&(L.querySelector(".ngrp.open .ngsub .navbtn.on")||L.querySelector(".navbtn.on"));if(!on||!on.offsetHeight){pl.style.opacity=0;return}const r=on.getBoundingClientRect(),n=L.getBoundingClientRect();pl.style.opacity=1;pl.style.height=r.height+"px";pl.style.transform=`translateY(${r.top-n.top}px)`};const prev=navPill.y;if(prev!=null)pl.style.transform=prev;requestAnimationFrame(()=>{place();navPill.y=pl.style.transform});clearTimeout(navPill.t);navPill.t=setTimeout(()=>{place();navPill.y=pl.style.transform},420)}
+let NAVANIM="";
+function navTog(k,isOpen){NAVANIM=k;if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
+function navPill(){const pl=$("#navpill");if(!pl)return;const place=()=>{const L=$("#navlist"),on=L&&(L.querySelector(".ngrp.open .ngsub .navbtn.on")||L.querySelector(".navbtn.on"));if(!on||!on.offsetHeight){pl.style.opacity=0;return}const r=on.getBoundingClientRect(),n=L.getBoundingClientRect();pl.style.opacity=1;pl.style.height=r.height+"px";pl.style.transform=`translateY(${r.top-n.top}px)`};const prev=navPill.p;if(prev){pl.style.transition="none";pl.style.transform=prev.t;pl.style.height=prev.h;pl.style.opacity=1;void pl.offsetHeight;pl.style.transition=""}requestAnimationFrame(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}});clearTimeout(navPill.t);navPill.t=setTimeout(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}},NAVANIMING()?420:60)}
+const NAVANIMING=()=>!!document.querySelector("#navlist .ngsub[style*='max-height']")&&false;
 const msgUnreadAll=()=>{try{return mrooms().reduce((a,r)=>a+mUnread(r.id),0)}catch{return 0}};
 function navBadge(k){
   try{
@@ -1027,9 +1029,13 @@ function nav(){
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
     if(ks.length===1&&!LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
     const cur=ks.includes(page),open=NAVOPEN.has(g.k)||cur&&!NAVOPEN.has("-"+g.k),tot=ks.reduce((a,k)=>a+(LINKS[k]?0:navBadge(k)||0),0);
-    return `<div class="ngrp ${open?"open":""}"><button class="navbtn ngh ${cur&&!open?"on":""}" onclick="navTog('${g.k}',${open?1:0})">${ic(g.i,21)}${tot&&!open?'<span class="ngdot"></span>':""}<span class="grow">${g.t}</span>${tot&&!open?`<span class="nbadge">${tot>99?"99+":tot}</span>`:""}<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngsub">${ks.map(btn).join("")}</div></div>`;
+    return `<div class="ngrp ${open?"open":""}" data-k="${g.k}"><button class="navbtn ngh ${cur&&!open?"on":""}" onclick="navTog('${g.k}',${open?1:0})">${ic(g.i,21)}${tot&&!open?'<span class="ngdot"></span>':""}<span class="grow">${g.t}</span>${tot&&!open?`<span class="nbadge">${tot>99?"99+":tot}</span>`:""}<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngsub">${ks.map(btn).join("")}</div></div>`;
   }).join(""):"";
-  $("#navlist").querySelectorAll(".ngrp.open>.ngsub").forEach(x=>x.style.maxHeight=x.scrollHeight+"px");
+  /* 메뉴를 누를 때마다 목록을 다시 그리므로, 펼침 애니메이션은 방금 접고 편 묶음에만 주고 나머지는 움직임 없이 제자리에 둬요(다시 튕기는 것처럼 보이지 않게) */
+  $("#navlist").querySelectorAll(".ngrp").forEach(g=>{const x=g.querySelector(".ngsub");if(!x)return;const on=g.classList.contains("open"),animate=g.dataset.k===NAVANIM;
+    x.style.transition="none";x.style.maxHeight=(animate?!on:on)?x.scrollHeight+"px":"0";x.style.opacity=(animate?!on:on)?1:0;
+    if(animate){void x.offsetHeight;x.style.transition="";x.style.maxHeight=on?x.scrollHeight+"px":"0";x.style.opacity=on?1:0}else{void x.offsetHeight;x.style.transition=""}});
+  NAVANIM="";
   navPill();
 }
 $("#menu").onclick=()=>{if(!me())return;nav();$("#drawer").classList.add("open")};
