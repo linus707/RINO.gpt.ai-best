@@ -117,6 +117,10 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .cbar{position:sticky;bottom:72px;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 2px 14px rgba(0,0,0,.18);font-size:13px}
 .csel{width:18px;height:18px;flex:0 0 auto;margin-right:8px;accent-color:var(--accent)}
 .doc{border-radius:20px;padding:16px 18px;line-height:1.75;word-break:keep-all;font-size:16px;box-shadow:var(--shadow)}
+/* 초안은 어떤 화면 모드에서도 흰 종이에 검은 글자 — 드래그해서 복사해도 검은 글자로 붙여넣어져요 */
+.doc,body.gskin .doc{background:#ffffff!important;color:#111111!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.doc *{color:inherit;text-shadow:none}
+.doc a{color:#1a56c4}
 .doc h3{margin:16px 0 4px;font-size:17px;font-weight:600}.doc hr{border:0;border-top:.5px solid var(--sep);margin:14px 0}
 .doc code{background:var(--fill);border-radius:6px;padding:1px 5px;font-size:.92em}.doc a{color:var(--accent)}
 .ph{background:rgba(255,204,0,.32);border-radius:6px;padding:0 4px}
@@ -2526,7 +2530,9 @@ function clip(txt,okMsg){
 function copyDoc(id){ // 글자와 함께 표 모양(HTML)도 복사해서, 네이버 글쓰기에 붙여넣으면 표가 그대로 들어가요
   const c=D.contents.find(x=>x.id===id),t=docTab==="report"?c.report:c.body;
   const raw=String(t||"").split("\n").filter(l=>!/^\s*!\[[^\]]*\]\([^)]*\)\s*$/.test(l)).join("\n");
-  const html="<div>"+md(raw).replace(/<span class="ph">([^<]*)<\/span>/g,"$1")+"</div>";
+  /* 글라스(어두운) 화면에서 복사해도 붙여넣은 글이 하얗게 되지 않도록 모든 글자에 검은색을 직접 적어요 */
+  const blk=h=>h.replace(/<(div|p|h[1-6]|b|strong|i|em|span|a|table|thead|tbody|tr|td|th|li|ul|ol|code)(\s[^>]*)?>/g,(m,tg,at)=>{at=at||"";return /\sstyle="/.test(at)?`<${tg}${at.replace(/\sstyle="/,' style="color:#000000;')}>`:`<${tg}${at} style="color:#000000">`});
+  const html=blk('<div style="color:#000000;background:#ffffff">'+md(raw).replace(/<span class="ph">([^<]*)<\/span>/g,"$1")+"</div>");
   if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
     navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([raw],{type:"text/plain"})})]).then(()=>toast(/\n\s*\|/.test("\n"+raw)?"복사했어요 · 표는 표 모양 그대로 붙여넣어져요":"복사했어요")).catch(()=>clip(raw,"복사했어요"));
   }else clip(raw,"복사했어요");
