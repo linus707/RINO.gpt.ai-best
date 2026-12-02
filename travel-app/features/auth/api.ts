@@ -124,7 +124,7 @@ export async function updateDisplayName(name: string) {
   const sb = need();
   const { data } = await sb.auth.getUser();
   if (!data.user) return;
-  await sb.from('profiles').upsert({ id: data.user.id, display_name: name.slice(0, 30) });
+  await sb.from('profiles').update({ display_name: name.slice(0, 30) }).eq('id', data.user.id);
 }
 
 /** 로그아웃 — 다음에 앱을 쓰면 새 익명 계정으로 시작한다 */

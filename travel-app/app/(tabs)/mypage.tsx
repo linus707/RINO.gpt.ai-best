@@ -1,4 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchIsAdmin } from '@/features/admin/api';
+import { useAuthStore } from '@/stores/authStore';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -36,6 +38,8 @@ export default function MyPage() {
   const { data: saved } = useSaved();
   const { data: lists } = useLists();
   const exp = useExport();
+  const uid = useAuthStore((st) => st.session?.user.id);
+  const isAdmin = useQuery({ queryKey: ['is-admin', uid], queryFn: fetchIsAdmin, enabled: !!uid && account.kind === 'member' }).data;
   const { data: owned } = useOwned();
   const books = useGuidebooks().data ?? GUIDEBOOKS;
   const mine = books.filter((b) => owned?.includes(b.id));
@@ -58,6 +62,7 @@ export default function MyPage() {
 
   return (
     <Screen title="마이페이지">
+      {isAdmin ? <Button label="관리자 화면 열기" onPress={() => router.push('/admin')} style={{ marginBottom: space.md }} /> : null}
       <Box title="계정">
         {account.kind === 'member' ? (
           <>

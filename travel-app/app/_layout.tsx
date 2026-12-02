@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { AuthListener } from '@/components/AuthListener';
+import { PlacesGate } from '@/components/PlacesGate';
 import { color } from '@/constants/design';
 import { REDIRECT_KEY, WEB_BASE } from '@/lib/webBase';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
     <QueryClientProvider client={qc}>
       <AuthListener />
       <StatusBar style="dark" />
+      <PlacesGate>
       <Stack
         screenOptions={{
           headerTintColor: color.ink,
@@ -45,7 +47,9 @@ export default function RootLayout() {
         <Stack.Screen name="trip/stay" options={{ title: '숙소 후보 비교' }} />
         <Stack.Screen name="login" options={{ title: '로그인 · 가입', presentation: 'modal' }} />
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
+        <Stack.Screen name="admin" options={{ headerShown: false, title: '리노 트립 관리' }} />
       </Stack>
+      </PlacesGate>
     </QueryClientProvider>
   );
 }
