@@ -1241,7 +1241,7 @@ views.revenue=()=>{
   const sum=a=>a.reduce((s,r)=>s+r.amount,0);
   const all=D.revenue.filter(r=>!REV_HIDE.has(r.co)),tabs=revTabs(all);
   if(!tabs.some(t=>t[0]===revCo))revCo=tabs[0]?tabs[0][0]:"";
-  if((revTab==="led"||revTab==="prc")&&revCo!==REV_GOAL)revTab="sum";
+  if((revTab==="led"||revTab==="prc")&&revCo!==REV_GOAL)revTab="sum";if(revTab==="rec")revTab="sum";
   const inCo=r=>revCo==="none"?!revCos().some(c=>c.tag===r.co):r.co===revCo;
   const pool=all.filter(inCo),name=(tabs.find(t=>t[0]===revCo)||["",""])[1];
   const mSum=sum(pool.filter(r=>r.date.startsWith(cur))),pSum=sum(pool.filter(r=>r.date.startsWith(prev)));
@@ -1272,7 +1272,8 @@ views.revenue=()=>{
   ${revTab==="prc"?prcView():""}`;
 };
 let revMore=false,revTab="sum";
-const REV_TABS=[["sum","📊 요약"],["stat","📈 통계"],["rec","🧾 기록"],["led","📒 장부"],["prc","💲 단가표"]];
+/* 「기록」 탭(수익 기록 목록)은 뺐어요 — 장부에서 올라온 수익은 장부 탭에서 보고 고쳐요. 기록 자료는 그대로 남아 있어요 */
+const REV_TABS=[["sum","📊 요약"],["stat","📈 통계"],["led","📒 장부"],["prc","💲 단가표"]];
 function revOpen(){
   const COs=revCos();
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="수익 기록"><div class="row"><b class="grow" style="font-size:18px">＋ 수익 기록</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
