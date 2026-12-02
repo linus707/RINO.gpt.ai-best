@@ -94,6 +94,7 @@
 - **페이지 방화벽(콘텐츠 보안 정책)**: 모든 페이지(`index.html`·`pos.html`·`buy.html`·`price.html`·`translate.html`·`japanese.html`·`offline.html`) 맨 위 `Content-Security-Policy`에 적힌 주소로만 연결·불러오기가 돼요. 누군가 악성 코드를 끼워 넣어도 다른 서버에서 스크립트를 불러오거나 허용되지 않은 서버로 자료를 보내는 길이 막혀요. 다른 사이트가 우리 화면을 몰래 끼워 넣는 것(클릭재킹)도 막아요.
 - **서버 방화벽(워커)**: 로그인·푸시·일정 서버로 오는 모든 요청을 먼저 걸러요. 자세한 규칙은 `worker/README.md`의 '방화벽'을 보세요.
 - **새 외부 서비스를 붙일 때**: 그 페이지의 `connect-src`(연결), 글꼴·스타일이면 `font-src`·`style-src`에 주소를 추가해야 해요. 빠뜨리면 그 기능만 동작하지 않고, 메인 앱은 "보안 방화벽이 … 연결을 막았어요" 안내를 띄워요.
+- 새 기기마다 서버를 연결하지 않으려면 GitHub 저장소 → Settings → Secrets and variables → Actions → **Variables**에 `AUTH_WORKER_URL`(예: `https://linus-push.내이름.workers.dev`)을 한 번 넣고 배포하면 돼요.
 - 로그인 서버(워커)는 `*.workers.dev` 주소면 그대로 되고, 자체 도메인이면 배포할 때 `scripts/inject-auth.mjs`가 허용 목록에 자동으로 넣어요. Notion 연동 워커를 자체 도메인에 따로 둔다면 `index.html`의 `connect-src`에 직접 추가해 주세요.
 - 한계: 앱이 한 파일 안의 인라인 스크립트로 되어 있어 `script-src`에 `'unsafe-inline'`이 들어가 있어요. 페이지 안에 직접 끼워진 스크립트의 실행 자체는 막지 못하므로, 화면에 넣는 값은 지금처럼 꼭 `esc()`를 거쳐야 해요.
 

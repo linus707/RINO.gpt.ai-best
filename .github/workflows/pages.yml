@@ -48,6 +48,7 @@ jobs:
       - name: Put login server address into the site
         run: node scripts/inject-auth.mjs _site/index.html
         env:
+          AUTH_WORKER_URL: ${{ vars.AUTH_WORKER_URL }}
           SYNC_GIST_TOKEN: ${{ secrets.SYNC_GIST_TOKEN }}
           SYNC_GIST_ID: ${{ secrets.SYNC_GIST_ID }}
       - uses: actions/configure-pages@v5
