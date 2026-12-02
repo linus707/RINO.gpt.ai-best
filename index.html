@@ -3380,12 +3380,12 @@ window.addEventListener("resize",()=>{try{posFit()}catch{}});
 /* 사이드바 숨김: 모드는 이 기기에 저장해요 */
 (function(){
   const KEY="rino-side";let mode="show",peek=false,timer=0;
-  try{const v=localStorage.getItem(KEY);if(v==="auto"||v==="hide")mode=v}catch{}
+  try{const v=localStorage.getItem(KEY);if(v==="hide")mode=v}catch{}
   const wide=()=>matchMedia("(min-width:900px)").matches;
   const tab=document.createElement("button");tab.id="sideTab";tab.type="button";tab.setAttribute("aria-label","메뉴 열기");tab.textContent="▶";document.body.appendChild(tab);
   const nav=document.querySelector("#drawer nav"),who=document.getElementById("who");
   const box=document.createElement("div");box.id="sidemode";
-  box.innerHTML='<button data-m="show" type="button">항상 보임</button><button data-m="auto" type="button">자동 숨김</button><button data-m="hide" type="button">숨김</button>';
+  box.innerHTML='<button data-m="show" type="button">항상 보임</button><button data-m="hide" type="button">숨김</button>';
   if(nav)nav.insertBefore(box,who);
   function apply(){
     const off=wide()&&mode!=="show"&&!peek;
@@ -3393,20 +3393,13 @@ window.addEventListener("resize",()=>{try{posFit()}catch{}});
     box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
     setTimeout(()=>{try{posFit()}catch{}},300);
   }
-  function arm(){clearTimeout(timer);if(mode==="show"||!peek)return;timer=setTimeout(()=>{peek=false;apply()},mode==="auto"?4000:8000)}
-  function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch{}peek=m==="auto"; /* 자동 숨김은 켜자마자 잠깐 보였다가 사라져요 */apply();arm()}
+  function arm(){} /* 사이드바는 자동으로 닫히지 않고, 숨김 버튼을 누를 때만 숨겨요 */
+  function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch{}peek=false;apply();arm()}
   function open(){if(mode==="show")return;peek=true;apply();arm()}
   tab.addEventListener("click",open);
-  /* 자동 숨김일 때만 마우스를 왼쪽 가장자리에 대면 열려요. 숨김은 ▶ 아이콘을 누를 때까지 그대로 숨겨 둬요 */
-  document.addEventListener("mousemove",e=>{if(mode==="auto"&&!peek&&wide()&&e.clientX<=6)open()});
   box.addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)});
-  const d=document.getElementById("drawer");
-  if(d){["pointermove","pointerdown","touchstart"].forEach(ev=>d.addEventListener(ev,()=>{if(peek)arm()},{passive:true}));
-    d.addEventListener("click",e=>{if(e.target.closest(".navbtn")&&mode!=="show"){peek=false;apply()}})}
-  /* 사이드바 밖을 누르면 닫혀요 */
-  document.addEventListener("pointerdown",e=>{if(peek&&mode!=="show"&&!e.target.closest("#drawer,#sideTab")){peek=false;apply()}},true);
   window.addEventListener("resize",apply);
-  apply();if(mode==="auto"){peek=true;apply();arm()}
+  apply();
 })();
 
 views.inventory=()=>{
