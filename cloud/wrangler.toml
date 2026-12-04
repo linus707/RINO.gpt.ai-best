@@ -1,0 +1,20 @@
+# 자료실(클라우드) 서버 — Cloudflare Workers + R2
+# 배포: cd cloud && npx wrangler deploy   (README.md 순서대로)
+# 비밀값은 파일에 적지 말고 명령으로 넣어요:  npx wrangler secret put CLOUD_KEY
+name = "linus-cloud"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://linuscompany.co.kr"
+MAX_UPLOAD_MB = "12"
+QUOTA_GB = "9"
+
+# 사진이 저장되는 비공개 버킷(공개 주소·r2.dev 는 켜지 않아요)
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "linus-cloud"
+
+# 매일 한 번, 휴지통에 30일 넘게 있던 파일을 완전히 지워요
+[triggers]
+crons = ["17 18 * * *"]
