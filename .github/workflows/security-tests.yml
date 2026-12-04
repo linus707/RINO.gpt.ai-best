@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'worker/**'
+      - 'cloud/**'
       - 'tests/**'
       - 'index.html'
       - 'pos.html'
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - 'worker/**'
+      - 'cloud/**'
       - 'tests/**'
       - 'index.html'
       - 'pos.html'
@@ -54,6 +56,8 @@ jobs:
         run: node tests/worker-firewall.mjs
       - name: 여행 지도 실시간 가격 워커 테스트
         run: node tests/travel-hotel-api.mjs
+      - name: 자료실(R2) 서버 침투 테스트
+        run: node tests/cloud-worker.mjs
 
   pages:
     name: 페이지 방화벽 (CSP·클릭재킹)
