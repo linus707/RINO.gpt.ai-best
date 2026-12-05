@@ -1292,6 +1292,7 @@ function revOpen(){
   $("#modal").classList.add("open");const e=$("#ra");if(e)e.focus();
 }
 /* ---------- 장부 (에이스침대 전용: 판매가에서 할인·배송료·세금·수수료·기타를 뺀 이익금) ----------
+   물건대금 = 공급가 + 공급가의 10% 부가세(회사 입금액).
    이익금 = 할인 후 판매액 − 배송료 − 물건대금 − 기타비용 − 부가세(할인 후 판매액의 10/110, 선택) − 카드수수료(%) − 기타 세율(%).
    부가세·수수료·세율은 '할인 후 판매액'(고객이 실제로 낸 금액) 기준이에요. 매입 부가세 공제는 반영하지 않아요.
    기록은 D.ledger 에 저장되고 동기화돼요. 물품·재고 → 장부 탭과 수익 → 장부 탭이 같은 데이터를 보여 줘요.
@@ -1611,6 +1612,8 @@ function ledDiscRank(rows){
   if(!list.length)return"";
   return `<div class="card"><h3>제품별 할인율 순위 <span class="m sub" style="margin:0">평균 할인 높은 순 · 상위 10개</span></h3><div class="body" style="padding:6px 4px">${ledAggHead("제품")}${list.slice(0,10).map((o,i)=>ledAggRow((i+1)+". "+esc(o.name.length>16?o.name.slice(0,16)+"…":o.name),o.a,false,"")).join("")}</div></div>`;
 }
+/* 물건대금(회사 입금액) = 공급가 + 공급가의 10% 부가세 */
+const ledSupVat=v=>v>0?Math.round(v*1.1):0;
 const ledBasis=()=>{try{return localStorage.getItem("rino-led-basis")||"sup"}catch{return"sup"}};
 function ledNav(d){const[y,m]=(ledM||today().slice(0,7)).split("-").map(Number),dt=new Date(y,m-1+d,1);ledM=monthKey(dt.getFullYear(),dt.getMonth());render()}
 /* 가격표 카탈로그: 처음 장부 창을 열 때 한 번만 불러와요 */
@@ -1766,7 +1769,7 @@ let LL=[],LLB={on:0,disc:"",final:""};
 const llBlank=()=>({item:"",code:"",cat:"",out:0,sup:0,qty:1,price:"",disc:"",cost:"",basisMsg:""});
 function llSync(){LL.forEach((l,i)=>{const g=id=>document.getElementById(id+i);if(!g("lni"))return;l.item=g("lni").value;l.qty=g("lnq").value;l.price=g("lnp").value;if(g("lnd"))l.disc=g("lnd").value;l.cost=g("lnc").value})}
 const ledRef=(l,i)=>`판매가 <b>${won(l.catPrice||l.price||0)}</b> · 출고가 <b>${l.out?won(l.out):"–"}</b> · 공급가 <b>${l.sup?won(l.sup):"–"}</b>`+
-  (l.out||l.sup?` <span style="white-space:nowrap">· 물건대금: <button class="pill" style="background:var(--g)" onclick="ledUse(${i},'out')">출고가</button> <button class="pill" style="background:var(--g)" onclick="ledUse(${i},'sup')">공급가</button></span>`:"");
+  (l.out||l.sup?` <span style="white-space:nowrap">· 물건대금: <button class="pill" style="background:var(--g)" onclick="ledUse(${i},'out')">출고가</button> <button class="pill" style="background:var(--g)" onclick="ledUse(${i},'sup')">공급가+부가세</button></span>`:"");
 function llHtml(){
   const B=ledBasis();
   return LL.map((l,i)=>`<div class="card" style="margin:6px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body" style="padding:10px">
@@ -1776,7 +1779,7 @@ function llHtml(){
   <div class="m" id="lnr${i}">${l.out||l.sup?ledRef(l,i):""}</div>
   <div class="filters"><label class="m">수량<input id="lnq${i}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty||1)}" oninput="ledPv()"></label><label class="m">판매가 (원, 1개)<input id="lnp${i}" type="number" min="0" inputmode="numeric" value="${esc(l.price)}" oninput="ledPv()"></label></div>
   <div class="filters">${LLB.on?"":`<label class="m">할인율 (%)<input id="lnd${i}" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${esc(l.disc)}" oninput="ledPv()"></label>`}<label class="m">물건대금 (원, 1개)<input id="lnc${i}" type="number" min="0" inputmode="numeric" value="${esc(l.cost||"")}" oninput="ledPv()"></label></div>
-  <div class="m" id="lnb${i}">${l.basisMsg||(l.out||l.sup?"":`· 제품을 고르면 ${B==="out"?"출고가":"공급가"}로 물건대금이 채워져요`)}</div></div></div>`).join("");
+  <div class="m" id="lnb${i}">${l.basisMsg||(l.out||l.sup?"":`· 제품을 고르면 ${B==="out"?"출고가":"공급가 + 부가세 10%"}로 물건대금이 채워져요`)}</div></div></div>`).join("");
 }
 /* 합산 할인 카드: 제품별 할인 ↔ 합산 할인 전환. 합산이면 전체 판매가 합계에 할인율 하나(또는 묶음 최종 판매액)를 적용해요 */
 function llTotal(){llSync();return LL.reduce((a,l)=>a+(+l.price||0)*Math.max(1,Math.round(+l.qty||1)),0)}
@@ -1849,15 +1852,15 @@ async function ledFind(q,i){
 }
 function ledPickProd(k,i){
   const x=ledFill(ledHits[k]||{});if(!x.name)return;llSync();const l=LL[i];if(!l)return;
-  const b=ledBasis(),c=b==="out"?(x.out||x.sup):(x.sup||x.out);
+  const b=ledBasis(),c=b==="out"?(x.out||ledSupVat(x.sup)):(ledSupVat(x.sup)||x.out);
   Object.assign(l,{item:x.name.slice(0,60),code:(x.code||"").slice(0,30),cat:x.cat==="단가표"?"":(x.cat||""),out:x.out||0,sup:x.sup||0,catPrice:x.price||0,price:x.price||"",cost:c||"",
-    basisMsg:c?`· ${b==="out"&&x.out||!x.sup?"출고가":"공급가"}로 채웠어요`:"· 이 제품의 공급가 정보가 없어요. 단가표에 납부 단가를 넣거나 💲가격표에서 내부 단가 파일을 불러오면 다음부터 자동으로 채워져요"});
+    basisMsg:c?`· ${b==="out"&&x.out||!x.sup?"출고가":"공급가 + 부가세 10%"}로 채웠어요`:"· 이 제품의 공급가 정보가 없어요. 단가표에 납부 단가를 넣거나 💲가격표에서 내부 단가 파일을 불러오면 다음부터 자동으로 채워져요"});
   llRender();
 }
 function ledUse(i,b){
-  llSync();const l=LL[i];if(!l)return;const v=b==="out"?l.out:l.sup;if(!v)return;
+  llSync();const l=LL[i];if(!l)return;const v=b==="out"?l.out:ledSupVat(l.sup);if(!v)return;
   try{localStorage.setItem("rino-led-basis",b)}catch{}
-  l.cost=v;l.basisMsg="· "+(b==="out"?"출고가":"공급가")+"로 채웠어요";llRender();
+  l.cost=v;l.basisMsg="· "+(b==="out"?"출고가":"공급가 + 부가세 10%")+"로 채웠어요";llRender();
 }
 const ledForm=()=>{llSync();return{bundle:LLB.on,bdisc:LLB.disc,bfinal:LLB.final,lines:LL.map(l=>({qty:l.qty,price:l.price,disc:l.disc,cost:l.cost})),ship:($("#ledh")||{}).value,etc:($("#lede")||{}).value,vat:!!($("#ledv")||{}).checked,card:($("#ledk")||{}).value,tax:($("#ledt")||{}).value}};
 function ledPv(){
