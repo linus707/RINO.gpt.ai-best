@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후기 이벤트 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* layout: one 16:9 notebook page per section, stacked, all type sized in container units */
+:root{
+  --desk:#d9d2c3; --paper:#fbf8ef; --line:#b9d3e6; --margin:#e58a8a;
+  --ink:#23314d; --red:#d6362f; --green:#03a94d; --hl:#ffe45c; --pink:#ffb3c7;
+  --hand:'Gaegu','Nanum Pen Script','Comic Sans MS',cursive; --head:'Nanum Pen Script','Gaegu',cursive;
+}
+*{box-sizing:border-box}
+html,body{word-break:keep-all;margin:0;background:var(--desk);color:var(--ink);font-family:var(--hand)}
+body{padding:24px 16px 48px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.intro{max-width:1000px;width:100%;font-size:18px;line-height:1.5;margin:0}
+.page{container-type:inline-size;width:min(100%,1000px);aspect-ratio:16/9;position:relative;
+  box-shadow:0 2px 0 #0002,0 14px 28px -10px #0005;border-radius:6px;overflow:hidden;transform:rotate(var(--tilt,0deg))}
+.sheet{position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent 7.6cqw,var(--margin) 7.6cqw,var(--margin) 7.8cqw,transparent 7.8cqw),
+  repeating-linear-gradient(180deg,transparent 0,transparent 4.2cqw,var(--line) 4.2cqw,var(--line) 4.3cqw),
+  var(--paper);background-position:0 0,0 3.4cqw,0 0;padding:3.4cqw 5cqw 3cqw 11cqw;display:flex;flex-direction:column}
+.holes{position:absolute;left:2.2cqw;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;padding:4cqw 0}
+.holes i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--desk);box-shadow:inset 0 .2cqw .4cqw #0004}
+.tag{position:absolute;top:2cqw;right:3cqw;font-size:1.9cqw;color:#7b8aa6;transform:rotate(3deg)}
+h2{font-family:var(--head);font-weight:400;font-size:6cqw;line-height:1;margin:0 0 1.6cqw;color:var(--ink)}
+h2 .n{color:var(--red)}
+.hl{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 92%,transparent 92%);padding:0 .3cqw}
+.hl.pk{background:linear-gradient(transparent 55%,var(--pink) 55%,var(--pink) 92%,transparent 92%)}
+.body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3cqw;align-items:center;min-height:0}
+.body.one{grid-template-columns:1fr}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.wob{filter:url(#wob)}
+.note{font-size:2.9cqw;line-height:1.25;margin:0}
+.note.big{font-size:3.4cqw}
+.margin{font-size:2.5cqw;color:var(--red);transform:rotate(-2deg);margin:1.2cqw 0 0}
+ul.ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2cqw}
+ul.ck li{display:flex;gap:1.6cqw;align-items:flex-start;font-size:3cqw;line-height:1.2}
+ul.ck svg{width:3.6cqw;flex:none;margin-top:-.2cqw}
+.col{display:flex;flex-direction:column;gap:1.6cqw;min-width:0}
+.tags{font-size:3cqw;line-height:1.4;color:#1b4fb0;margin:0}
+.warn{font-size:2.8cqw;line-height:1.25;color:var(--red);margin:0;transform:rotate(-1.5deg)}
+.warn .hl{background:linear-gradient(transparent 55%,#ffd23f 55%,#ffd23f 92%,transparent 92%)}
+.box{border:.4cqw solid var(--red);border-radius:1cqw 1.6cqw .8cqw 1.4cqw;padding:1.4cqw 2cqw;transform:rotate(1deg);position:relative}
+.step{display:inline-block;font-family:var(--head);font-size:4.2cqw;color:#fff;background:var(--ink);border-radius:50%;width:6.4cqw;height:6.4cqw;line-height:6.6cqw;text-align:center;margin-right:1cqw;vertical-align:.4cqw}
+.hint{font-size:1.9cqw;color:#7b8aa6;margin:0}
+@media (max-width:560px){.intro{font-size:15px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+  </filter>
+  <symbol id="box" viewBox="0 0 40 40"><path d="M7 8 L33 7 L34 33 L6 34 Z" fill="#fff" stroke="#23314d" stroke-width="3" stroke-linejoin="round"/><path d="M11 21 L18 28 L34 8" fill="none" stroke="#03a94d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<p class="intro">노트 6장입니다. 모든 글자는 실제 텍스트라서 한글이 깨지지 않아요. 화면 캡처해서 그대로 쓸 수 있습니다.</p>
+
+<!-- 1 -->
+<section class="page" style="--tilt:-.25deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">1 / 6</span>
+  <h2><span class="n">Event 01</span> · <span class="hl">포토 후기</span> 이벤트 참여 혜택</h2>
+  <div class="body">
+    <div class="col">
+      <svg viewBox="0 0 400 250" class="wob" role="img" aria-label="네이버페이 카드 10,000원">
+        <rect x="14" y="20" width="360" height="205" rx="22" fill="#03c75a" stroke="#23314d" stroke-width="4"/>
+        <rect x="14" y="62" width="360" height="30" fill="#02a94c" opacity=".6"/>
+        <text x="38" y="52" font-family="Gaegu" font-weight="700" font-size="30" fill="#fff">NAVER Pay</text>
+        <text x="38" y="195" font-family="Gaegu" font-size="26" fill="#eaffef">포인트</text>
+        <text x="215" y="160" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="58" fill="#fff">10,000원</text>
+        <ellipse cx="215" cy="142" rx="148" ry="46" fill="none" stroke="#ffe45c" stroke-width="7" stroke-linecap="round" transform="rotate(-2 215 142)"/>
+        <path d="M300 205 q40 -4 70 -32" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+      </svg>
+      <p class="margin">✎ 포토후기 → 네이버페이 포인트 <span class="hl">1만원</span></p>
+    </div>
+    <ul class="ck">
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span><span class="hl">배송일 기준 3개월 내</span> 작성 후기</span></li>
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span>매트리스 + 프레임(파운데이션) 구매고객</span></li>
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span>로얄에이스 매트리스 구매고객</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- 2 -->
+<section class="page" style="--tilt:.3deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">2 / 6</span>
+  <h2><span class="n">Event 02</span> · <span class="hl pk">포토+SNS 후기</span> 이벤트 참여 혜택</h2>
+  <div class="body">
+    <div class="col">
+      <svg viewBox="0 0 400 250" class="wob" role="img" aria-label="네이버페이 카드 15,000원">
+        <rect x="14" y="20" width="360" height="205" rx="22" fill="#03c75a" stroke="#23314d" stroke-width="4"/>
+        <rect x="14" y="62" width="360" height="30" fill="#02a94c" opacity=".6"/>
+        <text x="38" y="52" font-family="Gaegu" font-weight="700" font-size="30" fill="#fff">NAVER Pay</text>
+        <text x="38" y="195" font-family="Gaegu" font-size="26" fill="#eaffef">포인트</text>
+        <text x="215" y="160" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="58" fill="#fff">15,000원</text>
+        <ellipse cx="215" cy="142" rx="148" ry="46" fill="none" stroke="#ffb3c7" stroke-width="7" stroke-linecap="round" transform="rotate(-2 215 142)"/>
+        <g fill="#ffe45c" stroke="#23314d" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M360 8 l6 14 15 1 -12 10 4 15 -13 -8 -13 8 4 -15 -12 -10 15 -1z"/>
+          <path d="M12 2 l4 9 10 1 -8 7 3 10 -9 -6 -9 6 3 -10 -8 -7 10 -1z" transform="translate(4 -2) scale(.9)"/>
+          <path d="M350 200 l4 9 10 1 -8 7 3 10 -9 -6 -9 6 3 -10 -8 -7 10 -1z" transform="scale(.8) translate(88 62)"/>
+        </g>
+      </svg>
+      <p class="margin">✎ 포토+SNS후기 → 네이버페이 포인트 <span class="hl pk">1만5천원</span></p>
+    </div>
+    <ul class="ck">
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span><span class="hl">배송일 기준 3개월 내</span> 작성 후기</span></li>
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span>매트리스 + 프레임(파운데이션) 구매고객</span></li>
+      <li><svg viewBox="0 0 40 40"><use href="#box"/></svg><span>로얄에이스 매트리스 구매고객</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section class="page" style="--tilt:-.2deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">3 / 6</span>
+  <h2>이벤트 참여 방법 · <span class="hl">홈페이지</span></h2>
+  <div class="body">
+    <div class="col">
+      <p class="note big"><span class="step">1</span><span class="hl">구매 후기 작성하기</span> 버튼 클릭</p>
+      <p class="hint">홈페이지에서 시작해요</p>
+    </div>
+    <svg viewBox="0 0 420 260" class="wob" role="img" aria-label="버튼을 누르는 손가락">
+      <rect x="40" y="70" width="320" height="86" rx="43" fill="#fff" stroke="#23314d" stroke-width="5"/>
+      <rect x="52" y="82" width="296" height="62" rx="31" fill="#ffe45c" opacity=".55"/>
+      <text x="200" y="124" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="40" fill="#23314d">구매 후기 작성하기</text>
+      <path d="M345 62 l16 -18 M372 80 l22 -8 M330 44 l6 -22" stroke="#d6362f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M255 235 q10 -60 52 -62 M300 178 l6 14 M300 178 l14 -4" fill="none" stroke="#d6362f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+      <!-- hand -->
+      <path d="M280 140 q-4 -14 8 -16 q11 -2 13 10 l6 38 q22 -2 30 14 l10 40 h-86 l-26 -40 q-8 -12 4 -18 q10 -4 18 6 l12 14 z" fill="#fff" stroke="#23314d" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M170 215 q-60 4 -92 -28 M78 187 l4 -22 M78 187 l22 2" fill="none" stroke="#d6362f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="40" y="222" font-family="Gaegu" font-size="30" fill="#d6362f" transform="rotate(-4 40 222)">여기!</text>
+    </svg>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="page" style="--tilt:.25deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">4 / 6</span>
+  <h2>이벤트 참여 방법 · <span class="hl">홈페이지</span></h2>
+  <div class="body">
+    <svg viewBox="0 0 420 260" class="wob" role="img" aria-label="액자와 사진 3장">
+      <rect x="20" y="20" width="380" height="220" rx="12" fill="#fff" stroke="#23314d" stroke-width="6"/>
+      <rect x="38" y="38" width="344" height="184" rx="6" fill="none" stroke="#23314d" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <g stroke="#23314d" stroke-width="4" stroke-linejoin="round">
+        <rect x="56" y="62" width="96" height="120" rx="4" fill="#cfe8ff" transform="rotate(-3 104 122)"/>
+        <rect x="162" y="62" width="96" height="120" rx="4" fill="#ffe9b0"/>
+        <rect x="268" y="62" width="96" height="120" rx="4" fill="#d9f5d3" transform="rotate(3 316 122)"/>
+      </g>
+      <g fill="#23314d"><circle cx="128" cy="90" r="9" fill="#ffd23f"/><path d="M62 175 l30 -40 24 28 14 -16 24 28z"/>
+        <path d="M168 175 l30 -40 24 28 14 -16 24 28z"/><path d="M274 175 l30 -40 24 28 14 -16 24 28z"/></g>
+      <text x="104" y="212" text-anchor="middle" font-family="Gaegu" font-size="26" fill="#23314d">1</text>
+      <text x="210" y="212" text-anchor="middle" font-family="Gaegu" font-size="26" fill="#23314d">2</text>
+      <text x="316" y="212" text-anchor="middle" font-family="Gaegu" font-size="26" fill="#23314d">3</text>
+    </svg>
+    <div class="col">
+      <p class="note big"><span class="step">2</span>텍스트 <span class="hl">250자</span> + 사진 <span class="hl">3장</span> 첨부 시 이벤트 참여</p>
+      <p class="margin" style="font-size:3cqw">※ <span class="hl" style="background:linear-gradient(transparent 55%,#ffd23f 55%,#ffd23f 92%,transparent 92%)">침대 전체 이미지 촬영 컷 포함</span></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="page" style="--tilt:-.3deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">5 / 6</span>
+  <h2>이벤트 참여 방법 · <span class="hl pk">SNS</span></h2>
+  <div class="body">
+    <div class="col">
+      <svg viewBox="0 0 300 250" class="wob" role="img" aria-label="말풍선이 있는 스마트폰" style="max-width:62%">
+        <rect x="70" y="12" width="130" height="226" rx="22" fill="#fff" stroke="#23314d" stroke-width="6"/>
+        <rect x="82" y="38" width="106" height="164" rx="6" fill="#eaf3ff" stroke="#23314d" stroke-width="2.5"/>
+        <circle cx="135" cy="220" r="8" fill="none" stroke="#23314d" stroke-width="3"/>
+        <path d="M96 62 h78 M96 80 h58 M96 98 h70" stroke="#23314d" stroke-width="4" stroke-linecap="round"/>
+        <rect x="96" y="120" width="78" height="60" rx="4" fill="#ffe9b0" stroke="#23314d" stroke-width="2.5"/>
+        <path d="M205 40 h82 a14 14 0 0 1 14 14 v36 a14 14 0 0 1 -14 14 h-50 l-22 22 v-22 h-10 a14 14 0 0 1 -14 -14 v-36 a14 14 0 0 1 14 -14z" fill="#fff" stroke="#d6362f" stroke-width="5" stroke-linejoin="round" transform="translate(-8 -4) scale(.95)"/>
+        <text x="236" y="86" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="34" fill="#d6362f">#</text>
+      </svg>
+      <p class="note"><span class="hl pk">개인 SNS</span> 필수 해시태그와 함께 후기 작성하기</p>
+    </div>
+    <div class="col">
+      <p class="tags">#에이스침대 #침대는과학이다<br>#구매제품명 #침대추천 #광고</p>
+      <p class="warn"><span class="hl">해시태그 누락 시 리워드 대상에서 제외될 수 있어요!</span></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="page" style="--tilt:.2deg"><div class="sheet"><div class="holes"><i></i><i></i><i></i></div>
+  <span class="tag">6 / 6</span>
+  <h2><span class="hl">홈페이지 + SNS</span> 함께 남기기</h2>
+  <div class="body">
+    <svg viewBox="0 0 420 260" class="wob" role="img" aria-label="링크 아이콘이 있는 웹페이지 창">
+      <rect x="20" y="20" width="380" height="220" rx="14" fill="#fff" stroke="#23314d" stroke-width="6"/>
+      <path d="M20 62 h380" stroke="#23314d" stroke-width="5"/>
+      <circle cx="46" cy="41" r="7" fill="#d6362f"/><circle cx="70" cy="41" r="7" fill="#ffd23f"/><circle cx="94" cy="41" r="7" fill="#03a94d"/>
+      <rect x="120" y="30" width="250" height="22" rx="11" fill="#eaf3ff" stroke="#23314d" stroke-width="2.5"/>
+      <path d="M44 100 h150 M44 124 h110 M44 148 h130" stroke="#23314d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="44" y="172" width="110" height="46" rx="5" fill="#ffe9b0" stroke="#23314d" stroke-width="3"/>
+      <g transform="translate(300 150) rotate(-30)" fill="none" stroke="#1b4fb0" stroke-width="12" stroke-linecap="round">
+        <rect x="-62" y="-22" width="70" height="44" rx="22"/><rect x="-8" y="-22" width="70" height="44" rx="22"/><path d="M-20 0 h40" />
+      </g>
+    </svg>
+    <div class="col">
+      <p class="note big">홈페이지 <span class="hl">포토후기 작성</span>과 함께 <span class="hl pk">SNS 게시글 URL</span> 남기기</p>
+      <div class="box warn" style="transform:rotate(1deg)">
+        ※ <span style="text-decoration:underline wavy var(--red);text-underline-offset:.5cqw">SNS 후기만 작성 시 혜택 제공 불가</span>
+        <svg viewBox="0 0 50 50" style="position:absolute;right:-1.8cqw;top:-2.6cqw;width:5.4cqw" class="wob"><path d="M8 8 L42 42 M42 8 L8 42" stroke="#d6362f" stroke-width="7" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+</div></section>
+</body>
+</html>
