@@ -620,6 +620,7 @@ body>.gpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-
 <div id="modal"></div>
 <div id="toast" role="status"></div>
 
+<script src="rino-sync.js"></script>
 <script>
 /* 아이콘 (SF Symbols 느낌의 선 아이콘) */
 const IC={travelmap:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -4284,6 +4285,11 @@ const BIZ_SYS=["너는 Linus Company의 개인사업자 설립 전문가 '세움
 const bizLoad=()=>{try{const j=JSON.parse(localStorage.getItem("rino-biz")||"{}");return {chk:j.chk||{},log:Array.isArray(j.log)?j.log:[]}}catch{return {chk:{},log:[]}}};
 let BIZ=bizLoad(),bizTab="chat",bizBusy=false,bizDraft="";
 const bizSave=()=>{try{localStorage.setItem("rino-biz",JSON.stringify(BIZ))}catch{}};
+/* 사이트 전체 동기화(rino-sync.js): 세움 대화 기록·메신저 읽음 표시를 기기끼리 맞춰요(푸시·음소거 같은 기기별 설정은 올리지 않아요) */
+try{if(window.RinoSync){const P=RinoSync.merges.progress,U=RinoSync.merges.union(x=>x.ts+"|"+x.r+"|"+String(x.t).slice(0,30));
+RinoSync.init({"rino-biz":{merge:(l,r)=>({chk:l.chk||{},log:U(l.log,r.log).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-60)})},
+"rino-msgr":{merge:(l,r)=>({...l,read:P(l.read,r.read)}),strip:v=>({read:v.read||{}})}},
+{onChange:()=>{try{BIZ=bizLoad();const j=JSON.parse(localStorage.getItem("rino-msgr")||"{}");MS.read=j.read||{};if(!_editing())render()}catch{}}})}}catch{}
 function bizMask(t){let n=0;const r=t.replace(/\b\d{6}[-\s]?[1-4]\d{6}\b/g,()=>{n++;return "[주민번호 가림]"}).replace(/\b\d{2,6}(?:-\d{2,8}){2,}\b|\b\d{10,16}\b/g,()=>{n++;return "[번호 가림]"});return{t:r,n}}
 const bizRich=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
 function bizTabSet(k){bizDraft=($("#bizin")||{value:bizDraft}).value;bizTab=k;render()}

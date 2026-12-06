@@ -182,6 +182,8 @@
       LS('travel-trips', list); window.__travelStay = { checkIn: a, checkOut: b, adults: Number($('tr-n').value) || 2 }; closeHotel(); renderTrips(); toast('내 여행에 저장했어요'); }
     if (e.target.id === 'tr-del') { e.preventDefault(); LS('travel-trips', trips().filter((x) => x.city !== C.id)); closeHotel(); renderTrips(); toast('여행을 지웠어요'); }
   });
+  // 사이트 전체 동기화: 찜한 숙소·내 여행을 다른 기기와 맞춰요
+  if (window.RinoSync) RinoSync.init({ 'travel-wish': {}, 'travel-trips': {} }, { onChange: () => { try { renderWish(); renderTrips(); } catch (e) {} } });
   let tt = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
   $('hs-bg').addEventListener('click', closeHotel); $('hs-x').addEventListener('click', closeHotel);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('hs').hidden) closeHotel(); });
