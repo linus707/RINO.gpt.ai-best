@@ -762,6 +762,51 @@ select.pin{height:36px;font-weight:700;font-size:14px}
   .opts{padding:0 var(--space-md)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ───── 이벤트: 배너 + 카드 나열(레퍼런스 형식) ───── */
+.sheet.evs{width:min(1040px,100%);padding:0;overflow:auto;border-radius:var(--r-lg)}
+.ev-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:16px 22px;background:#fff;box-shadow:0 1px 0 var(--hair)}
+.ev-top h2{flex:1;text-align:center;font-size:24px;font-weight:800;margin:0}
+.ev-top .x{position:static}
+.ev-body{padding:8px 28px 28px}
+.ev-hero{position:relative;margin:14px auto 0;max-width:900px}
+.ev-hero .hi{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:var(--sub);border-radius:4px}
+.ev-hero .hc{position:absolute;left:8%;bottom:-34px;width:min(300px,56%);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:22px 22px 18px;text-align:left}
+.ev-hero .hc small{display:block;font-size:12px;color:var(--tx3);margin-bottom:12px}
+.ev-hero .hc b{display:block;font-size:19px;font-weight:800;margin-bottom:6px;line-height:1.3}
+.ev-hero .hc p{margin:0 0 14px;font-size:12.5px;color:var(--tx2);line-height:1.5}
+.ev-hero .hc i{display:block;width:70px;height:1px;background:#000;position:relative}
+.ev-hero .hc i::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:1px solid #000;border-right:1px solid #000;transform:rotate(45deg)}
+.ev-hero.noimg .hi{display:grid;place-items:center;font-size:42px;color:#bbb}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 18px;margin-top:64px}
+.ev-card{display:block;text-align:left;cursor:pointer;background:none;border:0;padding:0}
+.ev-card .ci{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--sub);border-radius:2px}
+.ev-card .ci.none{display:grid;place-items:center;color:#bbb;font-size:34px}
+.ev-card b{display:block;font-size:14px;font-weight:800;margin:12px 0 10px;line-height:1.35}
+.ev-card small{display:block;font-size:12px;color:var(--tx3)}
+.ev-card.end .ci{filter:grayscale(1);opacity:.55}.ev-card.end small::after{content:" · 종료";color:var(--err)}
+.ev-card .rv{display:inline-block;margin-left:6px;font-size:11px;color:var(--blue);font-weight:700}
+.ev-card.pick .ci{outline:3px solid var(--blue);outline-offset:-3px}
+.ev-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:26px 0 0}
+.ev-empty{padding:60px 10px;text-align:center;color:var(--tx3)}
+.ev-det .di{width:100%;max-height:50vh;object-fit:contain;background:var(--sub);border-radius:8px}
+.ev-det h3{font-size:24px;font-weight:800;margin:16px 0 4px}
+.ev-det .dp{color:var(--tx3);font-size:13px;margin-bottom:12px}
+.ev-det .db{white-space:pre-wrap;line-height:1.7;font-size:15px}
+.ev-form label{display:block;font-size:12px;color:var(--tx3);margin:10px 0 4px}
+.ev-form input[type=text],.ev-form input[type=date],.ev-form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.ev-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ev-form textarea{min-height:110px}
+.ev-stars button{font-size:26px;line-height:1;color:#ccc;padding:0 2px}.ev-stars button.on{color:#f5a623}
+.ev-rv{border-top:1px solid var(--hair);margin-top:16px;padding-top:6px}
+.ev-rv .it{padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}.ev-rv .it small{color:var(--tx3)}
+.pf-ev .chips button{font-size:13px}
+.pf-ev .evch{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pf-ev .evch span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--blue-50);color:var(--blue);font-size:13px;font-weight:700}
+.pf-ev .evch span button{font-size:15px;color:var(--blue)}
+.pf-ev textarea{width:100%;min-height:64px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+#menu button.evbtn{margin-left:auto;color:var(--blue);font-weight:700}
+@media(max-width:700px){.ev-body{padding:8px 14px 22px}.ev-grid{grid-template-columns:repeat(2,1fr)}.ev-hero .hc{position:static;width:auto;margin:0;padding:12px 2px 4px;box-shadow:none}.ev-grid{margin-top:20px}}
 </style>
 </head>
 <body>
@@ -1176,6 +1221,7 @@ select.pin{height:36px;font-weight:700;font-size:14px}
 <!-- 결제 금액 확인 · 판매 기록 저장 -->
 <div class="modal" id="payModal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle" id="paySheet"></div></div>
 <!-- 기록: 상담 기록 · 결제 기록 (직원용, 비밀번호) -->
+<div class="modal" id="evModal" hidden><div class="sheet evs" role="dialog" aria-modal="true" aria-labelledby="evTitle" id="evSheet"></div></div>
 <div class="modal" id="recModal" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="recTitle" id="recSheet"></div></div>
 
 <!-- 엑셀 가격표 확인 -->
@@ -1341,7 +1387,7 @@ function loadPhotos(){
 }
 function makeThumbs(){
   if(thumbBusy)return;
-  var todo=[];PHOTO.forEach(function(u,k){if(/^(model|code|mp):/.test(k)&&(!THUMB.has(k)||THUMB_SRC[k]!==PHOTO_AT[k]))todo.push(k)});
+  var todo=[];PHOTO.forEach(function(u,k){if(/^(model|code|mp|ev):/.test(k)&&(!THUMB.has(k)||THUMB_SRC[k]!==PHOTO_AT[k]))todo.push(k)});
   if(!todo.length)return;
   thumbBusy=true;
   (function next(){
@@ -1442,7 +1488,7 @@ var SET_KEY=NS+'settings',CART_KEY=NS+'cart';
 var DEFAULT_SET={
   storeName:'ACE BED',mode:'seq',modeV:2,prodDefault:0,groupRates:{},itemRates:{},
   branchRate:0,branchDefaultOn:true,managerRate:0,instRate:0,rounding:1,hidden:[],gifts:[],aliases:{},
-  menus:null,moved:{},merge:{},names:{},descs:{},details:{},mph:{},vorder:{},deleted:[],vadd:[],vedit:{},flow:true,
+  menus:null,events:[],moved:{},merge:{},names:{},descs:{},details:{},mph:{},vorder:{},deleted:[],vadd:[],vedit:{},flow:true,
   paybacks:[{id:'naver',name:'네이버페이',rate:0,cap:0,on:true},{id:'ontong',name:'온통대전',rate:0,cap:0,on:true},{id:'lotte',name:'롯데카드',rate:0,cap:0,on:true}]
 };
 var clone=function(o){return JSON.parse(JSON.stringify(o))};
@@ -2946,7 +2992,7 @@ $('prodPane').addEventListener('click',function(e){
     var cf0=cloudCfg();if(!cf0.repo||!(cf0.rt||cf0.wt)){toast('저장소·토큰이 없어요');return}
     if(confirm('이 기기를 클라우드와 똑같이 맞춰요. 이 기기에서만 바꾼 설정과 클라우드에 없는 사진은 지워져요. 계속할까요?')){
       var fm=cloudMeta();fm.kat={};fm.cfgAt=0;fm.setDirty=0;fm.q={put:{},del:{}};fm.synced={};
-      PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail):/.test(id))fm.synced[id]=PHOTO_AT[id]||1});
+      PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail|ev):/.test(id))fm.synced[id]=PHOTO_AT[id]||1});
       cloudMetaSave(fm);CL.busy=false;cloudPull(true);
     }
   }
@@ -3416,6 +3462,101 @@ function logConsult(extra){
 
 // 결제 금액 확인 · 판매 기록 저장
 var PAY={method:'카드'};
+
+/* ───── 이벤트·리뷰 (구매하는 자리에서 이벤트 내용을 보여 주고, 적용한 이벤트와 리뷰를 판매 기록에 남겨요) ─────
+   이벤트 자료: SET.events (여러 기기 동기화) · 이벤트 이미지: 사진 저장소 'ev:<id>' (사진 동기화에 포함)
+   리뷰: 이 기기 localStorage NS+'reviews' (최근 500, 판매 기록처럼 기기별) · 적용한 이벤트: 상담(CON.events)→판매 기록(order.events) */
+var EVX={mode:'list',id:'',pick:false,edit:null,rating:0,pay:false};
+var REVIEWS=lsGet(NS+'reviews',[]);
+function evToday(){return localDate(new Date())}
+function evStatus(e){var t=evToday();if(e.end&&e.end<t)return 'end';if(e.start&&e.start>t)return 'soon';return 'on'}
+function evPeriod(e){return e.start||e.end?(e.start||'')+' ~ '+(e.end||''):'상시'}
+function evList(){return (SET.events||[]).filter(function(e){return e&&e.id&&e.title}).slice().sort(function(a,b){var o={on:0,soon:1,end:2};return (o[evStatus(a)]-o[evStatus(b)])||((b.hero?1:0)-(a.hero?1:0))})}
+function evImg(e,big){var id='ev:'+e.id;return (big?PHOTO.get(id):(THUMB.get(id)||PHOTO.get(id)))||''}
+function evById(id){return (SET.events||[]).filter(function(e){return e.id===id})[0]}
+function evApplied(){return (CON.events||[])}
+function evTop(title,back){return '<div class="ev-top">'+(back?'<button class="btn outl" type="button" data-ev="list" style="height:36px">← 목록</button>':'<span style="width:60px"></span>')+'<h2 id="evTitle">'+esc(title)+'</h2><button class="x" type="button" data-ev="close" aria-label="닫기">×</button></div>'}
+function evStars(n){var h='<div class="ev-stars" aria-label="별점">';for(var i=1;i<=5;i++)h+='<button type="button" data-ev="star" data-n="'+i+'" class="'+(i<=n?'on':'')+'" aria-label="'+i+'점">★</button>';return h+'</div>'}
+function renderEvents(){
+  var sh=$('evSheet'),list=evList(),h;
+  if(EVX.mode==='edit')return renderEvEdit();
+  if(EVX.mode==='detail'){
+    var e=evById(EVX.id);if(!e){EVX.mode='list';return renderEvents()}
+    var im=evImg(e,true),applied=evApplied().indexOf(e.id)>=0,rv=REVIEWS.filter(function(r){return r.eid===e.id}).slice(0,20);
+    h=evTop(e.title,true)+'<div class="ev-body ev-det">'+(im?'<img class="di" src="'+im+'" alt="">':'')
+      +'<h3>'+esc(e.title)+(e.review?' <span class="rv" style="font-size:12px;color:var(--blue)">후기 이벤트</span>':'')+'</h3><div class="dp">'+esc(evPeriod(e))+(evStatus(e)==='end'?' · 종료된 이벤트':evStatus(e)==='soon'?' · 예정':'')+(e.sub?' · '+esc(e.sub):'')+'</div>'
+      +'<div class="db">'+esc(e.body||'내용이 아직 없어요. 「편집」에서 적어 주세요.')+'</div>'
+      +'<div class="ev-tools"><button class="btn" type="button" data-ev="apply" data-id="'+esc(e.id)+'">'+(applied?'✓ 이 상담에 적용됨 (누르면 해제)':'이 상담에 적용')+'</button>'+'<button class="btn outl" type="button" data-ev="edit" data-id="'+esc(e.id)+'">편집</button></div>'
+      +'<div class="ev-rv"><h4 style="margin:12px 0 4px">리뷰·후기 작성 <small style="font-weight:400;color:var(--tx3)">'+(e.review?'· 이 이벤트는 후기를 받아요':'')+'</small></h4>'
+      +'<div class="ev-form"><label>별점</label>'+evStars(EVX.rating)+'<label>고객 성함 (선택)</label><input type="text" id="evRvWho" maxlength="20" placeholder="예: 김OO 고객님"><label>내용</label><textarea id="evRvTxt" maxlength="600" placeholder="구매 후기나 이벤트 관련 메모를 적어요"></textarea><div class="ev-tools" style="margin-top:8px"><button class="btn" type="button" data-ev="rvsave" data-id="'+esc(e.id)+'">리뷰 저장</button></div></div>'
+      +(rv.length?'<div style="margin-top:12px">'+rv.map(function(r){return '<div class="it"><b style="color:#f5a623">'+'★'.repeat(r.rating||0)+'</b> '+esc(r.who||'고객')+' <small>'+fmtAt(r.at)+(r.consultNo?' · 상담 '+esc(r.consultNo):'')+'</small><br>'+esc(r.text)+'</div>'}).join('')+'</div>':'')+'</div></div>';
+    sh.innerHTML=h;return;
+  }
+  var hero=list.filter(function(e){return e.hero&&evStatus(e)!=='end'})[0]||list.filter(function(e){return evStatus(e)==='on'})[0],rest=list.filter(function(e){return e!==hero});
+  h=evTop('이벤트',false)+'<div class="ev-body">';
+  if(!list.length)h+='<div class="ev-empty"><b>등록된 이벤트가 없어요</b><br><small>아래 「＋ 이벤트 추가」로 진행 중인 이벤트를 넣어 보세요 (이미지·기간·내용)</small></div>';
+  else{
+    if(hero){var hi=evImg(hero,true);h+='<div class="ev-hero'+(hi?'':' noimg')+'"><button type="button" data-ev="open" data-id="'+esc(hero.id)+'" style="display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer">'+(hi?'<img class="hi" src="'+hi+'" alt="">':'<span class="hi">🎁</span>')+'<span class="hc"><small>'+(hero.review?'후기 이벤트':'진행 중')+'</small><b>'+esc(hero.title)+'</b><p>'+esc(hero.sub||evPeriod(hero))+'</p><i></i></span></button></div>'}
+    h+='<div class="ev-grid">'+rest.map(function(e){var im=evImg(e),pk=evApplied().indexOf(e.id)>=0;return '<button type="button" class="ev-card'+(evStatus(e)==='end'?' end':'')+(pk?' pick':'')+'" data-ev="open" data-id="'+esc(e.id)+'">'+(im?'<img class="ci" src="'+im+'" alt="" loading="lazy">':'<span class="ci none">🎁</span>')+'<b>'+esc(e.title)+(pk?' ✓':'')+'</b><small>'+esc(evPeriod(e))+(e.review?'<span class="rv">후기</span>':'')+'</small></button>'}).join('')+'</div>';
+  }
+  h+='<div class="ev-tools"><button class="btn outl" type="button" data-ev="add">＋ 이벤트 추가</button>'+'</div></div>';
+  sh.innerHTML=h;
+}
+function renderEvEdit(){
+  var e=EVX.edit,sh=$('evSheet'),im=EVX.img||evImg(e,true);
+  sh.innerHTML=evTop(e._new?'이벤트 추가':'이벤트 편집',true)+'<div class="ev-body ev-form" style="max-width:640px;margin:0 auto">'
+    +'<label>이벤트 이미지 (가로로 긴 사진이 배너에 잘 어울려요)</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="width:140px;aspect-ratio:2/1;background:var(--sub);border-radius:8px;overflow:hidden;display:grid;place-items:center">'+(im?'<img src="'+im+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<span style="color:#bbb">없음</span>')+'</div><label class="btn outl" style="margin:0;cursor:pointer">사진 고르기<input type="file" id="evFile" accept="image/*" hidden></label>'+(im?'<button class="btn outl" type="button" data-ev="imgdel">사진 빼기</button>':'')+'</div>'
+    +'<label>제목</label><input type="text" id="evT" maxlength="60" value="'+esc(e.title||'')+'" placeholder="예: 2026 에이스침대 구매 후기 이벤트">'
+    +'<label>한줄 설명 (배너 카드에 나와요)</label><input type="text" id="evS" maxlength="80" value="'+esc(e.sub||'')+'" placeholder="예: 후기를 남기면 선물을 드려요">'
+    +'<div class="two"><div><label>시작일 (비우면 바로)</label><input type="date" id="evA" value="'+esc(e.start||'')+'"></div><div><label>종료일 (비우면 상시)</label><input type="date" id="evB" value="'+esc(e.end||'')+'"></div></div>'
+    +'<label>이벤트 내용 (혜택·참여 방법·유의사항)</label><textarea id="evC" maxlength="3000" placeholder="손님에게 설명할 내용을 그대로 적어요. 줄바꿈은 그대로 보여요.">'+esc(e.body||'')+'</textarea>'
+    +'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="evH" '+(e.hero?'checked':'')+' style="width:auto"> 맨 위 큰 배너로 보여 주기</label>'
+    +'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="evR" '+(e.review?'checked':'')+' style="width:auto"> 후기 이벤트 (구매 후기를 받는 이벤트)</label>'
+    +'<div class="ev-tools"><button class="btn" type="button" data-ev="save">저장</button><button class="btn outl" type="button" data-ev="list">취소</button>'+(e._new?'':'<button class="btn outl" type="button" data-ev="del" style="color:var(--err);border-color:var(--err);margin-left:auto">삭제</button>')+'</div></div>';
+}
+function openEvents(opts){
+  EVX.mode='list';EVX.id='';EVX.pick=!!(opts&&opts.pick);EVX.pay=!!(opts&&opts.pay);EVX.rating=0;EVX.img=null;
+  renderEvents();$('evModal').hidden=false;
+}
+function evClose(){$('evModal').hidden=true}
+function evSave(){
+  var e=EVX.edit,t=$('evT').value.trim();
+  if(!t){toast('제목을 적어 주세요');$('evT').focus();return}
+  var a=$('evA').value,b=$('evB').value;if(a&&b&&b<a){toast('종료일은 시작일 다음이어야 해요');return}
+  var rec={id:e.id,title:t,sub:$('evS').value.trim(),start:a,end:b,body:$('evC').value.trim(),hero:$('evH').checked?1:0,review:$('evR').checked?1:0};
+  if(rec.hero)(SET.events||[]).forEach(function(x){if(x.id!==rec.id)x.hero=0});
+  var i=(SET.events||[]).findIndex(function(x){return x.id===rec.id});SET.events=SET.events||[];if(i<0)SET.events.push(rec);else SET.events[i]=rec;
+  var done=function(){saveSet();EVX.mode='detail';EVX.id=rec.id;EVX.img=null;renderEvents();toast('저장했어요')};
+  if(EVX.img&&EVX.imgBlob)phTx('readwrite',function(st){return st.put({id:'ev:'+rec.id,blob:EVX.imgBlob,at:Date.now()})}).then(loadPhotos).then(function(){EVX.imgBlob=null;done()}).catch(function(){toast('사진을 저장하지 못했어요');done()});
+  else if(EVX.imgDel)phTx('readwrite',function(st){st.delete('th:ev:'+rec.id);return st.delete('ev:'+rec.id)}).then(loadPhotos).then(function(){EVX.imgDel=false;done()}).catch(done);
+  else done();
+}
+document.addEventListener('change',function(e){
+  if(e.target.id!=='evFile')return;var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\//.test(f.type)){toast('사진 파일을 골라 주세요');return}
+  shrink(f).then(function(b){EVX.imgBlob=b;EVX.imgDel=false;EVX.img=URL.createObjectURL(b);
+    EVX.edit.title=$('evT').value;EVX.edit.sub=$('evS').value;EVX.edit.start=$('evA').value;EVX.edit.end=$('evB').value;EVX.edit.body=$('evC').value;EVX.edit.hero=$('evH').checked?1:0;EVX.edit.review=$('evR').checked?1:0;renderEvEdit()})
+   .catch(function(err){toast(err.message||'사진을 읽지 못했어요')});
+});
+$('evModal').addEventListener('click',function(e){
+  if(e.target===this){evClose();return}
+  var b=e.target.closest('[data-ev]');if(!b)return;var a=b.getAttribute('data-ev'),id=b.getAttribute('data-id');
+  if(a==='close')evClose();
+  else if(a==='list'){EVX.mode='list';EVX.img=null;EVX.imgBlob=null;EVX.imgDel=false;renderEvents()}
+  else if(a==='open'){EVX.mode='detail';EVX.id=id;EVX.rating=0;renderEvents();$('evSheet').scrollTop=0}
+  else if(a==='add'){requireUnlock(function(){EVX.edit={id:'e'+Date.now().toString(36),_new:1,title:'',sub:'',start:'',end:'',body:'',hero:0,review:0};EVX.img=null;EVX.imgBlob=null;EVX.imgDel=false;EVX.mode='edit';renderEvents();$('evModal').hidden=false})}
+  else if(a==='edit'){requireUnlock(function(){var e0=evById(id);if(!e0)return;EVX.edit=clone(e0);EVX.img=null;EVX.imgBlob=null;EVX.imgDel=false;EVX.mode='edit';renderEvents();$('evModal').hidden=false})}
+  else if(a==='save')evSave();
+  else if(a==='imgdel'){EVX.img=null;EVX.imgBlob=null;EVX.imgDel=true;var im=$('evSheet').querySelector('img');EVX.edit._noimg=1;renderEvEdit();$('evSheet').querySelector('div[style*="aspect-ratio"]').innerHTML='<span style="color:#bbb">없음</span>'}
+  else if(a==='del'){if(!confirm('이 이벤트를 지울까요? (이미 판매 기록에 남은 내용은 그대로예요)'))return;var i=(SET.events||[]).findIndex(function(x){return x.id===EVX.edit.id});if(i>=0)SET.events.splice(i,1);phTx('readwrite',function(st){st.delete('th:ev:'+EVX.edit.id);return st.delete('ev:'+EVX.edit.id)}).then(loadPhotos).catch(function(){});saveSet();EVX.mode='list';renderEvents();toast('지웠어요')}
+  else if(a==='apply'){CON.events=CON.events||[];var k=CON.events.indexOf(id);if(k>=0)CON.events.splice(k,1);else CON.events.push(id);saveCon();renderEvents();toast(k>=0?'적용을 해제했어요':'이 상담에 적용했어요 · 결제 때 판매 기록에 남아요')}
+  else if(a==='star'){EVX.rating=+b.getAttribute('data-n');var w=$('evRvWho').value,t=$('evRvTxt').value;renderEvents();$('evRvWho').value=w;$('evRvTxt').value=t}
+  else if(a==='rvsave'){
+    var txt=$('evRvTxt').value.trim();if(!txt&&!EVX.rating){toast('별점이나 내용을 적어 주세요');return}
+    REVIEWS.unshift({id:Date.now(),at:new Date().toISOString(),eid:id,eTitle:(evById(id)||{}).title||'',rating:EVX.rating,text:txt,who:$('evRvWho').value.trim(),consultNo:CON.no});REVIEWS=REVIEWS.slice(0,500);lsSet(NS+'reviews',REVIEWS);
+    CON.reviews=(CON.reviews||0)+1;saveCon();EVX.rating=0;renderEvents();toast('리뷰를 저장했어요')}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('evModal').hidden)evClose()});
 function openPay(){
   if(!CART.lines.length){toast('장바구니가 비어 있어요');return}
   var c=calc(CART),sh=$('paySheet');
@@ -3443,7 +3584,8 @@ function saveOrder(){
     lines:c.rows.map(function(r){var l=r.l;return {code:l.code,name:l.name,opt:l.opt,gid:l.gid,key:l.key,price:l.price,qty:l.qty,rate:l.rate,pr:r.pr,sale:r.sale,gift:!!l.gift}}),
     prod:CART.prod,br:c.br,mr:c.mr,override:CART.override,
     base:c.base,dP:c.dP,dB:c.dB,dM:c.dM,round:c.round,adjust:c.adjust,pay:c.pay,
-    pbs:c.pbs,pb:c.pb,net:c.net,months:c.months,monthly:c.monthly,interest:c.interest,consultNo:CON.no,quote:QS.active
+    pbs:c.pbs,pb:c.pb,net:c.net,months:c.months,monthly:c.monthly,interest:c.interest,consultNo:CON.no,quote:QS.active,
+    events:evApplied().map(function(id){var e=evById(id);return {id:id,title:e?e.title:''}}).filter(function(x){return x.title})
   });
   ORDERS=ORDERS.slice(0,500);
   if(!lsSet(NS+'orders',ORDERS))return;
@@ -3521,6 +3663,7 @@ function ordDetail(i){
     +'<table class="otable"><tbody>'+o.lines.map(function(l){return '<tr><td>'+(l.gift?'<em class="gtag">사은품</em>':'')+esc(l.name)+'<br><small>'+esc([l.opt,l.code].filter(Boolean).join(' · '))+' × '+l.qty+(l.gift?'':' · 제품 '+pct(l.pr))+'</small></td><td class="r num">'+(l.gift?'0원':won(l.sale)+'원')+'</td></tr>'}).join('')+'</tbody></table>'
     +'<dl class="paysum"><dt>정상가 합계</dt><dd class="num">'+won(o.base)+'원</dd>'+(o.base-o.pay?'<dt>할인·조정</dt><dd class="num minus">-'+won(o.base-o.pay)+'원</dd>':'')+'<dt class="big">결제 금액</dt><dd class="big num">'+won(o.pay)+'원</dd>'
     +(o.pbs||[]).map(function(p){return '<dt>'+esc(p.name)+' 페이백 '+pct(p.rate)+'</dt><dd class="num minus">-'+won(p.amt)+'원</dd>'}).join('')+'<dt>실부담금</dt><dd class="num">'+won(o.net)+'원</dd></dl>'
+    +((o.events&&o.events.length)?'<h4 class="rec-h">적용한 이벤트</h4><dl class="paysum"><dt>이벤트</dt><dd>'+o.events.map(function(x){return esc(x.title)}).join(' · ')+'</dd></dl>':'')
     +'<div class="sh-foot"><button class="btn outl" type="button" data-rc="back">← 목록</button><button class="btn outl" type="button" data-rc="odel" style="color:var(--err);border-color:var(--err)">기록 삭제</button><button class="btn outl" type="button" data-rc="oprint">판매 내역 인쇄</button><button class="btn" type="button" data-rc="load">장바구니로 불러오기</button></div>';
 }
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
@@ -3715,9 +3858,10 @@ function renderMenu(){
     var b=el('button',{type:'button','data-g':g.id,'aria-expanded':'false'},g.name);
     nav.appendChild(b);
   });
+  nav.appendChild(el('button',{type:'button',class:'evbtn','data-evopen':'1'},'🎁 이벤트'+(evList().filter(function(e){return evStatus(e)==='on'}).length?' '+evList().filter(function(e){return evStatus(e)==='on'}).length:'')));
   if(group)markMenu(group.def.id);
 }
-$('menu').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;var gid=b.getAttribute('data-g');if(G[gid])showList(gid,'',VIEW!=='list'||LIST.gid!==gid)});
+$('menu').addEventListener('click',function(e){if(e.target.closest('[data-evopen]')){openEvents();return}var b=e.target.closest('[data-g]');if(!b)return;var gid=b.getAttribute('data-g');if(G[gid])showList(gid,'',VIEW!=='list'||LIST.gid!==gid)});
 Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'),function(b){b.addEventListener('click',copy)});
 $('qm').addEventListener('click',function(){if(qty>1){qty--;render()}});
 $('qp').addEventListener('click',function(){if(qty<99){qty++;render()}});
@@ -4571,7 +4715,7 @@ function orderAsCalc(o){
    할인율·결제·상담 기록은 올리지 않아요. */
 var CLOUD={dir:'프로젝트/POS사진',br:'pos-photos'};
 var CL={busy:false,t:0,msg:'',applying:false};
-var CL_KEYS=['details','mph','descs','names','moved','merge','deleted','vadd','vedit','vorder','hidden','gifts','aliases','menus',
+var CL_KEYS=['events','details','mph','descs','names','moved','merge','deleted','vadd','vedit','vorder','hidden','gifts','aliases','menus',
   'storeName','mode','modeV','prodDefault','groupRates','itemRates','branchRate','branchDefaultOn','managerRate','instRate','rounding','flow','paybacks']; // 마지막 줄은 할인·결제 설정(상담 기록·장바구니·비밀번호는 올라가지 않아요)
 function cloudCfg(){
   var c={};try{c=JSON.parse(localStorage.getItem('rino-cfg')||'{}')||{}}catch(e){}
@@ -4600,7 +4744,7 @@ function cloudBadge(){ // 화면 위쪽에 항상 보이는 동기화 상태(어
   b.hidden=false;b.textContent=t;b.style.color=bad?'#d92d20':'';b.title=(CL.msg||m.lastMsg||'')+' (눌러서 지금 동기화)';
 }
 setInterval(function(){try{cloudBadge()}catch(e){}},15000);
-function syncN(){var n=0;PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail):/.test(id))n++});return n}
+function syncN(){var n=0;PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail|ev):/.test(id))n++});return n}
 function cloudInfoText(){
   var c=cloudCfg(),m=cloudMeta(),q=m.q||{},pend=Object.keys(q.put||{}).length+Object.keys(q.del||{}).length+(m.setDirty?1:0);
   if(!c.repo)return '아직 연결 전이에요. 이 기기의 앱 설정(Linus Company 작업 폴더 불러오기)에 저장소 주소(예: linus707/SOLAMEN)와 읽기 토큰을 저장하면 받아 와요. 올리는 기기는 「지시함 연결」의 쓰기 토큰도 필요해요.';
@@ -4650,7 +4794,7 @@ function cloudCfgSnapshot(remote){ // 항목마다 더 늦게 바뀐 쪽을 고�
 }
 function cloudNote(kind,id){
   if(kind==='clear')return;
-  if(!/^(model|code|mp|detail):/.test(String(id||'')))return;
+  if(!/^(model|code|mp|detail|ev):/.test(String(id||'')))return;
   var m=cloudMeta();m.q=m.q||{put:{},del:{}};m.q.put=m.q.put||{};m.q.del=m.q.del||{};
   if(kind==='put'){m.q.put[id]=1;delete m.q.del[id]}else{m.q.del[id]=1;delete m.q.put[id]}
   cloudMetaSave(m);cloudSchedule();
@@ -4779,7 +4923,7 @@ function cloudPull(manual){
 }
 function cloudAll(){ // 이 기기의 사진·설정을 전부 올릴 목록에 넣어요
   var m=cloudMeta();m.q=m.q||{put:{},del:{}};m.q.put=m.q.put||{};
-  PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail):/.test(id))m.q.put[id]=1});
+  PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail|ev):/.test(id))m.q.put[id]=1});
   m.kat=m.kat||{};CFG_KEYS.forEach(function(k){m.kat[k]=Date.now()});m.setDirty=1;cloudMetaSave(m);cloudSchedule();cloudStatus('올릴 목록을 만들었어요 · 곧 올려요');
 }
 function cloudTick(){if(!navigator.onLine){cloudBadge();return Promise.resolve()}return cloudPush().then(function(){return cloudPull(false)}).then(cloudBadge)}
