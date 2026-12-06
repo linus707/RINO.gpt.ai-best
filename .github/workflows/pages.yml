@@ -42,7 +42,7 @@ jobs:
           cp 404.html _site/
           if [ -f ads.txt ]; then cp ads.txt _site/; fi
           cp -r preview-assets _site/preview-assets
-          cp index.html sidebar-preview.html home-btn.js pos.webmanifest price.html buy.html pos.html translate.html japanese.html japanese.webmanifest japanese-icon.svg japanese-icon-*.png prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
+          cp index.html sidebar-preview.html home-btn.js rino-sync.js pos.webmanifest price.html buy.html pos.html translate.html japanese.html japanese.webmanifest japanese-icon.svg japanese-icon-*.png prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
       - name: Stamp build id into POS
         run: sed -i "s/__BUILD__/${GITHUB_SHA::7}/" _site/pos.html
       - name: Put login server address into the site

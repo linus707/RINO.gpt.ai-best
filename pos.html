@@ -3455,7 +3455,7 @@ function logConsult(extra){
   var quotes=QS.list.length?QS.list.map(function(q){return {id:q.id,o:snapOrder(qOrder(q))}}):(CART.lines.length?[{id:'A',o:snapOrder(CART)}]:[]);
   var sum=quotes.map(function(q){var c=calc(Object.assign(newCart(),q.o));return {id:q.id,pay:c.pay,net:c.net,qty:c.qty,months:c.months,monthly:c.monthly,n:q.o.lines.length}});
   CONSULTS.unshift(Object.assign(clone(CON),{quotes:quotes,sum:sum,endedAt:new Date().toISOString()},extra));
-  CONSULTS=CONSULTS.slice(0,500);lsSet(NS+'consults',CONSULTS);
+  CONSULTS=CONSULTS.slice(0,500);lsSet(NS+'consults',CONSULTS);recSchedule();
   CON=newConsult();saveCon();
   QS={active:null,list:[]};saveQ();CART=newCart();openEd=-1;saveCart();renderCart();if(cur)render();
 }
@@ -3553,7 +3553,7 @@ $('evModal').addEventListener('click',function(e){
   else if(a==='star'){EVX.rating=+b.getAttribute('data-n');var w=$('evRvWho').value,t=$('evRvTxt').value;renderEvents();$('evRvWho').value=w;$('evRvTxt').value=t}
   else if(a==='rvsave'){
     var txt=$('evRvTxt').value.trim();if(!txt&&!EVX.rating){toast('별점이나 내용을 적어 주세요');return}
-    REVIEWS.unshift({id:Date.now(),at:new Date().toISOString(),eid:id,eTitle:(evById(id)||{}).title||'',rating:EVX.rating,text:txt,who:$('evRvWho').value.trim(),consultNo:CON.no});REVIEWS=REVIEWS.slice(0,500);lsSet(NS+'reviews',REVIEWS);
+    REVIEWS.unshift({id:Date.now(),at:new Date().toISOString(),eid:id,eTitle:(evById(id)||{}).title||'',rating:EVX.rating,text:txt,who:$('evRvWho').value.trim(),consultNo:CON.no});REVIEWS=REVIEWS.slice(0,500);lsSet(NS+'reviews',REVIEWS);recSchedule();
     CON.reviews=(CON.reviews||0)+1;saveCon();EVX.rating=0;renderEvents();toast('리뷰를 저장했어요')}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('evModal').hidden)evClose()});
@@ -3588,7 +3588,7 @@ function saveOrder(){
     events:evApplied().map(function(id){var e=evById(id);return {id:id,title:e?e.title:''}}).filter(function(x){return x.title})
   });
   ORDERS=ORDERS.slice(0,500);
-  if(!lsSet(NS+'orders',ORDERS))return;
+  if(!lsSet(NS+'orders',ORDERS))return;recSchedule();
   var no=CON.no;
   logConsult({result:'계약',orderId:ORDERS[0].id,chosen:QS.active||'A',method:PAY.method});
   $('payModal').hidden=true;toast('판매 기록을 저장했어요 · 상담 '+no+' 계약');
@@ -3684,8 +3684,8 @@ $('recModal').addEventListener('click',function(e){
   var a=b.getAttribute('data-rc');
   if(a==='close')$('recModal').hidden=true;
   else if(a==='back'){REC.detail=null;renderRecords()}
-  else if(a==='cdel'){if(!confirm('이 상담 기록을 이 기기에서 지울까요?'))return;CONSULTS.splice(REC.detail,1);lsSet(NS+'consults',CONSULTS);REC.detail=null;renderRecords()}
-  else if(a==='odel'){if(!confirm('이 판매 기록을 이 기기에서 지울까요?'))return;ORDERS.splice(REC.detail,1);lsSet(NS+'orders',ORDERS);REC.detail=null;renderRecords()}
+  else if(a==='cdel'){if(!confirm('이 상담 기록을 이 기기에서 지울까요?'))return;recDel('c',CONSULTS[REC.detail]);CONSULTS.splice(REC.detail,1);lsSet(NS+'consults',CONSULTS);REC.detail=null;renderRecords()}
+  else if(a==='odel'){if(!confirm('이 판매 기록을 이 기기에서 지울까요?'))return;recDel('o',ORDERS[REC.detail]);ORDERS.splice(REC.detail,1);lsSet(NS+'orders',ORDERS);REC.detail=null;renderRecords()}
   else if(a==='oprint'){var po=ORDERS[REC.detail];if(po)printDoc(orderAsCalc(po),'판매 내역',po.consultNo,po.at)}
   else if(a==='load'){
     var o=ORDERS[REC.detail];if(!o)return;
@@ -4712,7 +4712,7 @@ function orderAsCalc(o){
    · 올리는 기기(보통 매장 PC 한 대): 설정에서 「이 기기에서 올리기」를 켜면 사진·상세페이지·옵션 순서·이름·가격 수정을 올려요(쓰기 토큰 필요).
    · 보기만 하는 기기: 켜 두기만 하면 열 때마다 새로 올라온 것을 자동으로 받아요(읽기 토큰 필요). 올라온 제품 설정으로 이 기기의 같은 설정을 덮어써요.
    올리는 것: 사진(모델·품목·슬라이드·상세) + 제품 설정(상세페이지 블록, 슬라이드 순서, 설명, 이름, 옮긴 메뉴, 합치기, 삭제, 옵션 추가·변경·순서, 숨김·사은품, 메뉴, 별칭, 가격 수정, 매장 제품).
-   할인율·결제·상담 기록은 올리지 않아요. */
+   상담·판매·리뷰 기록은 아래 「기록 동기화」가 따로 올려요. */
 var CLOUD={dir:'프로젝트/POS사진',br:'pos-photos'};
 var CL={busy:false,t:0,msg:'',applying:false};
 var CL_KEYS=['events','details','mph','descs','names','moved','merge','deleted','vadd','vedit','vorder','hidden','gifts','aliases','menus',
@@ -4749,6 +4749,7 @@ function cloudInfoText(){
   var c=cloudCfg(),m=cloudMeta(),q=m.q||{},pend=Object.keys(q.put||{}).length+Object.keys(q.del||{}).length+(m.setDirty?1:0);
   if(!c.repo)return '아직 연결 전이에요. 이 기기의 앱 설정(Linus Company 작업 폴더 불러오기)에 저장소 주소(예: linus707/SOLAMEN)와 읽기 토큰을 저장하면 받아 와요. 올리는 기기는 「지시함 연결」의 쓰기 토큰도 필요해요.';
   var s='저장소 '+c.repo+' · '+(c.rt||c.wt?'받기 가능':'읽기 토큰 없음')+' · '+(c.wt?'올리기 가능':'쓰기 토큰 없음')+' · 이 기기 사진 '+syncN()+'장'+(m.cloudN!=null?' · 클라우드 '+m.cloudN+'장 '+(m.cloudN===syncN()&&!pend?'✅ 일치':'(차이 '+Math.abs(m.cloudN-syncN())+'장'+(pend?', 올릴 것 '+pend+'건':'')+')'):'')+(c.wt?(pend?' · 올릴 것 '+pend+'건':' · 자동 동기화'):' · 보기 전용');
+  if(m.recMsg)s+=' · '+m.recMsg;
   if(CL.msg)s+=' · '+CL.msg;else if(m.lastMsg)s+=' · 마지막: '+m.lastMsg+' ('+new Date(m.last||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')';
   return s;
 }
@@ -4926,11 +4927,55 @@ function cloudAll(){ // 이 기기의 사진·설정을 전부 올릴 목록에 
   PHOTO.forEach(function(u,id){if(/^(model|code|mp|detail|ev):/.test(id))m.q.put[id]=1});
   m.kat=m.kat||{};CFG_KEYS.forEach(function(k){m.kat[k]=Date.now()});m.setDirty=1;cloudMetaSave(m);cloudSchedule();cloudStatus('올릴 목록을 만들었어요 · 곧 올려요');
 }
-function cloudTick(){if(!navigator.onLine){cloudBadge();return Promise.resolve()}return cloudPush().then(function(){return cloudPull(false)}).then(cloudBadge)}
+function cloudTick(){if(!navigator.onLine){cloudBadge();return Promise.resolve()}return cloudPush().then(function(){return cloudPull(false)}).then(function(){return recSync()}).then(cloudBadge)}
 setTimeout(function(){var b=document.getElementById('cloudBadge');if(b){b.addEventListener('click',function(){cloudStatus('확인 중…');cloudPush().then(function(){return cloudPull(true)})});cloudBadge()}},0);
 setTimeout(function(){cloudKeysInit();cloudTick()},3500);
 setInterval(function(){if(!document.hidden)cloudTick()},60*1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudTick()});
+
+/* ───── 상담·판매·리뷰 기록 동기화 ─────
+   같은 저장소 가지(pos-photos)의 records.json 한 파일에 상담 기록·판매 기록·리뷰를 모아 둬요. 어느 기기에서 입력하든 합쳐져요(기록마다 번호가 있어서 겹치거나 덮어쓰지 않아요).
+   지운 기록은 「지움 표시」를 남겨서 다른 기기에서 다시 살아나지 않아요. 올리려면 쓰기 토큰이 있어야 하고, 받기만 하는 기기는 읽기 토큰으로 받아 와요. 연습 모드(TEST)는 올리지 않아요. */
+var RS={busy:false,t:0};
+function recKeys(){return {o:function(x){return 'o'+x.id},c:function(x){return 'c'+x.no+'|'+x.at},r:function(x){return 'r'+x.id}}}
+function recLocalTomb(){return lsGet(NS+'recdel',{})}
+function recDel(kind,x){ // 지운 기록 표시(다른 기기에서도 지워져요)
+  if(!x)return;var t=recLocalTomb();t[recKeys()[kind](x)]=Date.now();lsSet(NS+'recdel',t);recSchedule();
+}
+function recMerge(local,remote,tomb,kf){
+  var map={},out=[];
+  (remote||[]).concat(local||[]).forEach(function(x){if(!x)return;var k=kf(x);if(tomb[k])return;if(!map[k]){map[k]=1;out.push(x)}});
+  out.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
+  return out.slice(0,500);
+}
+function recSig(a,kf){return (a||[]).map(kf).sort().join(',')}
+function recSchedule(){if(TEST)return;clearTimeout(RS.t);RS.t=setTimeout(recSync,3000)}
+function recSync(){
+  var c=cloudCfg();
+  if(TEST||RS.busy||!navigator.onLine||!c.repo||!(c.rt||c.wt))return Promise.resolve();
+  RS.busy=true;var K=recKeys(),path=CLOUD.dir+'/records.json',changedLocal=false;
+  return ghFetch('/contents/'+encodeURI(path)+'?ref='+CLOUD.br,{cache:'no-cache'}).then(function(r){
+    if(r.status===404)return {d:{},sha:null};
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    return r.json().then(function(j){var d={};try{d=JSON.parse(b64utf8(j.content))}catch(e){}return {d:d,sha:j.sha}});
+  }).then(function(rm){
+    var d=rm.d||{},tomb=Object.assign({},d.del||{}),lt=recLocalTomb(),now=Date.now();
+    Object.keys(lt).forEach(function(k){if(!(tomb[k]>lt[k]))tomb[k]=lt[k]});
+    Object.keys(tomb).forEach(function(k){if(now-tomb[k]>180*86400000)delete tomb[k]}); // 반년 지난 지움 표시는 정리
+    var mo=recMerge(ORDERS,d.orders,tomb,K.o),mc=recMerge(CONSULTS,d.consults,tomb,K.c),mr=recMerge(REVIEWS,d.reviews,tomb,K.r);
+    if(recSig(mo,K.o)!==recSig(ORDERS,K.o)){ORDERS=mo;lsSet(NS+'orders',ORDERS);changedLocal=true}
+    if(recSig(mc,K.c)!==recSig(CONSULTS,K.c)){CONSULTS=mc;lsSet(NS+'consults',CONSULTS);changedLocal=true}
+    if(recSig(mr,K.r)!==recSig(REVIEWS,K.r)){REVIEWS=mr;lsSet(NS+'reviews',REVIEWS);changedLocal=true}
+    lsSet(NS+'recdel',tomb);
+    var need=recSig(mo,K.o)!==recSig(d.orders,K.o)||recSig(mc,K.c)!==recSig(d.consults,K.c)||recSig(mr,K.r)!==recSig(d.reviews,K.r)||Object.keys(tomb).length!==Object.keys(d.del||{}).length;
+    if(!need||!c.wt)return;
+    var body=JSON.stringify({v:1,at:now,orders:mo,consults:mc,reviews:mr,del:tomb});
+    return cloudEnsureBranch().then(function(){return cloudPutFile(path,utf8b64(body),rm.sha,'POS 상담·판매·리뷰 기록')});
+  }).then(function(){
+    var m=cloudMeta();m.recAt=Date.now();m.recMsg='';cloudMetaSave(m);
+    if(changedLocal){try{if(!$('recModal').hidden)renderRecords();if(!$('evModal').hidden)renderEvents()}catch(e){}toast('다른 기기의 기록을 가져왔어요')}
+  }).catch(function(e){var m=cloudMeta();m.recMsg='기록 동기화 실패: '+(e&&e.message||e);cloudMetaSave(m);if(/409|422/.test(String(e&&e.message)))recSchedule()}).then(function(){RS.busy=false});
+}
 
 var getJSON=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
 Promise.all([
