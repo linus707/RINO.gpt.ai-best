@@ -156,8 +156,8 @@ input::placeholder,textarea::placeholder{color:var(--mut)}
 .prct .r{text-align:right}
 .prct th.ck,.prct td.ck{width:34px;min-width:34px;text-align:center;padding:0}
 .prct input.pck{width:18px!important;height:18px!important;margin:0;accent-color:#c8553d}
-.prct th.c-nm,.prct td.ck+td{position:sticky;left:34px;z-index:1;background:var(--bg)}
-.prct th.c-nm{z-index:3}
+.prct.sel th.c-nm,.prct.sel td.ck+td{position:sticky;left:34px;z-index:1;background:var(--bg)}
+.prct.sel th.c-nm{z-index:3}
 .prct tr.prc-hid td{opacity:.45}
 .prct th.c-ch,.prct td.chc{width:84px;min-width:84px;text-align:center}
 .chp{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--fill);color:var(--mut);white-space:nowrap}
@@ -2036,7 +2036,7 @@ function ledMain(cur){
 }
 /* ---------- 단가표 (에이스침대 제품별 판매가·납부 단가) ----------
    AMS 같은 외부 화면은 앱이 직접 읽지 않아요. 표를 복사해 붙여 넣거나 CSV 파일로 가져와요(D.prices, 동기화). */
-const PRC_CH=["프레임","매트리스","사이드옵션","슬립케어"];let prcCh="전체";let prcQ="",prcLim=100,prcShowHid=false;const prcSel=new Set();
+const PRC_CH=["프레임","매트리스","사이드옵션","슬립케어"];let prcCh="전체",prcSelMode=false;let prcQ="",prcLim=100,prcShowHid=false;const prcSel=new Set();
 const prcNum=v=>{const n=parseInt(String(v==null?"":v).replace(/[^\d-]/g,""),10);return isFinite(n)?n:0};
 function prcSplit(line,d){
   if(d==="\t")return line.split("\t");
@@ -2151,7 +2151,7 @@ function prcBulkCh(){
   $("#modal").classList.add("open");
 }
 function prcChGo(c){
-  const list=prcSelList();if(!list.length)return;prcUndoPush(list);list.forEach(x=>{if(c)x.ch=c;else delete x.ch});closeModal();save();render(true);toast(`${list.length}개를 「${c||"미분류"}」로 옮겼어요 · Ctrl+Z로 되돌릴 수 있어요`);
+  const list=prcSelList();if(!list.length)return;prcUndoPush(list);list.forEach(x=>{if(c)x.ch=c;else delete x.ch});prcSel.clear();prcSelMode=false;closeModal();save();render(true);toast(`${list.length}개를 「${c||"미분류"}」로 옮겼어요 · Ctrl+Z로 되돌릴 수 있어요`);
 }
 /* ---------- 여러 제품 한 번에: 선택 → 분류 이동 · 숨김 · 삭제 ---------- */
 let prcLast=null;
@@ -2161,15 +2161,17 @@ function prcPick(id,on,e){ // Shift를 누르고 누르면 마지막으로 고�
   else on?prcSel.add(id):prcSel.delete(id);
   prcLast=id;render(true);
 }
+function prcToggleSel(){prcSelMode=!prcSelMode;if(!prcSelMode){prcSel.clear();prcLast=null}render(true);if(prcSelMode)toast("체크박스로 제품을 고르세요 · Shift로 범위 선택")}
 function prcPickAll(on){prcRows().forEach(x=>on?prcSel.add(x.id):prcSel.delete(x.id));render(true)}
 function prcSelList(){return D.prices.filter(x=>prcSel.has(x.id))}
 function prcBar(all){
   const n=prcSelList().length,hn=D.prices.filter(x=>x.hide).length;
   const tog=hn?`<label class="m" style="display:flex;gap:6px;align-items:center;margin:0 4px 8px"><input type="checkbox" ${prcShowHid?"checked":""} onchange="prcShowHid=this.checked;prcLim=100;render(true)" style="width:auto;height:auto"> 숨긴 제품 ${hn}개도 보기</label>`:"";
-  if(!n)return tog;
+  if(!prcSelMode)return tog;
+  if(!n)return tog+`<div class="m" style="margin:0 4px 8px">☑ 선택 중 — 아래 체크박스로 제품을 고르거나 머리글 체크로 전체를 고르세요</div>`;
   const hidAll=prcSelList().every(x=>x.hide);
   return tog+`<div class="card" style="margin-bottom:8px"><div class="body" style="padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b class="grow">✓ ${n.toLocaleString("ko-KR")}개 선택${all.length>0&&n<all.length?` <button class="btn ghost" style="padding:4px 10px;margin-left:6px" onclick="prcPickAll(true)">검색된 ${all.length.toLocaleString("ko-KR")}개 모두 선택</button>`:""}</b>
-  <button class="btn ghost" onclick="prcBulkCh()">📚 챕터 이동</button><button class="btn ghost" onclick="prcBulkMove()">📁 분류 이동</button><button class="btn ghost" onclick="prcBulkHide(${hidAll?0:1})">${hidAll?"👁 숨김 해제":"🙈 숨김"}</button><button class="btn ghost" style="color:#ff6b5e;font-weight:700" onclick="prcBulkDel()">🗑 삭제</button><button class="btn ghost" onclick="prcSel.clear();render(true)">선택 해제</button></div></div>`;
+  <button class="btn ghost" onclick="prcBulkCh()">📚 챕터 이동</button><button class="btn ghost" onclick="prcBulkMove()">📁 분류 이동</button><button class="btn ghost" onclick="prcBulkHide(${hidAll?0:1})">${hidAll?"👁 숨김 해제":"🙈 숨김"}</button><button class="btn ghost" style="color:#ff6b5e;font-weight:700" onclick="prcBulkDel()">🗑 삭제</button><button class="btn ghost" onclick="prcSel.clear();render(true)">선택 해제</button><button class="btn" onclick="prcToggleSel()">✓ 끝내기</button></div></div>`;
 }
 function prcBulkMove(){
   const n=prcSelList().length;if(!n||dataGuard())return;
@@ -2182,23 +2184,23 @@ function prcBulkMove(){
 }
 function prcMoveGo(){
   const cat=($("#pmv").value||"").trim().slice(0,20),list=prcSelList();if(!list.length)return;
-  prcUndoPush(list);list.forEach(x=>{x.cat=cat});closeModal();save();render(true);toast(`${list.length}개를 「${cat||"분류 없음"}」으로 옮겼어요 · Ctrl+Z로 되돌릴 수 있어요`);
+  prcUndoPush(list);list.forEach(x=>{x.cat=cat});prcSel.clear();prcSelMode=false;closeModal();save();render(true);toast(`${list.length}개를 「${cat||"분류 없음"}」으로 옮겼어요 · Ctrl+Z로 되돌릴 수 있어요`);
 }
 function prcBulkHide(h){
   const list=prcSelList();if(!list.length||dataGuard())return;
-  prcUndoPush(list);list.forEach(x=>{if(h)x.hide=1;else delete x.hide});if(h&&!prcShowHid)prcSel.clear();
+  prcUndoPush(list);list.forEach(x=>{if(h)x.hide=1;else delete x.hide});prcSel.clear();prcSelMode=false;
   save();render(true);toast(h?`${list.length}개를 숨겼어요 (장부 제품 검색에서도 빠져요)`:`${list.length}개의 숨김을 풀었어요`);
 }
 function prcBulkDel(){
   const list=prcSelList();if(!list.length||dataGuard())return;
   if(!isAdmin()||!confirm(`선택한 ${list.length.toLocaleString("ko-KR")}개를 단가표에서 지울까요? (장부 기록은 그대로예요 · Ctrl+Z로 되돌릴 수 있어요)`))return;
-  prcUndoPush(list);const ids=new Set(list.map(x=>x.id));D.prices=D.prices.filter(x=>!ids.has(x.id));prcSel.clear();save();render(true);toast(`${list.length}개를 지웠어요`);
+  prcUndoPush(list);const ids=new Set(list.map(x=>x.id));D.prices=D.prices.filter(x=>!ids.has(x.id));prcSel.clear();prcSelMode=false;save();render(true);toast(`${list.length}개를 지웠어요`);
 }
 const prcFmt=n=>n>0?Number(n).toLocaleString("ko-KR"):"";
 function prcDiff(x){const d=(+x.price||0)-(+x.cost||0),has=+x.cost>0&&+x.price>0;return{t:has?d.toLocaleString("ko-KR"):"-",p:has?(Math.round(d/x.price*1000)/10)+"%":"-",neg:has&&d<0}}
 function prcRow(x){
   const d=prcDiff(x),t=(c,cls,v,ph)=>`<td><input class="pc ${cls}" data-c="${c}" value="${esc(v)}" ${cls==="n"?'inputmode="numeric" ':""}placeholder="${ph||""}" onchange="prcCell(this)" onkeydown="prcKey(event)" onpaste="prcPaste(event)" onfocus="this.select()"></td>`;
-  return `<tr data-id="${esc(x.id)}"${x.hide?' class="prc-hid"':""}><td class="ck"><input type="checkbox" class="pck" ${prcSel.has(x.id)?"checked":""} onclick="prcPick('${esc(x.id)}',this.checked,event)" aria-label="선택"></td>${t("name","",x.name)}${t("code","",x.code||"","-")}<td class="chc">${x.ch?`<span class="chp c${PRC_CH.indexOf(x.ch)}">${esc(x.ch)}</span>`:'<span class="chp none">-</span>'}</td>${t("cat","",x.cat||"","-")}${t("price","n",prcFmt(x.price))}${t("out","n",prcFmt(x.out),"-")}${t("cost","n",prcFmt(x.cost),"-")}<td class="d${d.neg?" neg":""}" data-d="t">${d.t}</td><td class="d${d.neg?" neg":""}" data-d="p">${d.p}</td><td class="x"><button class="icon del" style="width:28px;height:28px" onclick="prcDel('${esc(x.id)}')" aria-label="삭제">✕</button></td></tr>`;
+  return `<tr data-id="${esc(x.id)}"${x.hide?' class="prc-hid"':""}>${prcSelMode?`<td class="ck"><input type="checkbox" class="pck" ${prcSel.has(x.id)?"checked":""} onclick="prcPick('${esc(x.id)}',this.checked,event)" aria-label="선택"></td>`:""}${t("name","",x.name)}${t("code","",x.code||"","-")}<td class="chc">${x.ch?`<span class="chp c${PRC_CH.indexOf(x.ch)}">${esc(x.ch)}</span>`:'<span class="chp none">-</span>'}</td>${t("cat","",x.cat||"","-")}${t("price","n",prcFmt(x.price))}${t("out","n",prcFmt(x.out),"-")}${t("cost","n",prcFmt(x.cost),"-")}<td class="d${d.neg?" neg":""}" data-d="t">${d.t}</td><td class="d${d.neg?" neg":""}" data-d="p">${d.p}</td><td class="x"><button class="icon del" style="width:28px;height:28px" onclick="prcDel('${esc(x.id)}')" aria-label="삭제">✕</button></td></tr>`;
 }
 /* 칸을 고치면 그 자리에서 바로 저장해요(화면 순서는 다시 그릴 때 정렬돼요). 공급가를 고치면 출고가가 비었거나 '공급가×1.1' 그대로였을 때만 같이 맞춰요 */
 function prcCell(el){
@@ -2256,7 +2258,7 @@ function prcPaste(e){
   if(!chg)return;prcUndoPush(undo);save();render(true);toast(`${chg}줄을 붙여넣었어요${added?` (새 제품 ${added}개)`:""} · Ctrl+Z로 되돌릴 수 있어요`);
 }
 const prcArrow=k=>prcSort.k===k?(prcSort.d>0?" ▲":" ▼"):"";
-function prcNewRow(){const i=(c,cls,ph)=>`<td><input class="pc ${cls}" data-n="${c}" ${cls==="n"?'inputmode="numeric" ':""}placeholder="${ph}" onkeydown="prcNew(event)"></td>`;return `<tr class="prc-new"><td class="ck"></td>${i("name","","＋ 새 제품명")}${i("code","","코드")}<td></td>${i("cat","","분류")}${i("price","n","판매가")}${i("out","n","출고가")}${i("cost","n","공급가")}<td class="d" colspan="3" style="opacity:.6;font-size:12px">적고 Enter</td></tr>`}
+function prcNewRow(){const i=(c,cls,ph)=>`<td><input class="pc ${cls}" data-n="${c}" ${cls==="n"?'inputmode="numeric" ':""}placeholder="${ph}" onkeydown="prcNew(event)"></td>`;return `<tr class="prc-new">${prcSelMode?'<td class="ck"></td>':""}${i("name","","＋ 새 제품명")}${i("code","","코드")}<td></td>${i("cat","","분류")}${i("price","n","판매가")}${i("out","n","출고가")}${i("cost","n","공급가")}<td class="d" colspan="3" style="opacity:.6;font-size:12px">적고 Enter</td></tr>`}
 document.addEventListener("keydown",e=>{if(!((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"))return;if(page!=="revenue"||revTab!=="prc"||document.querySelector("#modal.open"))return;const t=e.target;if(t&&t.matches&&t.matches("input.pc"))return;if(t&&t.matches&&t.matches("input,textarea,select")&&!(t.matches("input")&&/^제품 검색/.test(t.placeholder||"")&&!t.value))return;e.preventDefault();prcUndo()});
 function prcSortBy(k){prcSort=prcSort.k===k?{k,d:-prcSort.d}:{k,d:1};prcLim=100;render(true)}
 function prcNew(e){ // 맨 아래 새 줄: 제품명과 판매가를 적고 Enter
@@ -2282,9 +2284,9 @@ function prcRows(){
 function prcView(){
   /* 제품이 수천 개라 한 번에 다 그리면 화면이 멈춰요. 100개씩만 그리고 '더 보기'로 늘려요. */
   const q=prcQ.trim(),all=prcRows(),rows=all.slice(0,prcLim);
-  return `<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="btn grow" onclick="prcOpenImport()">표 붙여넣기 · CSV 가져오기</button><button class="btn ghost" onclick="prcEdit()">＋ 제품</button><button class="btn ghost" onclick="prcExport()">CSV로 내보내기</button><button class="btn ghost" onclick="prcUndo()">↶ 되돌리기</button></div>
+  return `<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="btn grow" onclick="prcOpenImport()">표 붙여넣기 · CSV 가져오기</button><button class="btn ghost" onclick="prcEdit()">＋ 제품</button><button class="btn ghost" onclick="prcExport()">CSV로 내보내기</button><button class="btn ghost" onclick="prcUndo()">↶ 되돌리기</button><button class="btn ${prcSelMode?"":"ghost"}" onclick="prcToggleSel()">${prcSelMode?"✓ 선택 끝내기":"☑ 선택"}</button></div>
   <input placeholder="제품 검색 (${D.prices.length}개)" value="${esc(prcQ)}" oninput="prcQ=this.value;prcLim=100;clearTimeout(window._prcT);window._prcT=setTimeout(()=>render(true),200)" style="margin-bottom:8px">${q?`<div class="m" style="margin:0 4px 8px">검색 결과 ${all.length.toLocaleString("ko-KR")}개</div>`:""}
-  ${prcTabs()}${prcBar(all)}<div class="card"><h3>제품 단가표 <span class="m sub" style="margin:0">엑셀처럼: 칸을 눌러 바로 고쳐요 · 방향키·Enter 이동 · 여러 칸 붙여넣기 · 머리글 눌러 정렬 · Ctrl+Z 되돌리기</span></h3><div class="body" style="padding:8px 6px">${rows.length?`<div class="prc-wrap"><table class="prct"><thead><tr><th class="ck"><input type="checkbox" class="pck" ${all.length&&all.every(x=>prcSel.has(x.id))?"checked":""} onclick="prcPickAll(this.checked)" aria-label="전체 선택" title="검색된 제품 전체 선택"></th><th class="c-nm" onclick="prcSortBy('name')" style="cursor:pointer">제품명${prcArrow('name')}</th><th class="c-cd" onclick="prcSortBy('code')" style="cursor:pointer">코드${prcArrow('code')}</th><th class="c-ch" onclick="prcSortBy('ch')" style="cursor:pointer">챕터${prcArrow('ch')}</th><th class="c-ct" onclick="prcSortBy('cat')" style="cursor:pointer">분류${prcArrow('cat')}</th><th class="r c-n" onclick="prcSortBy('price')" style="cursor:pointer">판매가${prcArrow('price')}</th><th class="r c-n" onclick="prcSortBy('out')" style="cursor:pointer">출고가${prcArrow('out')}</th><th class="r c-n" onclick="prcSortBy('cost')" style="cursor:pointer">공급가${prcArrow('cost')}</th><th class="r c-d" onclick="prcSortBy('diff')" style="cursor:pointer">차액${prcArrow('diff')}</th><th class="r c-d" onclick="prcSortBy('rate')" style="cursor:pointer">차액률${prcArrow('rate')}</th><th></th></tr></thead><tbody>${rows.map(prcRow).join("")}</tbody><tfoot>${prcNewRow()}</tfoot></table></div>`:'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
+  ${prcTabs()}${prcBar(all)}<div class="card"><h3>제품 단가표 <span class="m sub" style="margin:0">엑셀처럼: 칸을 눌러 바로 고쳐요 · 방향키·Enter 이동 · 여러 칸 붙여넣기 · 머리글 눌러 정렬 · Ctrl+Z 되돌리기</span></h3><div class="body" style="padding:8px 6px">${rows.length?`<div class="prc-wrap"><table class="prct${prcSelMode?" sel":""}"><thead><tr>${prcSelMode?`<th class="ck"><input type="checkbox" class="pck" ${all.length&&all.every(x=>prcSel.has(x.id))?"checked":""} onclick="prcPickAll(this.checked)" aria-label="전체 선택" title="검색된 제품 전체 선택"></th>`:""}<th class="c-nm" onclick="prcSortBy('name')" style="cursor:pointer">제품명${prcArrow('name')}</th><th class="c-cd" onclick="prcSortBy('code')" style="cursor:pointer">코드${prcArrow('code')}</th><th class="c-ch" onclick="prcSortBy('ch')" style="cursor:pointer">챕터${prcArrow('ch')}</th><th class="c-ct" onclick="prcSortBy('cat')" style="cursor:pointer">분류${prcArrow('cat')}</th><th class="r c-n" onclick="prcSortBy('price')" style="cursor:pointer">판매가${prcArrow('price')}</th><th class="r c-n" onclick="prcSortBy('out')" style="cursor:pointer">출고가${prcArrow('out')}</th><th class="r c-n" onclick="prcSortBy('cost')" style="cursor:pointer">공급가${prcArrow('cost')}</th><th class="r c-d" onclick="prcSortBy('diff')" style="cursor:pointer">차액${prcArrow('diff')}</th><th class="r c-d" onclick="prcSortBy('rate')" style="cursor:pointer">차액률${prcArrow('rate')}</th><th></th></tr></thead><tbody>${rows.map(prcRow).join("")}</tbody><tfoot>${prcNewRow()}</tfoot></table></div>`:'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
   ${all.length>rows.length?`<button class="btn ghost" style="margin-top:10px;width:100%" onclick="prcLim+=200;render()">더 보기 (${(all.length-rows.length).toLocaleString("ko-KR")}개 남음)</button>`:""}
   ${D.prices.length?'<button class="btn ghost" style="margin-top:10px" onclick="prcClear()">단가표 모두 지우기</button>':""}</div></div>
   <div class="m sub" style="margin:8px 4px">장부 기록에서 제품명을 고르면 판매가와 납부 단가가 자동으로 채워져요. 차액은 판매가 − 납부 단가이고, 할인·배송료는 장부에서 건마다 반영해요.</div>`;
