@@ -112,6 +112,7 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .cstab::-webkit-scrollbar{display:none}
 .cstab button{flex:0 0 auto;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .cstab button b{font-weight:700;margin-left:4px}
+.brandtab{margin-bottom:2px}.brandtab button{padding:9px 20px;font-size:15px;font-weight:800}.brandtab button.on{background:var(--c);color:#fff}
 .cstab button.on{background:var(--c);color:#fff}
 .stsel{width:auto!important;flex:0 0 auto;max-width:96px;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 24px 5px 11px;font-size:12px;font-weight:700;color:#fff;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 9px) 55%;background-size:4px 4px;background-repeat:no-repeat}
 .cbar{position:sticky;bottom:72px;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 2px 14px rgba(0,0,0,.18);font-size:13px}
@@ -1163,10 +1164,13 @@ contents(){
   const tabs=[["all","전체 진행",live],...ST.filter(x=>x[0]!=="done").map(x=>[x[0],x[1],cnt(x[0])]),["arc","📦 보관함",cnt("done")]];
   const list=cStage==="all"?all.filter(c=>c.stage!=="done"):cStage==="arc"?all.filter(c=>c.stage==="done"):all.filter(c=>stKey(c.stage)===cStage);
   const COL={all:"--accent",arc:"--done"};
+  const base=D.contents.filter(c=>(c.title+c.memo).toLowerCase().includes(q)),bc=k=>base.filter(c=>c.stage!=="done"&&(k==="all"||c.ch===k)).length;
+  const BR=[["all","전체"],["blog","얼뚱트립"],["furn","에이스침대"],...(D.contents.some(c=>c.ch==="photo")?[["photo","스트릿포토"]]:[])];
+  const brandBar=`<div class="cstab brandtab" role="tablist" aria-label="브랜드">${BR.map(([k,n])=>`<button role="tab" class="${chF===k?"on":""}" style="--c:var(--accent)" onclick="chF='${k}';cSel.clear();render()">${n}<b>${bc(k)}</b></button>`).join("")}</div>`;
   const tabBar=`<div class="cstab">${tabs.map(([k,n,c])=>{const v=COL[k]||(stInfo(k)||[])[2]||"--accent";return `<button class="${cStage===k?"on":""}" style="--c:var(${v})" onclick="setCStage('${k}')">${n}<b>${c}</b></button>`}).join("")}</div>`;
   const bar=`<div class="m" style="margin:0 0 6px"><label style="cursor:pointer"><input type="checkbox" class="csel" style="margin-right:4px" onchange="cPickAll(this.checked)" ${list.length&&list.every(c=>cSel.has(c.id))?"checked":""}>이 탭 전체 선택</label></div>${cSel.size?`<div class="cbar"><b>${cSel.size}개 선택</b><select class="stsel" style="background-color:var(--accent)" onchange="cBulk(this.value)"><option value="">단계 이동…</option>${ST.map(x=>`<option value="${x[0]}">${x[0]==="done"?"📦 ":""}${x[1]}</option>`).join("")}</select><button class="pill" style="background:var(--mut)" onclick="cSel.clear();render(true)">선택 해제</button></div>`:""}`;
-  return `<h1>컨텐츠</h1>${tabBar}
-  <div class="filters"><input placeholder="🔍 제목·메모 검색" value="${esc(window._q||"")}" oninput="window._q=this.value;render(true)"><select onchange="chF=this.value;render()"><option value="all">전체 채널</option>${Object.entries(CH).map(([k,v])=>`<option value="${k}" ${chF===k?"selected":""}>${v}</option>`).join("")}</select></div>
+  return `<h1>컨텐츠</h1>${brandBar}${tabBar}
+  <div class="filters"><input placeholder="🔍 제목·메모 검색" value="${esc(window._q||"")}" oninput="window._q=this.value;render(true)"></div>
   ${list.length?bar:""}
   ${list.map(contentItem).join("")||`<div class="empty">${cStage==="arc"?"보관함이 비어 있어요. 발행완료 단계로 넘기면 여기로 들어와요":"이 단계에 컨텐츠가 없어요"}</div>`}`;
 },
