@@ -321,7 +321,7 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
  plus.onclick=()=>{if($('pm')){$('pm').remove();return}const m=document.createElement('div');m.id='pm';m.className='menuPop plusm';
   m.innerHTML=[['image','사진'],['file','파일'],['camera','카메라'],['contact','연락처'],['pin','위치']].map(x=>`<button data-l="${x[1]}">${ico(x[0],18)}${x[1]}</button>`).join('');
   m.onclick=e=>{const l=e.target.closest('button')?.dataset.l;m.remove();if(l){user('📎 '+l+'을(를) 보냈어요');respond('')}};$('ph').append(m)};
- $('mn').onclick=()=>{const d=document.createElement('div');d.className='drawer';d.innerHTML=`<div><h3>지난 대화</h3><p>요금제 바꾸기</p><p>기숙사 주문</p><p>제주 숙소 예약</p><p>토요일 등산 약속</p></div>`;d.onclick=e=>{if(e.target==d)d.remove()};$('ph').append(d)};
+ $('mn').onclick=()=>{const d=document.createElement('div');d.className='drawer';d.innerHTML=`<div><h3>보관함</h3>${(JSON.parse(localStorage.getItem('archive')||'[]')).map(x=>`<p>📎 ${x.t}<br><small class="gray">${x.d} · ${x.len}</small></p>`).join('')||'<p class="gray">아직 맡긴 일이 없어요</p>'}<h3 style="margin-top:20px">지난 대화</h3><p>요금제 바꾸기</p><p>기숙사 주문</p><p>제주 숙소 예약</p><p>토요일 등산 약속</p></div>`;d.onclick=e=>{if(e.target==d)d.remove()};$('ph').append(d)};
  tel.onclick=voiceCall;
  // 응답
  async function respond(t){
@@ -330,7 +330,8 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
   await say2(t?'알겠어요. 바로 확인해 볼게요.':'받았어요. 확인해 볼게요.')}
  async function callFlow(){
   const k=add(`<div class="row">${ico('phone',20)}<div><b id="ct">고객센터와 통화 중...</b><div class="gray" style="font-size:12px">1899-0000</div></div><span class="sp"></span><div class="wave" id="wv"><i></i><i></i><i></i><i></i><i></i></div><span class="blue" id="tm">0:00</span></div><div class="log" id="log"></div>`,'card');
-  const tmEl=k.querySelector('#tm');let n=0;const iv=setInterval(()=>tmEl.textContent=mmss(++n),1000);timers.push(iv);
+  const tmEl=k.querySelector('#tm');let n=0;let ended=false;
+  k.style.cursor='pointer';k.onclick=()=>{if(ended)return;show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column"><div class="title" style="padding:60px 20px 10px">${k.querySelector('#ct').textContent}</div><div class="sub">1899-0000 · <span id="ft">${tmEl.textContent}</span></div><div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px">${k.querySelector('#log').innerHTML}</div><div class="vbtns" style="position:static;padding-bottom:50px"><button id="fl">${ico('spk',26)}</button><button class="red" id="fe">${ico('end',26)}</button></div></div>`);$('fl').onclick=e=>e.currentTarget.classList.toggle('on');$('fe').onclick=()=>ov.remove()};const iv=setInterval(()=>tmEl.textContent=mmss(++n),1000);timers.push(iv);
   const L=[['a','본인 확인을 위해 생년월일을 말씀해 주세요.']];
   const talk=async(w,t)=>{await sleep(1100);const d=document.createElement('div');d.className='mini '+w;d.innerHTML=(w=='p'?ch(ME.hue?C.tu:C.tu,18):'🔊 ')+t;k.querySelector('#log').append(d)};
   await talk('a','안녕하세요, 무엇을 도와드릴까요?');await talk('p','요금제를 더 저렴한 걸로 바꾸고 싶어요.');await talk('a',L[0][1]);
@@ -344,7 +345,8 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
   // 되돌리기 어려운 일은 승인
   clearInterval(iv2);k.querySelector('#ct').textContent='승인을 기다리는 중';
   const ok=await new Promise(r=>{const a=add(`<b>요금제를 변경할까요?</b><div class="gray" style="font-size:13px;margin-top:4px">5G 7GB · 월 12,900원 · 위약금 없음</div><div class="btns"><button class="btn" data-v="0">취소</button><button class="btn k" data-v="1">승인</button></div>`,'card appr');a.onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v!=null){a.querySelector('.btns').remove();r(v=='1');buzz(v=='1'?[10,30,10]:30)}}});
-  k.querySelector('#wv').remove();k.querySelector('#ct').textContent='통화 끝';
+  k.querySelector('#wv').remove();k.querySelector('#ct').textContent='통화 끝';ended=true;
+  const arc=JSON.parse(localStorage.getItem('archive')||'[]');arc.unshift({t:'통화 녹음·대화록 (요금제 문의)',d:'오늘',len:tmEl.textContent});localStorage.setItem('archive',JSON.stringify(arc.slice(0,50)));
   await say2(ok?'통화 끝! 5G 7GB 월 12,900원으로 변경했어요. 지금보다 월 42,000원 아끼고 위약금도 없어요. 통화 녹음과 대화록은 보관함에 저장했어요.':'변경하지 않고 통화를 마쳤어요. 필요하면 다시 알아볼게요.')}
  // 음성 통화 화면
  function voiceCall(){show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="big"><div class="halo" id="ha"></div><div class="breathe">${glyph(ME.g,ME.hue,ME.mat,150)}</div></div><div class="nmx">${ME.name}</div><div class="tm" id="vt">0:00</div>
