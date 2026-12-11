@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>뚜비 · 나만의 AI 에이전트 </title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bot:#f0f0f0;--me:#8fd9c4;--ink:#111;--gray:#8a8a8a;--tab:#ececec}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -117,6 +117,59 @@ svg{display:block}
 .vcall .nmx{font-size:22px;font-weight:700;margin-top:30px}.vcall .tm{color:var(--gray);margin-top:6px}
 .vbtns{position:absolute;bottom:70px;left:0;right:0;display:flex;justify-content:center;gap:28px}.vbtns button{width:64px;height:64px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 12px #0002;display:grid;place-items:center}.vbtns .red{background:#e5302a;color:#fff}.vbtns .on{background:#111;color:#fff}
 .appr{background:#fff7e8}
+
+.stack{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.th{width:44px;height:44px;border-radius:12px;background:#f3ece4;display:grid;place-items:center;font-size:22px;animation:up .28s both}
+.kv{font-size:13px;line-height:1.8}.kv span{color:var(--gray);display:inline-block;width:56px}
+.tot{font-size:24px;font-weight:700}.pgs{display:flex;gap:6px;margin-top:8px;font-size:13px;flex-direction:column}.pgs .d{color:#1a9d4a}.pgs .c{color:#2f6bff;font-weight:700}.pgs .w{color:#aaa}
+.chipb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chipb button{border:1px solid #ddd;background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:13px}
+.toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:90;background:#111;color:#fff;border-radius:99px;padding:10px 18px;font-size:13px;animation:up .28s both;white-space:nowrap}
+
+:root{--fs:1}
+body{font-family:'Inter','Noto Sans KR',system-ui,sans-serif}
+.b{font-size:calc(15px*var(--fs))}.card{font-size:calc(14px*var(--fs))}.kv,.mini{font-size:calc(13px*var(--fs))}
+@keyframes up{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+button:active{transform:scale(.94)}button{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+#pg{position:absolute;left:0;right:0;top:44px;bottom:88px;background:#fff;z-index:6;display:none;overflow-y:auto;padding:12px 16px 20px;animation:fade .3s both}
+#pg h1,.page h1{font-size:20px;margin:6px 0 12px}
+.seg{display:flex;background:#f0f0f0;border-radius:99px;padding:3px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;border-radius:99px;padding:8px;font:inherit;font-size:14px;font-weight:500}.seg .on{background:#fff;box-shadow:0 1px 4px #0002;font-weight:700}
+.swr{position:relative;overflow:hidden;border-bottom:1px solid #f0f0f0}.swr .bg{position:absolute;inset:0;background:#f3f3f3;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;color:#888;font-size:13px}.swr .sug{position:relative;background:#fff;border:0;touch-action:pan-y}
+.empty{text-align:center;padding:60px 0;color:var(--gray);display:flex;flex-direction:column;align-items:center;gap:10px}
+.lv{height:10px;border-radius:99px;background:#eee;overflow:hidden;margin:8px 0}.lv i{display:block;height:100%;background:#2f6bff;border-radius:99px;transition:width .6s}
+.jump{animation:jmp .8s}@keyframes jmp{30%{transform:translateY(-34px) scale(1.08)}60%{transform:translateY(0)}75%{transform:translateY(-10px)}}
+.sec2{font-size:12px;color:var(--gray);font-weight:700;margin:20px 0 6px}
+.li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:15px}.li small{color:var(--gray);display:block;font-size:12px}.li .x{border:0;background:#f2f2f2;border-radius:50%;width:26px;height:26px}
+.sw{width:46px;height:28px;border-radius:99px;background:#ddd;position:relative;border:0;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#111}.sw.on::after{left:21px}
+.danger{color:#e5302a}
+.sheet{position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;animation:fade .2s both}.sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 20px 30px;animation:slide2 .3s both;max-height:80%;overflow:auto}
+@keyframes slide2{from{transform:translateY(100%)}}
+.sheet h3{font-size:18px;margin-bottom:8px}.sheet p{font-size:14px;color:#555;line-height:1.6}.sheet ul{padding-left:18px;font-size:14px;line-height:1.8;color:#444;margin:8px 0}
+.page{position:absolute;inset:0;z-index:25;background:#fff;display:flex;flex-direction:column;animation:fade .3s both}.page .ph{height:44px;flex:none}.page .hd{position:relative;height:56px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}.page .hd .l{position:absolute;left:12px}.page .hd .r{position:absolute;right:12px}.page .bd{flex:1;overflow-y:auto;padding:0 16px 100px}
+.hd .menu{position:static}.hd .l,.hd .r{width:38px;height:38px}
+.mono{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.plan{border:2px solid #e6e6e6;border-radius:18px;padding:12px 8px;text-align:center;font-size:12px;line-height:1.7;position:relative;background:#fff}.plan.on{border-color:#111}.plan b{font-size:15px;display:block}.plan .pr{font-size:16px;font-weight:700;margin:4px 0}.plan em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#2f6bff;color:#fff;font-style:normal;font-size:10px;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.qr{display:grid;grid-template-columns:repeat(25,1fr);width:240px;height:240px;margin:16px auto;position:relative}.qr i{background:#111}.qr i.o{background:#fff}.qr .lg{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);background:#fff;border-radius:14px;display:grid;place-items:center}
+#sec{position:absolute;inset:0;z-index:80;background:#0f0f10;color:#fff;display:flex;flex-direction:column;animation:fade .25s both}.lockbar{margin-top:56px;text-align:center;font-size:12px;color:#9a9a9a;padding:8px}.secbody{margin:12px 16px;background:#1d1d1f;border-radius:22px;padding:18px;font-size:14px;color:#f2f2f2;overflow-y:auto}.secbody .btn{background:#2a2a2c;color:#fff;border-color:#444}.secbody .btn.k{background:#fff;color:#111}.secbody .gray{color:#9a9a9a}.secbody .th,.secbody .grid div{background:#333}
+.ntf{position:absolute;top:50px;left:12px;right:12px;z-index:95;background:rgba(36,36,38,.94);color:#fff;border-radius:18px;padding:12px 14px;font-size:13px;animation:drop .3s both}.ntf b{display:block;font-size:14px}.ntf .pb{height:4px;background:#555;border-radius:9px;margin-top:8px;overflow:hidden}.ntf .pb i{display:block;height:100%;background:#4c8dff;transition:width .6s}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+.work svg{animation:type .25s infinite alternate}.work::after{content:"💻";position:absolute;bottom:-10px;right:-14px;font-size:18px}@keyframes type{to{transform:translateY(2px) rotate(-3deg)}}
+.onphone::after{content:"📞";position:absolute;bottom:-8px;right:-14px;font-size:18px}
+.sleepy .eye{animation:none;transform:scaleY(.1)}.stretch svg{animation:str 2.4s infinite}@keyframes str{50%{transform:scaleY(1.12) scaleX(.94)}}
+.listen svg{transform:rotate(9deg);transition:transform .3s}.speak svg{animation:talk .3s infinite alternate}@keyframes talk{to{transform:scale(1.04,.96)}}
+.wg{background:#f3f3f5;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px}.wg .pb2{width:44px;height:44px;border-radius:50%;background:#111;color:#fff;border:0;display:grid;place-items:center}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:99}.conf span{position:absolute;top:-20px;font-size:22px;animation:fall 1.6s ease-in both}@keyframes fall{to{transform:translateY(900px) rotate(360deg)}}
+.dark,.dark body{background:#000}
+.dark .phone,.dark #pg,.dark #ov,.dark .vcall,.dark .page{background:#121212!important;color:#f2f2f2}
+.dark .b.bot{background:#2a2a2c}.dark .b.me{color:#111}
+.dark .card,.dark .input,.dark .tabs,.dark .menu,.dark .avatar,.dark .pill,.dark .glass,.dark .menuPop,.dark .sheet>div,.dark .plan,.dark .cand{background:#1e1e20!important;color:#f2f2f2}
+.dark .input input,.dark .fld,.dark .nm input,.dark .codes input{background:transparent;color:#f2f2f2;border-color:#3a3a3c}
+.dark .tab{color:#8e8e93}.dark .tab.on{background:#333;color:#fff}
+.dark .btn{background:#2a2a2c;color:#f2f2f2;border-color:#444}.dark .btn.k,.dark .cta.kk{background:#f2f2f2;color:#111}.dark .call{background:#f2f2f2;color:#111}
+.dark .appr{background:#2a2418!important}.dark .mini.a{background:#2a2a2c}.dark .mini.p{background:#1f3b57}
+.dark .shot{background:#1b2533;color:#9ab}.dark .shot b{color:#fff}.dark .th,.dark .grid div{background:#2c2c2e}
+.dark .pills span,.dark .seg,.dark .dots button,.dark .chips button,.dark .dice,.dark .li .x{background:#2a2a2c;color:#f2f2f2}.dark .seg .on{background:#444}
+.dark .li,.dark .sug,.dark .swr,.dark .app,.dark .drawer p{border-color:#2a2a2c}.dark .swr .sug,.dark .swr .bg{background:#121212}
+.dark .sheet p,.dark .sheet ul{color:#ccc}.dark .lv{background:#333}.dark .pills .on,.dark .chips .on{background:#f2f2f2;color:#111}
+.dark .bar{background:#1e1e20;color:#aaa}.dark .drawer>div{background:#1e1e20}.dark .wg{background:#222}
 </style>
 </head>
 <body>
@@ -273,7 +326,7 @@ function picker(){
  $('chips').innerHTML=MT.map(m=>`<button data-m="${m[0]}" class="${m[0]==ME.mat?'on':''}">${m[1]}</button>`).join('');
  $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;ME.mat=b.dataset.m;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x==b));buzz(10);draw(1)};
  $('dice').onclick=()=>{ME.g=Math.random()*14|0;ME.hue=Math.random()*360|0;ME.mat=MT[Math.random()*12|0][0];$('hue').value=ME.hue;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x.dataset.m==ME.mat));buzz([10,20,10]);draw(1)};
- $('an').oninput=e=>ME.name=e.target.value||'뚜비';
+ $('an').oninput=e=>ME.name=e.target.value.replace(/[<>&"'`]/g,'')||'뚜비';
  $('vc').innerHTML=VO.map((v,j)=>`<button data-v="${j}" class="${j==ME.voice?'on':''}">▶ ${v[0]}</button>`).join('');
  $('vc').onclick=e=>{const b=e.target.closest('button');if(!b)return;ME.voice=+b.dataset.v;document.querySelectorAll('#vc button').forEach(x=>x.classList.toggle('on',x==b));
   if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('안녕하세요, 저는 '+ME.name+'예요.');u.lang='ko-KR';u.pitch=VO[ME.voice][1];u.rate=VO[ME.voice][2];speechSynthesis.cancel();speechSynthesis.speak(u)}};
@@ -311,7 +364,7 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
  const sync=()=>{const has=inp.value.trim();mic.innerHTML=ico(has?'send':'mic');mic.dataset.send=has?1:'';av.classList.toggle('look',!!inp.value||document.activeElement==inp)};
  inp.oninput=sync;inp.onfocus=sync;inp.onblur=()=>av.classList.remove('look');
  setInterval(()=>{if(!av.isConnected)return;av.classList.add('tilt');setTimeout(()=>av.classList.remove('tilt'),1000)},7000);
- const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';sync();user(t);respond(t)};
+ let cnt=0;const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';sync();user(t);respond(t);if(++cnt==6)setTimeout(subHint,3500)};
  f.onsubmit=e=>{e.preventDefault();send()};
  // 마이크: 누르고 있으면 말로 입력
  let rec;mic.onpointerdown=()=>{if(mic.dataset.send)return;buzz(10);inp.placeholder='듣고 있어요…';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -322,15 +375,67 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
   m.innerHTML=[['image','사진'],['file','파일'],['camera','카메라'],['contact','연락처'],['pin','위치']].map(x=>`<button data-l="${x[1]}">${ico(x[0],18)}${x[1]}</button>`).join('');
   m.onclick=e=>{const l=e.target.closest('button')?.dataset.l;m.remove();if(l){user('📎 '+l+'을(를) 보냈어요');respond('')}};$('ph').append(m)};
  $('mn').onclick=()=>{const d=document.createElement('div');d.className='drawer';d.innerHTML=`<div><h3>보관함</h3>${(JSON.parse(localStorage.getItem('archive')||'[]')).map(x=>`<p>📎 ${x.t}<br><small class="gray">${x.d} · ${x.len}</small></p>`).join('')||'<p class="gray">아직 맡긴 일이 없어요</p>'}<h3 style="margin-top:20px">지난 대화</h3><p>요금제 바꾸기</p><p>기숙사 주문</p><p>제주 숙소 예약</p><p>토요일 등산 약속</p></div>`;d.onclick=e=>{if(e.target==d)d.remove()};$('ph').append(d)};
- tel.onclick=voiceCall;
+ tel.onclick=()=>voiceCall();
+ goBind();
  // 응답
- async function respond(t){
-  if(/전화로|요금제|고객센터/.test(t)){await say2('통신사 고객센터에 전화해서 요금제를 알아볼게요.');return callFlow()}
-  if(/주문|체크리스트/.test(t)){await say2('아직 없는 것만 골라서 주문해 드릴까요?');return}
-  await say2(t?'알겠어요. 바로 확인해 볼게요.':'받았어요. 확인해 볼게요.')}
+  let pending=null;
+  const ask=(html,cls='card appr')=>new Promise(r=>{
+   if(html.includes('data-sec')){const sc=document.createElement('div');sc.id='sec';sc.innerHTML=`<div class="lockbar">🔒 보호 화면 · 화면 캡처가 차단돼요</div><div class="secbody">${html}</div>`;$('ph').append(sc);notify('승인이 필요해요','보호 화면에서 확인해 주세요');add('🔒 승인이 필요해서 보호 화면을 열었어요','sys gray');logAct('승인 요청을 보호 화면으로 띄웠어요');
+    sc.onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v!=null){sc.remove();buzz(v=='0'?30:[10,30,10]);logAct(v=='0'?'사용자가 승인을 거절했어요':'사용자가 승인했어요');r(v)}};return}
+   const a=add(html,cls);a.onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v!=null){a.querySelectorAll('.btns,.chipb').forEach(x=>x.remove());buzz(v=='0'?30:[10,30,10]);r(v)}}});
+  const gridHtml=(arr,total)=>`<div class="grid">${arr.slice(0,4).map((x,j)=>j==3&&total>4?`<div style="position:relative">${x[0]}<span style="position:absolute;inset:0;background:#0007;color:#fff;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:700">+${total-3}</span></div>`:`<div>${x[0]}</div>`).join('')}</div>`;
+  const archAdd=(t,kind='file')=>{const a=JSON.parse(localStorage.getItem('archive')||'[]');a.unshift({t,d:'오늘',len:'',kind});localStorage.setItem('archive',JSON.stringify(a.slice(0,50)));addXp(20)};
+  async function respond(t){
+   if(pending&&/좋|응|네|그래|부탁|해줘|해 줘|ok/i.test(t)){const p=pending;pending=null;return p()}
+   pending=null;
+   if(/전화로|요금제|고객센터/.test(t)){await say2('통신사 고객센터에 전화해서 요금제를 알아볼게요.');return callFlow()}
+   if(/주문|체크리스트|기숙사/.test(t)){await say2('메일로 온 기숙사 체크리스트 봤어요. 아직 없는 것만 골라서 주문해 드릴까요?');pending=shopFlow;return}
+   if(/숙소|호텔|브라우저/.test(t)){await say2('예약 앱이 없는 사이트라 제가 직접 브라우저를 열어서 알아볼게요.');return browserFlow()}
+   if(/약속|등산/.test(t)){await say2('도리 님과 현석님의 에이전트가 이야기해서 약속을 잡아 볼게요.');return pactFlow()}
+   await say2(t?'알겠어요. 바로 확인해 볼게요.':'받았어요. 확인해 볼게요.')}
+  const ITEMS=[['🛏️','침구 세트',29000],['💡','스탠드',19000],['🧺','빨래 바구니',9900],['🪞','전신 거울',15900],['🔌','멀티탭',7900],['🗄️','수납함',4900],['🗑️','쓰레기통',2800]];
+  async function shopFlow(){
+   await say2('온라인몰에서 한 번에 담을게요. 지금 장바구니에 담기 시작해요.',700);
+   av.classList.add('work');const c=add(`<b>장바구니에 담는 중</b> <span class="blue" id="cn">0/7</span><div class="stack" id="cs"></div>`,'card');
+   let n=0;const items=ITEMS.map(x=>x.slice());
+   for(let j=0;j<items.length;j++){await sleep(450);
+    if(j==1){const v=await ask(`<b>스탠드가 품절이에요</b><div class="gray" style="font-size:13px;margin-top:4px">비슷한 걸로 골라 드릴까요? 가격은 같아요.</div><div class="chipb"><button data-v="0">책상 조명</button><button data-v="1">클립형 램프</button><button data-v="2">무드등</button></div>`);items[j][0]=['🔦','📎','🌙'][+v];items[j][1]=['책상 조명','클립형 램프','무드등'][+v]}
+    n++;c.querySelector('#cs').insertAdjacentHTML('beforeend',`<div class="th">${items[j][0]}</div>`);c.querySelector('#cn').textContent=n+'/7'}
+   c.querySelector('b').textContent='장바구니 담기 완료';av.classList.remove('work');
+   await sleep(500);
+   const v=await ask(`<i data-sec></i><b>결제 전에 확인해 주세요</b>${gridHtml(items,7)}<div class="kv" style="margin-top:8px"><span>배송지</span>기숙사 A동 302호<br><span>메시지</span>문 앞에 놓아 주세요<br><span>쇼핑몰</span>온라인몰<br><span>품목</span>7개<br><span>도착</span>내일(토) 오후</div><div class="row" style="margin-top:6px"><span class="gray">총 결제 금액</span><span class="sp"></span><span class="tot">89,400원</span></div><div class="btns"><button class="btn" data-v="0">취소</button><button class="btn k" data-v="1">승인하고 주문</button></div>`);
+   if(v=='0'){await say2('주문하지 않고 멈췄어요. 장바구니는 그대로 남겨 둘게요.');return}
+   const o=add(`<span class="check" style="position:absolute;left:-6px;top:-6px">✓</span><b style="margin-left:18px">주문 완료!</b><div class="row" style="margin-top:12px;align-items:flex-start">${gridHtml(items,7)}<div class="kv"><span>쇼핑몰</span>온라인몰<br><span>품목</span>7개<br><span>도착</span>내일 오후<br><span>결제</span><b>89,400원</b></div></div><div class="btns"><button class="btn" data-v="c">취소하기</button><button class="btn k" data-v="t">배송 조회</button></div>`,'card');o.style.position='relative';
+   archAdd('주문 영수증 · 89,400원');logAct('온라인몰에서 7개 품목 주문 (89,400원)');notify('주문했어요','내일 오후 도착 예정');
+   o.onclick=async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v=='c'){o.querySelector('.btns').remove();await say2('주문을 취소했어요. 환불은 영업일 기준 1~2일 안에 들어와요.')}
+    if(v=='t'){push(`<b>지금 위치</b><div class="pgs"><span class="d">✓ 주문 접수</span><span class="d">✓ 상품 준비 완료</span><span class="c">● 배송 중 · 대전 허브 출발</span><span class="w">○ 도착 예정 내일 오후</span></div>`,'bot')}}}
+  async function browserFlow(){
+   const nameB=`${ME.name}의 브라우저`;av.classList.add('work');const nt=notify('숙소 예약 중','진행 중...',1);
+   const k=add(`<div class="row">${glyph(ME.g,ME.hue,ME.mat,28)}<b>${nameB}</b></div><div class="blue" style="margin-top:6px;font-size:13px"><span id="bs">숙소 검색 중...</span> · <span id="bt">0:00</span></div><div class="shot" id="sh"></div><button class="btn k" id="bo" style="width:100%">브라우저 열기</button>`,'card');
+   const pages=[['숙소 검색','제주 · 12/20~12/22 · 성인 2명',[['호텔 A','132,000원'],['호텔 B','158,000원']]],['호텔 선택','호텔 A · 디럭스 더블',[['객실','1개'],['합계','264,000원']]],['결제 정보','예약자 정보 입력 중',[['이름','리노'],['카드','**** 1234']]]];
+   const draw=p=>{const [h,sb,ls]=pages[p];return `<b>${h}</b>${sb}${ls.map(l=>`<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px">${l[0]}<span style="float:right">${l[1]}</span></div>`).join('')}<span class="tap" style="left:${60+p*70}px;top:${70+p*18}px"></span>`};
+   let pi=0,n=0,run=true;const sh=k.querySelector('#sh'),bt=k.querySelector('#bt'),bs=k.querySelector('#bs');sh.innerHTML=draw(0);
+   const iv=setInterval(()=>{if(run)bt.textContent=mmss(++n)},1000);timers.push(iv);
+   k.querySelector('#bo').onclick=()=>{show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column;background:#fff"><div class="title" style="padding:56px 20px 8px">${nameB}</div><div class="sub">직접 이어받을 수 있어요</div><div class="shot" style="flex:1;height:auto;margin:16px">${sh.innerHTML}</div><div style="padding:0 20px 40px"><button class="cta kk" id="bx">닫기</button></div></div>`);$('bx').onclick=()=>ov.remove()};
+   for(const [st,ms] of [['호텔 고르는 중...',3000],['결제 정보 입력 중...',3000]]){await sleep(ms);pi++;bs.textContent=st;sh.innerHTML=draw(pi)}
+   await sleep(2500);run=false;bs.textContent='본인 인증이 필요해요';bs.style.color='#e07a00';
+   await ask(`<b>본인 인증이 필요해요</b><div class="gray" style="font-size:13px;margin-top:4px">여기서부터는 직접 해 주세요. 끝나면 제가 이어서 마무리할게요.</div><div class="btns"><button class="btn k" data-v="1">인증 완료</button></div>`);
+   run=true;bs.style.color='';bs.textContent='예약 마무리 중...';await sleep(2500);run=false;bs.textContent='예약 완료';av.classList.remove('work');
+   archAdd('예약 확인서 · 제주 호텔');logAct('제주 호텔 예약 (264,000원)');notify('예약했어요','TB-20481 · 12/20~12/22');
+   add(`<span class="check" style="margin-bottom:8px">✓</span><b>예약이 끝났어요</b><div class="kv" style="margin-top:6px"><span>예약번호</span>TB-20481<br><span>날짜</span>12/20(일) ~ 12/22(화)<br><span>금액</span><b>264,000원</b><br><span>취소</span>12/18까지 무료 취소</div>`,'card');
+   const v=await ask(`<b>캘린더에 넣어 둘까요?</b><div class="btns"><button class="btn" data-v="0">나중에</button><button class="btn k" data-v="1">넣어 주세요</button></div>`);
+   if(v=='1')await say2('캘린더에 넣었어요. 하루 전에 알려 드릴게요.');
+   at(6000,async()=>{await say2('찜해 두신 호텔이 19만 원에서 13만 원으로 내려갔어요. 예약해 드릴까요?',500);pending=async()=>say2('좋아요, 가격 그대로 예약 절차를 시작할게요.')})}
+  async function pactFlow(){
+   const k=add(`<b>토요일 등산 약속 잡기</b><div class="gray" style="font-size:13px;margin-top:4px">도리와 현석님의 에이전트가 이야기하는 중</div><button class="btn k" id="tl" style="width:100%;margin-top:10px">대화 보기</button>`,'card');
+   const open=()=>{show(`<div style="position:relative;height:84px;flex:none;margin-top:44px"><button class="menu back" id="pb">${ico('back')}</button><div style="text-align:center;padding-top:6px"><div class="title" style="padding:0">토요일 등산 약속 잡기</div><div class="chars" style="justify-content:center;margin-top:2px">${ch(C.blue,26)}${ch(C.yel,26)}</div><div class="sub">도리와 현석님의 에이전트</div></div></div><div id="tc" style="flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px"></div><div class="bar">구름이가 대화 중 · 보기만 할 수 있어요</div>`);
+    $('pb').onclick=()=>ov.remove();const tc=$('tc');const w=(c,t,side)=>{const d=document.createElement('div');d.style.cssText=`display:flex;gap:6px;align-items:flex-end;flex-direction:${side=='r'?'row-reverse':'row'}`;d.innerHTML=`${ch(c,26)}<div class="b ${side=='r'?'me':'bot'}" style="background:${side=='r'?'#ffeaa0':'#d7e8ff'};max-width:250px">${t}</div>`;tc.append(d)};
+    (async()=>{await sleep(300);w(C.blue,'이번 토요일 오전 등산 어때요?','l');await sleep(1200);w(C.yel,'좋아요, 오전 9시 이후면 괜찮아요.','r');await sleep(1200);const g=document.createElement('div');g.className='sys green';g.textContent='✓ 현석님이 토요일 오전을 승인했어요';tc.append(g);await sleep(1100);w(C.blue,'점심 후보예요.<div class="cand">1. 산채 정식<small>예약 가능 · 대기 없음 · 300m</small></div><div class="cand">2. 칼국수집<small>대기 15분 · 450m</small></div><div class="cand">3. 두부 전문점<small>예약 마감 · 700m</small></div>','l')})()};
+   k.querySelector('#tl').onclick=open;
+   await sleep(9000);add('<b class="green">✓ 약속이 정해졌어요</b><div style="font-size:13px;margin-top:4px">토요일 오전 9시 · 산채 정식 · 두 사람 캘린더에 함께 넣었어요</div>','card');buzz([10,30,10])}
  async function callFlow(){
   const k=add(`<div class="row">${ico('phone',20)}<div><b id="ct">고객센터와 통화 중...</b><div class="gray" style="font-size:12px">1899-0000</div></div><span class="sp"></span><div class="wave" id="wv"><i></i><i></i><i></i><i></i><i></i></div><span class="blue" id="tm">0:00</span></div><div class="log" id="log"></div>`,'card');
-  const tmEl=k.querySelector('#tm');let n=0;let ended=false;
+  av.classList.add('onphone');const tmEl=k.querySelector('#tm');let n=0;let ended=false;
   k.style.cursor='pointer';k.onclick=()=>{if(ended)return;show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column"><div class="title" style="padding:60px 20px 10px">${k.querySelector('#ct').textContent}</div><div class="sub">1899-0000 · <span id="ft">${tmEl.textContent}</span></div><div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px">${k.querySelector('#log').innerHTML}</div><div class="vbtns" style="position:static;padding-bottom:50px"><button id="fl">${ico('spk',26)}</button><button class="red" id="fe">${ico('end',26)}</button></div></div>`);$('fl').onclick=e=>e.currentTarget.classList.toggle('on');$('fe').onclick=()=>ov.remove()};const iv=setInterval(()=>tmEl.textContent=mmss(++n),1000);timers.push(iv);
   const L=[['a','본인 확인을 위해 생년월일을 말씀해 주세요.']];
   const talk=async(w,t)=>{await sleep(1100);const d=document.createElement('div');d.className='mini '+w;d.innerHTML=(w=='p'?ch(ME.hue?C.tu:C.tu,18):'🔊 ')+t;k.querySelector('#log').append(d)};
@@ -344,16 +449,147 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
   await talk('p','확인되셨나요? 5G 7GB 상품으로 변경하고 싶어요.');await talk('a','월 12,900원이고 위약금은 없어요.');
   // 되돌리기 어려운 일은 승인
   clearInterval(iv2);k.querySelector('#ct').textContent='승인을 기다리는 중';
-  const ok=await new Promise(r=>{const a=add(`<b>요금제를 변경할까요?</b><div class="gray" style="font-size:13px;margin-top:4px">5G 7GB · 월 12,900원 · 위약금 없음</div><div class="btns"><button class="btn" data-v="0">취소</button><button class="btn k" data-v="1">승인</button></div>`,'card appr');a.onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v!=null){a.querySelector('.btns').remove();r(v=='1');buzz(v=='1'?[10,30,10]:30)}}});
-  k.querySelector('#wv').remove();k.querySelector('#ct').textContent='통화 끝';ended=true;
-  const arc=JSON.parse(localStorage.getItem('archive')||'[]');arc.unshift({t:'통화 녹음·대화록 (요금제 문의)',d:'오늘',len:tmEl.textContent});localStorage.setItem('archive',JSON.stringify(arc.slice(0,50)));
+  const ok=await new Promise(r=>{const a=add(`<i data-sec></i><b>요금제를 변경할까요?</b><div class="gray" style="font-size:13px;margin-top:4px">5G 7GB · 월 12,900원 · 위약금 없음</div><div class="btns"><button class="btn" data-v="0">취소</button><button class="btn k" data-v="1">승인</button></div>`,'card appr');a.onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v!=null){a.querySelector('.btns').remove();r(v=='1');buzz(v=='1'?[10,30,10]:30)}}});
+  k.querySelector('#wv').remove();k.querySelector('#ct').textContent='통화 끝';ended=true;av.classList.remove('onphone');
+  const arc=JSON.parse(localStorage.getItem('archive')||'[]');arc.unshift({t:'통화 녹음·대화록 (요금제 문의)',d:'오늘',len:tmEl.textContent});localStorage.setItem('archive',JSON.stringify(arc.slice(0,50)));addXp(20);logAct('고객센터 통화로 요금제 변경 (월 12,900원)');
   await say2(ok?'통화 끝! 5G 7GB 월 12,900원으로 변경했어요. 지금보다 월 42,000원 아끼고 위약금도 없어요. 통화 녹음과 대화록은 보관함에 저장했어요.':'변경하지 않고 통화를 마쳤어요. 필요하면 다시 알아볼게요.')}
- // 음성 통화 화면
- function voiceCall(){show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="big"><div class="halo" id="ha"></div><div class="breathe">${glyph(ME.g,ME.hue,ME.mat,150)}</div></div><div class="nmx">${ME.name}</div><div class="tm" id="vt">0:00</div>
-  <div class="vbtns"><button id="b1">${ico('mute',26)}</button><button id="b2">${ico('spk',26)}</button><button class="red" id="b3">${ico('end',26)}</button></div></div>`);ov.style.background='#fff';
-  let n=0;const a=setInterval(()=>{if(!$('vt'))return clearInterval(a);$('vt').textContent=mmss(++n)},1000),b=setInterval(()=>{if(!$('ha'))return clearInterval(b);$('ha').style.transform=`scale(${.85+Math.random()*.5})`},140);
+ // ===== 14~22단계: 탭 · 설정 · 연결 · 친구 · 구독 · 위젯 · 통화 =====
+ function ls(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+ function lset(k,v){localStorage.setItem(k,JSON.stringify(v))}
+ function logAct(t){const a=ls('acts',[]);a.unshift({t,time:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})});lset('acts',a.slice(0,50))}
+ function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('ph').append(d);setTimeout(()=>d.remove(),2200)}
+ function notify(t,b,prog){const n=document.createElement('div');n.className='ntf';n.innerHTML=`<b>${t}</b>${b}${prog?'<div class="pb"><i style="width:10%"></i></div>':''}`;$('ph').append(n);buzz(5);
+  if(prog){let w=10;const bar=n.querySelector('i'),iv=setInterval(()=>{w=Math.min(95,w+8);bar.style.width=w+'%';if(!n.isConnected)clearInterval(iv)},900);timers.push(iv);setTimeout(()=>n.remove(),12000)}else setTimeout(()=>n.remove(),3500);return n}
+ function addXp(n){const x=ls('xp',{lv:1,xp:0});x.xp+=n;let up=false;if(x.xp>=100){x.xp-=100;x.lv++;up=true}lset('xp',x);
+  if(up){toast('레벨 업! Lv.'+x.lv);buzz([10,30,10,30,10]);const big=$('mebig')||av;big.classList.add('jump');setTimeout(()=>big.classList.remove('jump'),900)}}
+ // 암호화 저장 (AES-GCM) — 체험용: 실제 앱은 기기 보안 저장소/SQLCipher 사용
+ async function ckey(){const j=localStorage.getItem('tubikey');if(j)return crypto.subtle.importKey('jwk',JSON.parse(j),'AES-GCM',true,['encrypt','decrypt']);const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);localStorage.setItem('tubikey',JSON.stringify(await crypto.subtle.exportKey('jwk',k)));return k}
+ async function encSave(n,o){const k=await ckey(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));localStorage.setItem(n,JSON.stringify({iv:[...iv],ct:[...new Uint8Array(ct)]}))}
+ async function encLoad(n,d){const r=localStorage.getItem(n);if(!r)return d;try{const {iv,ct}=JSON.parse(r),k=await ckey();return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv)},k,new Uint8Array(ct))))}catch{return d}}
+ // 설정 적용 · 배경 음악
+ let ac,bgmIv;
+ function bgm(on){try{if(!on){clearInterval(bgmIv);bgmIv=null;return}if(bgmIv)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const N=[262,330,392,330,294,349,440,349];let k=0;
+  bgmIv=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=N[k++%8];g.gain.value=.012;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.9);o.stop(ac.currentTime+.9)},900)}catch{}}
+ function setting(){return Object.assign({noti:1,bgm:0,dark:0,fs:1},ls('set',{}))}
+ function applySet(){const S2=setting();document.body.classList.toggle('dark',!!S2.dark);document.documentElement.style.setProperty('--fs',S2.fs);bgm(!!S2.bgm)}
+ function goBind(){const pg=document.createElement('div');pg.id='pg';$('ph').append(pg);foot.querySelectorAll('.tab').forEach((b,i)=>b.onclick=()=>goTab(i));applySet()}
+ function goTab(i){const pg=$('pg');foot.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('on',j==i));pg.style.display=i?'block':'none';f.style.display=i?'none':'';pg.innerHTML='';pg.scrollTop=0;
+  if(i==1)renderExplore(pg);if(i==2)renderArchive(pg);if(i==3)renderMe(pg);if(!i)chat.scrollTop=1e5}
+ function sheet(html){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div>${html}</div>`;d.onclick=e=>{if(e.target==d)d.remove()};$('ph').append(d);return d}
+ function page(title,right){const p=document.createElement('div');p.className='page';p.innerHTML=`<div class="ph"></div><div class="hd"><button class="menu l" aria-label="뒤로">${ico('back')}</button>${title}${right?`<button class="menu r">${right}</button>`:''}</div><div class="bd"></div>`;p.querySelector('.l').onclick=()=>p.remove();$('ph').append(p);return p}
+ const confetti=()=>{const c=document.createElement('div');c.className='conf';c.innerHTML=Array.from({length:24},(_,j)=>`<span style="left:${Math.random()*100}%;animation-delay:${Math.random()*.4}s">${['🎉','✨','💚','⭐'][j%4]}</span>`).join('');$('ph').append(c);setTimeout(()=>c.remove(),2200)};
+
+ // ---- 15단계 둘러보기 ----
+ function renderExplore(pg){
+  const X=[['✈️','결항된 항공권 환불','메일에서 결항 안내를 찾았어요. 환불이 아직 들어오지 않았어요. 대신 받아 드릴까요?','항공권 환불 대신 받아 줘'],['👶','영유아 검진 기한','다음 달까지 받아야 하는 검진이 있어요. 근처 소아과 토요일 오전 예약을 알아볼까요?','영유아 검진 예약해 줘'],['🏃','하프마라톤 도전','최근 달리기 기록이 좋아지고 있어요. 12주 훈련 계획을 짜 드릴까요?','하프마라톤 훈련 계획 짜 줘'],['💍','결혼기념일','2주 뒤가 결혼기념일이에요. 저장해 둔 식당을 예약해 드릴까요?','결혼기념일 식당 예약해 줘'],['🍼','유모차 바꿀 때','아이가 자라서 바꿀 때가 됐어요. 중고와 새것을 함께 지켜봐 드릴게요.','유모차 가격 지켜봐 줘'],['🌙','수면 루틴','최근 일주일 취침 시간이 들쭉날쭉해요. 편한 루틴을 제안해 드릴까요?','수면 루틴 제안해 줘']];
+  const dis=ls('dis',[]);pg.innerHTML='<h1>맡기실 만한 일</h1><div class="gray" style="font-size:13px;margin:-6px 0 8px">메일·캘린더·결제 내역·위치 기록을 보고 찾았어요</div>';
+  X.forEach((x,j)=>{if(dis.includes(j))return;const r=document.createElement('div');r.className='swr';r.innerHTML=`<div class="bg">관심 없어요</div><div class="sug"><div class="e">${x[0]}</div><div><b>${x[1]}${j==4?'<span class="tag">중고·새것 가격 지켜보는 중</span>':''}</b><small>${x[2]}</small></div></div>`;pg.append(r);
+   const row=r.querySelector('.sug');let x0=0,dx=0,dn=false;row.onpointerdown=e=>{dn=true;x0=e.clientX;dx=0;row.setPointerCapture(e.pointerId)};
+   row.onpointermove=e=>{if(!dn)return;dx=Math.min(0,e.clientX-x0);row.style.transform=`translateX(${dx}px)`};
+   row.onpointerup=()=>{dn=false;if(dx<-90){row.style.transition='transform .25s';row.style.transform='translateX(-120%)';setTimeout(()=>r.remove(),250);dis.push(j);lset('dis',dis);toast('관심 없어요 · 비슷한 제안은 덜 보여 드릴게요');buzz(10)}
+    else if(Math.abs(dx)<6){goTab(0);user(x[3]);respond(x[3])}else{row.style.transition='transform .2s';row.style.transform=''}}});
+  if(!pg.querySelector('.swr'))pg.insertAdjacentHTML('beforeend','<div class="empty">오늘은 제안할 일이 없어요</div>')}
+
+ // ---- 16단계 보관함 ----
+ let arcSeg='file';
+ function renderArchive(pg){const A=ls('archive',[]).filter(x=>(x.kind||'file')==arcSeg);
+  pg.innerHTML=`<h1>보관함</h1><div class="seg"><button data-s="file" class="${arcSeg=='file'?'on':''}">파일</button><button data-s="photo" class="${arcSeg=='photo'?'on':''}">사진</button></div>`;
+  pg.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){arcSeg=b.dataset.s;renderArchive(pg)}};
+  if(!A.length){pg.insertAdjacentHTML('beforeend',`<div class="empty"><div style="position:relative;height:100px">${glyph(ME.g,ME.hue,ME.mat,90)}<span style="font-size:46px;position:absolute;left:26px;top:50px">📦</span></div><b style="color:inherit">아직 맡긴 일이 없어요</b><span style="font-size:13px">통화 녹음, 영수증, 예약 확인서가 여기에 모여요</span></div>`);return}
+  const g={};A.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
+  Object.keys(g).forEach(d=>{pg.insertAdjacentHTML('beforeend',`<div class="sec2">${d}</div>`);g[d].forEach(x=>{const r=document.createElement('div');r.className='li';r.style.cursor='pointer';r.innerHTML=`<span style="font-size:22px">${/통화/.test(x.t)?'🎙️':/영수증/.test(x.t)?'🧾':/예약/.test(x.t)?'🎫':'📄'}</span><div style="flex:1">${x.t}<small>${x.len||'방금'}</small></div><span class="gray">›</span>`;r.onclick=()=>{goTab(0);toast('원래 대화로 이동했어요')};pg.append(r)})})}
+
+ // ---- 17단계 나 탭 · 설정 ----
+ const DEFMEM=['커피는 아이스 아메리카노로 마셔요','자리는 창가를 좋아해요','땅콩 알레르기가 있어요'];
+ function renderMe(pg){const x=ls('xp',{lv:1,xp:0}),S2=setting(),plan=ls('plan',null);
+  pg.innerHTML=`<div style="text-align:center;padding-top:6px"><div id="mebig" style="display:inline-block;cursor:pointer">${glyph(ME.g,ME.hue,ME.mat,130)}</div><div style="font-size:20px;font-weight:700">${ME.name}</div><div class="gray" style="font-size:13px">Lv.${x.lv} · 다음 레벨까지 ${100-x.xp} XP</div><div class="lv"><i style="width:${x.xp}%"></i></div><div class="gray" style="font-size:12px">모양과 색을 바꾸려면 캐릭터를 눌러 보세요</div></div>
+  <div class="sec2">기억하고 있는 것</div><div id="mem"></div>
+  <div class="sec2">예약해 둔 일</div>${ls('archive',[]).filter(a=>/예약/.test(a.t)).map(a=>`<div class="li">🎫 <div>${a.t}</div></div>`).join('')||'<div class="li gray">아직 없어요</div>'}
+  <div class="sec2">지금 진행 중인 일</div><div class="li">🍼 <div>유모차 중고·새것 가격 지켜보는 중</div></div><div class="li">🏨 <div>찜한 호텔 가격 지켜보는 중</div></div>
+  <div class="sec2">연결과 친구</div><div class="li" data-a="connect">🔗<div style="flex:1">앱 및 서비스 연결하기</div><span class="gray">›</span></div><div class="li" data-a="friends">👥<div style="flex:1">친구 추가</div><span class="gray">›</span></div><div class="li" data-a="widget">📱<div style="flex:1">홈 화면 위젯</div><span class="gray">›</span></div>
+  <div class="sec2">설정</div>
+  <div class="li"><div style="flex:1">알림</div><button class="sw ${S2.noti?'on':''}" data-t="noti"></button></div>
+  <div class="li"><div style="flex:1">배경 음악<small>통화할 때는 자동으로 꺼져요</small></div><button class="sw ${S2.bgm?'on':''}" data-t="bgm"></button></div>
+  <div class="li"><div style="flex:1">다크 모드</div><button class="sw ${S2.dark?'on':''}" data-t="dark"></button></div>
+  <div class="li"><div style="flex:1">글자 크기<input type="range" id="fsr" min="0.9" max="1.3" step="0.05" value="${S2.fs}" style="width:100%"></div></div>
+  <div class="li" data-a="voice"><div style="flex:1">목소리<small id="vn">${VO[ME.voice][0]}</small></div><span class="gray">›</span></div>
+  <div class="li"><div style="flex:1">연결된 기기<small>이 휴대폰 · 지금 사용 중</small></div></div>
+  <div class="li" data-a="sub"><div style="flex:1">구독<small>${plan==null?'무료 이용 중':['라이트','플러스','프로'][plan]+' 이용 중'}</small></div><span class="gray">›</span></div>
+  <div class="li" data-a="log"><div style="flex:1">피클이 한 일 기록</div><span class="gray">›</span></div>
+  <div class="li" data-a="priv"><div style="flex:1">개인정보</div><span class="gray">›</span></div>
+  <div class="li danger" data-a="del"><div style="flex:1">계정 삭제</div></div>
+  <p class="gray" style="font-size:12px;margin-top:16px;line-height:1.6">🔒 ${ME.name}는 내 정보를 광고에 쓰거나 외부에 팔지 않아요. 민감한 정보는 이 휴대폰 안에서 암호화해 저장해요.</p>`;
+  $('mebig').onclick=()=>{buzz(10);$('mebig').classList.add('jump');setTimeout(picker,600)};
+  const drawMem=async()=>{const m=await encLoad('mem',DEFMEM);$('mem').innerHTML=m.map((t,j)=>`<div class="li"><div style="flex:1">${t}</div><button class="x" data-m="${j}">✕</button></div>`).join('')||'<div class="li gray">기억하고 있는 게 없어요</div>';$('mem').onclick=async e=>{const j=e.target.closest('[data-m]')?.dataset.m;if(j==null)return;m.splice(+j,1);await encSave('mem',m);logAct('기억 하나를 지웠어요');drawMem()}};drawMem();
+  $('fsr').oninput=e=>{const v=+e.target.value;lset('set',Object.assign(setting(),{fs:v}));applySet()};
+  pg.onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){const S3=setting();S3[t]=S3[t]?0:1;lset('set',S3);e.target.classList.toggle('on');applySet();buzz(8);return}
+   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+   if(a=='connect')openConnect();if(a=='friends')openFriends();if(a=='widget')openWidgets();if(a=='sub')openSub();
+   if(a=='voice'){ME.voice=(ME.voice+1)%3;$('vn').textContent=VO[ME.voice][0]}
+   if(a=='log'){const p=page('피클이 한 일 기록');p.querySelector('.bd').innerHTML=ls('acts',[]).map(x=>`<div class="li"><div style="flex:1">${x.t}<small>${x.time}</small></div></div>`).join('')||'<div class="empty">아직 기록이 없어요</div>'}
+   if(a=='priv'){sheet(`<h3>개인정보</h3><p>${ME.name}는 사용자 정보를 <b>광고에 쓰거나 외부에 팔지 않아요.</b> 결제·해지·송금·개인정보 제출처럼 되돌리기 어려운 일은 항상 승인을 받고, 승인 화면은 화면 캡처가 막힌 보호 화면으로 열려요. 민감한 정보는 휴대폰 안에서 암호화해 저장해요.</p>`)}
+   if(a=='del'){const d=sheet(`<h3 class="danger">계정을 삭제할까요?</h3><p>대화, 기억, 보관함이 모두 지워지고 되돌릴 수 없어요.</p><div class="btns"><button class="btn" data-x="0">취소</button><button class="btn k" style="background:#e5302a" data-x="1">삭제</button></div>`);d.onclick=ev=>{const v=ev.target.closest('[data-x]')?.dataset.x;if(v=='1'){localStorage.clear();location.reload()}else if(v=='0'||ev.target==d)d.remove()}}}}
+
+ // ---- 14단계 앱 및 서비스 연결 ----
+ const APPS=[['네이버','쇼핑','장보기·주문 내역 확인'],['쿠팡','쇼핑','주문·재구매·배송 조회'],['지메일','업무','메일에서 일정·주문 찾기'],['구글 캘린더','업무','일정 확인·추가'],['정부24','정부','서류 발급·민원 신청'],['캐치테이블','쇼핑','식당 예약·대기 등록'],['요기요','쇼핑','배달 주문·재주문'],['통신사','금융','요금제·청구서 확인'],['항공사','교통','항공권 예약·환불'],['보험사','금융','보험금 청구·증권 확인'],['여행 앱','교통','숙소·항공 예약']];
+ function openConnect(){const p=page('앱 및 서비스 연결하기',ico('plus'));const bd=p.querySelector('.bd');bd.style.paddingTop='4px';let cat='전체',q='';
+  p.querySelector('.r').onclick=()=>{p.querySelector('#sq').focus();toast('찾는 서비스를 검색해 보세요')};
+  bd.innerHTML=`<div class="pills" style="padding:0 0 8px">${['전체','쇼핑','금융','교통','정부','업무'].map((c,j)=>`<span class="${j?'':'on'}" data-c="${c}">${c}</span>`).join('')}</div><div id="al"></div>`;
+  p.insertAdjacentHTML('beforeend','<div class="glass" style="bottom:24px;z-index:3"><input id="sq" placeholder="앱 또는 서비스 검색" style="border:0;background:transparent;outline:0;font:inherit;width:100%"></div>');
+  const draw=()=>{const C=ls('apps',{'지메일':'2026-11-02','구글 캘린더':'2026-11-02','네이버':'2026-11-20','캐치테이블':'2026-12-01'});
+   $('al').innerHTML=APPS.map((a,j)=>({a,j})).filter(({a})=>(cat=='전체'||a.cat==cat||a[1]==cat)&&a[0].includes(q)).map(({a,j})=>`<div class="app" data-n="${a[0]}"><div class="mono" style="background:hsl(${j*33} 45% 52%)">${a[0][0]}</div><div class="sp"><b>${a[0]}</b><small>${a[2]}</small></div><div class="st ${C[a[0]]?'on':''}">${C[a[0]]?'✓':'+'}</div></div>`).join('')+'<div style="height:90px"></div>'};
+  draw();
+  p.querySelector('.pills').onclick=e=>{const s=e.target.closest('span');if(!s)return;cat=s.dataset.c;p.querySelectorAll('.pills span').forEach(x=>x.classList.toggle('on',x==s));draw()};
+  p.querySelector('#sq').oninput=e=>{q=e.target.value;draw()};
+  $('al').onclick=e=>{const n=e.target.closest('.app')?.dataset.n;if(!n)return;const C=ls('apps',{'지메일':'2026-11-02','구글 캘린더':'2026-11-02','네이버':'2026-11-20','캐치테이블':'2026-12-01'});const ap=APPS.find(a=>a[0]==n);
+   if(C[n]){const d=sheet(`<h3>${n}</h3><p><b>읽는 것</b></p><ul><li>${n}의 이용 내역과 알림</li></ul><p><b>대신하는 것</b></p><ul><li>${ap[2]}</li></ul><p class="gray">연결한 날 ${C[n]} · 결제·해지는 승인 없이 하지 않아요.</p><div class="btns"><button class="btn" data-x="1" style="color:#e5302a">연결 끊기</button><button class="btn k" data-x="0">닫기</button></div>`);
+    d.onclick=ev=>{const v=ev.target.closest('[data-x]')?.dataset.x;if(v=='1'){delete C[n];lset('apps',C);d.remove();draw();logAct(n+' 연결을 끊었어요');setTimeout(()=>brokenNotice(n),1200)}else if(v=='0'||ev.target==d)d.remove()}}
+   else{const d=sheet(`<h3>${n} 연결하기</h3><p>${ME.name}가 어디까지 할 수 있는지 먼저 알려 드릴게요.</p><ul><li>읽기: ${n}의 이용 내역을 확인해요</li><li>대신하기: ${ap[2]}</li><li>하지 않기: 승인 없이 결제·해지·송금은 하지 않아요</li></ul><button class="cta kk" style="width:100%;margin:8px 0 0" data-x="1">${n}로 로그인하고 연결</button>`);
+    d.onclick=ev=>{const v=ev.target.closest('[data-x]')?.dataset.x;if(v=='1'){C[n]=new Date().toISOString().slice(0,10);lset('apps',C);d.remove();draw();buzz([10,30,10]);toast(n+'를 연결했어요');logAct(n+'를 연결했어요')}else if(ev.target==d)d.remove()}}}}
+ async function brokenNotice(n){add(`${n} 연결이 끊겼어요`,'sys gray');const v=await ask(`<b>${n} 연결이 끊겼어요</b><div class="gray" style="font-size:13px;margin-top:4px">비밀번호가 바뀌었거나 로그인이 만료됐을 수 있어요.</div><div class="btns"><button class="btn k" data-v="1">다시 연결</button></div>`,'card');if(v=='1'){const C=ls('apps',{});C[n]=new Date().toISOString().slice(0,10);lset('apps',C);toast(n+'를 다시 연결했어요')}}
+
+ // ---- 20단계 친구 추가 ----
+ function openFriends(){const p=page('친구 추가'),bd=p.querySelector('.bd');let seg='QR';
+  const draw=()=>{const F=ls('friends',[]);bd.innerHTML=`<div class="seg">${['연락처','아이디','QR'].map(x=>`<button data-s="${x}" class="${x==seg?'on':''}">${x}</button>`).join('')}</div><div id="fb"></div>`;
+   const fb=$('fb');
+   if(seg=='연락처')fb.innerHTML=['도리','현석','구름'].map(n=>`<div class="li"><div class="mono" style="background:#8aa">${n[0]}</div><div style="flex:1">${n}</div><button class="btn k" style="flex:none;height:34px;padding:0 14px" data-f="${n}">${F.includes(n)?'친구':'추가'}</button></div>`).join('');
+   if(seg=='아이디')fb.innerHTML='<input class="fld" id="fid" placeholder="친구 아이디" style="font-size:16px"><div id="fr"></div>',$('fid').oninput=e=>{const v=e.target.value.replace(/[<>&"'`]/g,'').trim();$('fr').innerHTML=v?`<div class="li"><div class="mono" style="background:#8aa">${v[0]}</div><div style="flex:1">${v}</div><button class="btn k" style="flex:none;height:34px;padding:0 14px" data-f="${v}">추가</button></div>`:''};
+   if(seg=='QR'){const N=25,cells=[];let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const fin=(r,c)=>{for(const [r0,c0] of [[0,0],[0,18],[18,0]]){const a=r-r0,b=c-c0;if(a>=0&&a<7&&b>=0&&b<7)return (a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4))?1:0;if(a>=-1&&a<8&&b>=-1&&b<8)return 0}return null};
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=fin(r,c);cells.push(`<i class="${(v==null?rnd()>.5:v)?'':'o'}"></i>`)}
+    fb.innerHTML=`<div style="text-align:center"><div class="gray" style="font-size:13px">내 QR 코드 · 친구가 찍으면 바로 추가돼요</div><div class="qr">${cells.join('')}<div class="lg">${glyph(ME.g,ME.hue,ME.mat,44)}</div></div><button class="btn k" id="scan" style="width:80%;height:48px">QR 찍어 보기 (체험)</button></div>`;
+    $('scan').onclick=()=>{buzz(15);const d=sheet(`<div style="text-align:center"><div class="pop" style="display:inline-block;animation:pop .5s">${glyph(5,GL[5][3],'jelly',110)}</div><h3 style="margin-top:6px">도리님에게 친구 요청을 보낼까요?</h3><p>친구가 되면 서로의 ${ME.name}가 약속을 잡거나 선물을 고를 때 이야기할 수 있어요.</p><div class="sec2" style="text-align:left">서로에게 알려 줄 것</div>${['일정','위치','취향'].map((x,j)=>`<div class="li"><div style="flex:1;text-align:left">${x}</div><button class="sw ${j!=1?'on':''}" data-w></button></div>`).join('')}<div class="btns"><button class="btn" data-x="0">취소</button><button class="btn k" data-x="1">요청 보내기</button></div></div>`);
+     d.onclick=ev=>{if(ev.target.dataset.w!=null)ev.target.classList.toggle('on');const v=ev.target.closest('[data-x]')?.dataset.x;if(v=='1'){const F2=ls('friends',[]);F2.push('도리');lset('friends',F2);d.remove();toast('도리님에게 요청을 보냈어요');buzz([10,30,10]);logAct('도리님에게 친구 요청을 보냈어요')}else if(v=='0'||ev.target==d)d.remove()}}}};
+  draw();bd.onclick=e=>{const s=e.target.closest('[data-s]');if(s){seg=s.dataset.s;draw();return}const n=e.target.closest('[data-f]')?.dataset.f;if(n){const F=ls('friends',[]);if(!F.includes(n)){F.push(n);lset('friends',F);toast(n+'님에게 요청을 보냈어요');buzz(10);draw()}}}}
+
+ // ---- 21단계 구독과 결제 ----
+ const PLANS=[['라이트','4,900','월 20건','30분','앱 5개'],['플러스','9,900','월 60건','120분','앱 15개'],['프로','19,900','무제한','600분','무제한']];
+ function openSub(){const cur=ls('plan',null);const p=page('구독'),bd=p.querySelector('.bd');
+  if(cur!=null){bd.innerHTML=`<div class="empty" style="padding:30px 0"><div class="jump">${glyph(ME.g,ME.hue,ME.mat,100)}</div><b style="color:inherit;font-size:18px">${PLANS[cur][0]} 요금제 이용 중</b><span>월 ${PLANS[cur][1]}원</span></div><button class="btn" id="cx" style="width:100%;color:#e5302a">구독 해지</button>`;
+   $('cx').onclick=()=>{const d=sheet(`<h3>구독을 해지할까요?</h3><p>이번 달 끝까지는 그대로 쓸 수 있어요.</p><div class="btns"><button class="btn" data-x="0">유지</button><button class="btn k" style="background:#e5302a" data-x="1">해지</button></div>`);d.onclick=e=>{const v=e.target.closest('[data-x]')?.dataset.x;if(v=='1'){lset('plan',null);logAct('구독을 해지했어요');d.remove();p.remove();toast('구독을 해지했어요')}else if(v=='0'||e.target==d)d.remove()}};return}
+  let sel=1;const draw=()=>{bd.innerHTML=`<p class="gray" style="font-size:14px;margin:4px 0 18px;line-height:1.6">무료로 쓸 수 있는 양을 넘으면 요금제를 골라 주세요.</p><div class="plans">${PLANS.map((x,j)=>`<div class="plan ${j==sel?'on':''}" data-p="${j}">${j==1?'<em>많이 선택해요</em>':''}<b>${x[0]}</b><div class="pr">${x[1]}원</div>일 ${x[2]}<br>통화 ${x[3]}<br>${x[4]}</div>`).join('')}</div><button class="cta kk" id="pay" style="width:100%;margin:24px 0 0">${PLANS[sel][0]} 구독하기</button>`;
+   bd.querySelector('.plans').onclick=e=>{const j=e.target.closest('[data-p]')?.dataset.p;if(j!=null){sel=+j;draw()}};
+   $('pay').onclick=()=>{const d=sheet(`<h3>휴대폰 결제</h3><p>${PLANS[sel][0]} 요금제 · 월 ${PLANS[sel][1]}원</p><p class="gray" style="font-size:12px">체험용 결제창이에요. 실제 결제는 되지 않아요.</p><button class="cta kk" style="width:100%;margin:10px 0 0" data-x="1">결제하기</button>`);
+    d.onclick=e=>{if(e.target.closest('[data-x]')){lset('plan',sel);logAct(PLANS[sel][0]+' 요금제를 구독했어요');d.remove();p.remove();confetti();buzz([10,30,10,30,10]);toast('구독이 시작됐어요! 🎉')}else if(e.target==d)d.remove()}}};draw()}
+ async function subHint(){await say2('이번 달 무료로 맡길 수 있는 양을 거의 다 썼어요. 더 편하게 쓰고 싶다면 요금제를 살펴보세요.');const v=await ask('<div class="btns"><button class="btn" data-v="0">나중에</button><button class="btn k" data-v="1">요금제 보기</button></div>','card');if(v=='1')openSub()}
+
+ // ---- 19단계 위젯 ----
+ function openWidgets(){const p=page('홈 화면 위젯'),bd=p.querySelector('.bd');const h0=new Date().getHours();
+  const draw=h=>{const st=(h<6||h>=22)?'sleepy':(h<9?'stretch':'');const line=st=='sleepy'?'쿨쿨… 😴':st=='stretch'?'기지개 쭈욱 ☀️':'오늘도 맡겨 주세요';
+   $('wgs').innerHTML=`<div class="wg" style="width:150px;height:150px;flex-direction:column"><div class="${st}">${glyph(ME.g,ME.hue,ME.mat,70)}</div><button class="pb2">${ico('phone',20)}</button></div><div class="gray" style="font-size:12px;margin:8px 0 18px">작은 위젯 · 캐릭터 + 전화 버튼</div><div class="wg" style="height:150px"><div class="${st}">${glyph(ME.g,ME.hue,ME.mat,80)}</div><div style="flex:1;font-size:14px"><b>${ME.name}</b><br><span class="gray">${line}</span></div><button class="pb2" style="border-radius:16px;background:#e8e8ea;color:#111">${ico('chat',20)}</button><button class="pb2">${ico('phone',20)}</button></div><div class="gray" style="font-size:12px;margin-top:8px">큰 위젯 · 캐릭터 + 대화 · 전화 버튼</div>`};
+  bd.innerHTML=`<div id="wgs" style="padding-top:10px"></div><div class="sec2">시간대 미리보기 <b id="hh">${h0}시</b></div><input type="range" min="0" max="23" value="${h0}" id="hr" style="width:100%">`;draw(h0);$('hr').oninput=e=>{$('hh').textContent=e.target.value+'시';draw(+e.target.value)}}
+
+ // ---- 18단계 음성 통화 화면 ----
+ function voiceCall(){bgm(false);const L=[];let n=0,turn=0,bgTask=false;
+  const SC=[['u','요금제 좀 알아봐 줄래?'],['b','네, 통화 중에도 뒤에서 알아볼게요.'],['u','고마워, 위약금도 확인해 줘.'],['b','위약금은 없는 걸로 확인했어요.']];
+  show(`<div class="vcall" style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="big"><div class="halo" id="ha"></div><div class="breathe"><div id="vc" style="position:relative">${glyph(ME.g,ME.hue,ME.mat,150)}</div></div></div><div class="nmx">${ME.name}</div><div class="tm"><span id="vt">0:00</span> · <span id="vs">연결 중</span></div><div id="vl" style="margin:14px 24px;font-size:13px;color:#888;text-align:center;min-height:70px;line-height:1.7"></div><div class="chipb" style="justify-content:center"><button id="vb">통화하면서 일 맡기기</button></div><div class="vbtns"><button id="b1">${ico('mute',26)}</button><button id="b2">${ico('spk',26)}</button><button class="red" id="b3">${ico('end',26)}</button></div></div>`);
+  const t1=setInterval(()=>{if(!$('vt'))return clearInterval(t1);$('vt').textContent=mmss(++n)},1000);
+  const t2=setInterval(()=>{if(!$('ha'))return clearInterval(t2);const sp=turn%2==1;$('ha').style.transform=`scale(${.9+Math.random()*(sp?.5:.2)})`},140);
+  const t3=setInterval(()=>{if(!$('vc'))return clearInterval(t3);const l=SC[turn%SC.length];const u=l[0]=='u';$('vc').className=u?'listen':'speak';$('vs').textContent=u?'듣는 중':'말하는 중';L.push((u?'나: ':ME.name+': ')+l[1]);$('vl').innerHTML=L.slice(-3).join('<br>');turn++},2400);
   $('b1').onclick=e=>e.currentTarget.classList.toggle('on');$('b2').onclick=e=>e.currentTarget.classList.toggle('on');
-  $('b3').onclick=()=>{buzz(20);ov.remove();push(`<small class="gray">통화 ${mmss(n)}</small><br>${ME.name}와 음성 통화를 했어요.`,'bot')}}
+  $('vb').onclick=e=>{bgTask=true;e.currentTarget.disabled=true;e.currentTarget.textContent='뒤에서 처리 중…';toast('통화를 이어 가면서 뒤에서 처리할게요');buzz(10)};
+  $('b3').onclick=async()=>{clearInterval(t1);clearInterval(t2);clearInterval(t3);buzz(20);ov.remove();applySet();
+   const d=push(`<small class="gray">통화 ${mmss(n)} · 대화 정리</small><br>${L.slice(0,6).join('<br>')||'짧게 인사를 나눴어요.'}`,'bot');d.dataset.t=L.join('\n');
+   if(bgTask){await say2('통화 중에 맡기신 요금제 비교, 끝났어요. 지금 쓰시는 것보다 월 42,000원 아끼는 상품이 있어요. 바꿔 드릴까요?');pending=()=>say2('좋아요, 고객센터에 전화해서 진행할게요.')}}}
  (async()=>{await say2(`안녕하세요, 저는 ${ME.name}예요! 🎉`,600);await say2('전화, 주문, 예약… 번거로운 일은 저한테 맡겨 주세요. 예: 「전화로 요금제 바꿔 줘」',900)})()}
 const q=new URLSearchParams(location.search);
 if(q.get('demo')=='all'){let i=0;const go=()=>{run(names[i%6]);i++;setTimeout(go,11000)};go()}
