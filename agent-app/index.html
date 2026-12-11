@@ -169,7 +169,7 @@ button:active{transform:scale(.94)}button{transition:transform .18s cubic-bezier
 .dark .pills span,.dark .seg,.dark .dots button,.dark .chips button,.dark .dice,.dark .li .x{background:#2a2a2c;color:#f2f2f2}.dark .seg .on{background:#444}
 .dark .li,.dark .sug,.dark .swr,.dark .app,.dark .drawer p{border-color:#2a2a2c}.dark .swr .sug,.dark .swr .bg{background:#121212}
 .dark .sheet p,.dark .sheet ul{color:#ccc}.dark .lv{background:#333}.dark .pills .on,.dark .chips .on{background:#f2f2f2;color:#111}
-.dark .bar{background:#1e1e20;color:#aaa}.dark .drawer>div{background:#1e1e20}.dark .wg{background:#222}
+.dark .bar{background:#1e1e20;color:#aaa}.dark .sw{background:#48484a}.dark .sw.on{background:#34c759}.dark .plan{border-color:#3a3a3c}.dark .plan.on{border-color:#fff}.dark .drawer>div{background:#1e1e20}.dark .wg{background:#222}
 </style>
 </head>
 <body>
@@ -566,7 +566,7 @@ function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
  function openSub(){const cur=ls('plan',null);const p=page('구독'),bd=p.querySelector('.bd');
   if(cur!=null){bd.innerHTML=`<div class="empty" style="padding:30px 0"><div class="jump">${glyph(ME.g,ME.hue,ME.mat,100)}</div><b style="color:inherit;font-size:18px">${PLANS[cur][0]} 요금제 이용 중</b><span>월 ${PLANS[cur][1]}원</span></div><button class="btn" id="cx" style="width:100%;color:#e5302a">구독 해지</button>`;
    $('cx').onclick=()=>{const d=sheet(`<h3>구독을 해지할까요?</h3><p>이번 달 끝까지는 그대로 쓸 수 있어요.</p><div class="btns"><button class="btn" data-x="0">유지</button><button class="btn k" style="background:#e5302a" data-x="1">해지</button></div>`);d.onclick=e=>{const v=e.target.closest('[data-x]')?.dataset.x;if(v=='1'){lset('plan',null);logAct('구독을 해지했어요');d.remove();p.remove();toast('구독을 해지했어요')}else if(v=='0'||e.target==d)d.remove()}};return}
-  let sel=1;const draw=()=>{bd.innerHTML=`<p class="gray" style="font-size:14px;margin:4px 0 18px;line-height:1.6">무료로 쓸 수 있는 양을 넘으면 요금제를 골라 주세요.</p><div class="plans">${PLANS.map((x,j)=>`<div class="plan ${j==sel?'on':''}" data-p="${j}">${j==1?'<em>많이 선택해요</em>':''}<b>${x[0]}</b><div class="pr">${x[1]}원</div>일 ${x[2]}<br>통화 ${x[3]}<br>${x[4]}</div>`).join('')}</div><button class="cta kk" id="pay" style="width:100%;margin:24px 0 0">${PLANS[sel][0]} 구독하기</button>`;
+  let sel=1;const draw=()=>{bd.innerHTML=`<p class="gray" style="font-size:14px;margin:4px 0 18px;line-height:1.6">무료로 쓸 수 있는 양을 넘으면 요금제를 골라 주세요.</p><div class="plans">${PLANS.map((x,j)=>`<div class="plan ${j==sel?'on':''}" data-p="${j}">${j==1?'<em>많이 선택해요</em>':''}<b>${x[0]}</b><div class="pr">${x[1]}원</div>${x[2]}<br>통화 ${x[3]}<br>${x[4]}</div>`).join('')}</div><button class="cta kk" id="pay" style="width:100%;margin:24px 0 0">${PLANS[sel][0]} 구독하기</button>`;
    bd.querySelector('.plans').onclick=e=>{const j=e.target.closest('[data-p]')?.dataset.p;if(j!=null){sel=+j;draw()}};
    $('pay').onclick=()=>{const d=sheet(`<h3>휴대폰 결제</h3><p>${PLANS[sel][0]} 요금제 · 월 ${PLANS[sel][1]}원</p><p class="gray" style="font-size:12px">체험용 결제창이에요. 실제 결제는 되지 않아요.</p><button class="cta kk" style="width:100%;margin:10px 0 0" data-x="1">결제하기</button>`);
     d.onclick=e=>{if(e.target.closest('[data-x]')){lset('plan',sel);logAct(PLANS[sel][0]+' 요금제를 구독했어요');d.remove();p.remove();confetti();buzz([10,30,10,30,10]);toast('구독이 시작됐어요! 🎉')}else if(e.target==d)d.remove()}}};draw()}
