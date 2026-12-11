@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>뚜비 · 나만의 AI 에이전트 </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bot:#f0f0f0;--me:#8fd9c4;--ink:#111;--gray:#8a8a8a;--tab:#ececec}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#d9d9d9;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.phone{position:relative;width:390px;height:844px;background:#fff;overflow:hidden;margin:auto}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-weight:700;font-size:15px}
+.status i{display:inline-block;width:18px;height:10px;border:2px solid #111;border-radius:3px}
+.head{position:relative;height:84px;display:flex;justify-content:center}
+.menu{position:absolute;left:16px;top:8px;width:42px;height:42px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center}
+.who{display:flex;flex-direction:column;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center}
+.pill{margin-top:-6px;background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.chat{position:absolute;top:128px;bottom:150px;left:0;right:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:78%;padding:11px 15px;border-radius:21px;font-size:15px;line-height:1.5;animation:up .28s ease-out both}
+.b.bot{background:var(--bot);align-self:flex-start;border-top-left-radius:6px}
+.b.me{background:var(--me);align-self:flex-end;border-top-right-radius:6px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.typing{display:flex;gap:4px;padding:15px}
+.typing span{width:6px;height:6px;border-radius:50%;background:#999;animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.input{position:absolute;left:12px;right:12px;bottom:82px;height:52px;border-radius:99px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.14);display:flex;align-items:center;padding:0 6px 0 8px;gap:4px}
+.input input{flex:1;border:0;outline:0;font:inherit;font-size:15px;min-width:0}
+.ib{width:38px;height:38px;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.call{width:42px;height:42px;background:var(--ink);color:#fff}
+.tabs{position:absolute;left:12px;right:12px;bottom:18px;height:56px;border-radius:99px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(4,1fr);padding:5px;gap:2px}
+.tab{border:0;background:none;border-radius:99px;font:inherit;font-size:11px;font-weight:500;color:var(--gray);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tab.on{background:var(--tab);color:var(--ink);font-weight:700}
+button{cursor:pointer;transition:transform .12s}button:active{transform:scale(.92)}
+svg{display:block}
+
+.chars{display:flex}.chars svg{margin-left:-8px;background:#fff;border-radius:50%}
+.back{position:absolute;left:16px;top:8px}
+.title{font-weight:700;font-size:17px;text-align:center;padding-top:8px}
+.sub{font-size:12px;color:var(--gray);text-align:center}
+.card{background:#fff;border-radius:24px;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:14px;align-self:stretch;animation:up .28s ease-out both}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}
+.blue{color:#2f6bff;font-weight:700}.green{color:#1a9d4a;font-weight:700}.gray{color:var(--gray)}
+.mini{font-size:13px;padding:7px 12px;border-radius:16px;max-width:80%;line-height:1.4}
+.mini.a{background:#eee;align-self:flex-start}.mini.p{background:#cfe6ff;align-self:flex-end;display:flex;gap:6px;align-items:flex-start}
+.log{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40%)}
+.wave{display:flex;gap:2px;align-items:center;height:20px}.wave i{width:3px;background:#2f6bff;border-radius:2px;animation:w .6s infinite alternate}
+@keyframes w{from{height:4px}to{height:18px}}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.15s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:118px}.grid div{height:56px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#f3ece4}
+.grid div.more{background:#333;color:#fff;font-size:14px;font-weight:700}
+.btns{display:flex;gap:8px;margin-top:12px}.btn{flex:1;height:44px;border-radius:99px;border:1px solid #ddd;background:#fff;font:inherit;font-weight:700;font-size:14px}
+.btn.k{background:#111;color:#fff;border:0}
+.check{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px}
+.shot{height:150px;border-radius:14px;background:linear-gradient(#e7f0ff,#f6f9ff);margin:10px 0;padding:12px;font-size:12px;color:#456;position:relative;overflow:hidden}
+.shot b{display:block;font-size:14px;color:#123;margin-bottom:6px}
+.tap{position:absolute;width:30px;height:30px;border-radius:50%;border:2px solid #2f6bff;animation:tap 1.4s infinite}
+@keyframes tap{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.sys{align-self:center;font-size:13px}
+.cand{background:#fff;border-radius:14px;padding:9px 11px;margin-top:6px;font-size:13px}.cand small{display:block;color:var(--gray)}
+.bar{position:absolute;left:12px;right:12px;bottom:24px;text-align:center;font-size:13px;color:var(--gray);background:#f6f6f6;border-radius:99px;padding:14px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px}.pills span{flex:none;padding:8px 14px;border-radius:99px;background:#f0f0f0;font-size:13px;font-weight:500}.pills .on{background:#111;color:#fff}
+.app{display:flex;align-items:center;gap:12px;padding:10px 0}.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:#fff;font-weight:700}
+.app small{display:block;color:var(--gray);font-size:12px}.app .st{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#eee;color:#888}.app .st.on{background:#111;color:#fff}
+.glass{position:absolute;left:12px;right:12px;bottom:24px;height:52px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);box-shadow:0 2px 14px rgba(0,0,0,.12);display:flex;align-items:center;padding:0 20px;color:#777;font-size:15px}
+.sug{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f0f0f0;animation:up .28s ease-out both}.sug .e{font-size:28px}.sug b{display:block;font-size:15px}.sug small{color:var(--gray);font-size:13px;line-height:1.4}
+.tag{display:inline-block;background:#fff0e0;color:#e07a00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1.5a11 11 0 005.500 5.500L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.500 8.500l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 15-5 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="char" viewBox="0 0 52 52"><path d="M26 6c11 0 19 8 19 19 0 12-8 21-19 21S7 37 7 25C7 14 15 6 26 6z" fill="currentColor"/><circle cx="19" cy="25" r="3" fill="#111"/><circle cx="33" cy="25" r="3" fill="#111"/><path d="M22 33q4 4 8 0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ </defs>
+</svg>
+
+<main class="phone" id="ph">
+  <div class="status"><span>9:41</span><i></i></div>
+  <header class="head" id="head"></header>
+  <section class="chat" id="chat"></section>
+  <div id="foot"></div>
+</main>
+
+<script>
+const C={tu:'#8fd9c4',mong:'#bccbf9',mal:'#f9c4d9',blue:'#9ec5ff',yel:'#ffd96a'};
+const ch=(c,n=40)=>`<svg width="${n}" height="${n}" style="color:${c}"><use href="#char"/></svg>`;
+const ico=(i,n=22)=>`<svg width="${n}" height="${n}"><use href="#i-${i}"/></svg>`;
+const $=id=>document.getElementById(id),chat=$('chat'),head=$('head'),foot=$('foot');
+let timers=[];const at=(ms,f)=>timers.push(setTimeout(f,ms));
+const std=(name,c)=>head.innerHTML=`<button class="menu">${ico('menu')}</button><div class="who"><div class="avatar">${ch(c)}</div><span class="pill">${name}</span></div>`;
+const bar=(on)=>foot.innerHTML=`<form class="input" onsubmit="return false"><button type="button" class="ib">${ico('plus')}</button><input placeholder="메시지 보내기"><button type="button" class="ib">${ico('mic')}</button><button type="button" class="ib call">${ico('phone',20)}</button></form><nav class="tabs">${['chat:대화','explore:둘러보기','box:보관함','me:나'].map((t,i)=>`<button class="tab ${i==on?'on':''}">${ico(t.split(':')[0])}${t.split(':')[1]}</button>`).join('')}</nav>`;
+const tabsOnly=on=>{bar(on);foot.querySelector('.input').remove()};
+function add(h,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=h;chat.append(d);chat.scrollTop=1e5;return d}
+const me=(t,c)=>{const d=add(t,'b me');d.style.background=c;return d};
+const bot=(t,wait=900)=>{const k=add('<span></span><span></span><span></span>','b bot typing');return new Promise(r=>at(wait,()=>{k.remove();r(add(t,'b bot'))}))};
+const sleep=ms=>new Promise(r=>at(ms,r));
+const tick=(el,from,fmt)=>{let n=from;el.textContent=fmt(n);const i=setInterval(()=>el.textContent=fmt(++n),1000);timers.push(i)};
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+
+const S={
+async call(){std('뚜비',C.tu);bar(0);
+ me('내 핸드폰 요금제 더 저렴한 걸로 바꿔 줄 수 있어? 전화로 해야 한대.',C.tu);
+ await bot('통신사 고객센터에 전화해서 요금제를 알아볼게요.');
+ const k=add(`<div class="row">${ico('phone',20)}<div><b>고객센터와 통화 중...</b><div class="gray" style="font-size:12px">1899-0000</div></div><span class="sp"></span><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><span class="blue" id="tm">3:40</span></div><div class="log" id="log"></div>`,'card');
+ tick(k.querySelector('#tm'),220,mmss);
+ const L=[['a','안녕하세요, 무엇을 도와드릴까요?'],['p','요금제를 더 저렴한 걸로 바꾸고 싶어요.'],['a','5G 7GB 월 12,900원 상품이 있어요.'],['p','위약금 없이 변경 가능한가요?'],['a','네, 위약금 없습니다.']];
+ for(const [w,t] of L){await sleep(1100);const d=document.createElement('div');d.className='mini '+w;d.innerHTML=(w=='p'?ch(C.tu,18):'🔊 ')+t;k.querySelector('#log').append(d)}
+ await sleep(1500);k.querySelector('b').textContent='통화 끝';k.querySelector('.wave').remove();timers.forEach(clearInterval);
+ await bot('통화 끝! M모바일 5G 7GB 월 12,900원으로 변경했어요. 지금보다 월 42,000원 아끼고 위약금도 없어요.',1000)},
+async order(){std('몽이',C.mong);bar(0);
+ await bot('메일로 온 기숙사 체크리스트 봤어요. 아직 없는 것만 골라서 주문해 드릴까요?');
+ me('응, 부탁해!',C.mong);await sleep(900);
+ const k=add(`<div class="row"><span class="check">✓</span><b>주문 완료!</b></div><div class="row" style="margin-top:12px;align-items:flex-start"><div class="grid"><div>🛏️</div><div>💡</div><div>🧺</div><div class="more">+3</div></div><div style="font-size:13px;line-height:1.7"><span class="gray">쇼핑몰</span> 온라인몰<br><span class="gray">품목</span> 7개<br><span class="gray">도착</span> 내일 오후<br><span class="gray">배송</span> 기숙사 · 문 앞</div></div><div class="row" style="margin-top:10px"><span class="gray">총 결제</span><span class="sp"></span><b style="font-size:20px">89,400원</b></div><div class="btns"><button class="btn">취소하기</button><button class="btn k">배송 조회</button></div>`,'card')},
+async browser(){std('말랑',C.mal);bar(0);
+ const k=add(`<div class="row">${ch(C.mal,28)}<b>말랑의 브라우저</b></div><div class="blue" style="margin-top:6px;font-size:13px">숙소 예약 중... · <span id="tm">0:12</span></div><div class="shot"><b>여행 예약 사이트</b>제주 · 2박 · 성인 2명<div style="margin-top:10px;background:#fff;border-radius:10px;padding:8px">호텔 A <span style="float:right">132,000원</span></div><div style="margin-top:6px;background:#fff;border-radius:10px;padding:8px">호텔 B <span style="float:right">158,000원</span></div><span class="tap" style="left:230px;top:70px"></span></div><button class="btn k" style="width:100%">브라우저 열기</button>`,'card');
+ tick(k.querySelector('#tm'),12,mmss)},
+async pact(){head.innerHTML=`<button class="menu back">${ico('back')}</button><div style="text-align:center;padding-top:6px"><div class="title" style="padding:0">토요일 등산 약속 잡기</div><div class="chars" style="justify-content:center;margin-top:2px">${ch(C.blue,26)}${ch(C.yel,26)}</div><div class="sub">도리와 현석님의 에이전트</div></div>`;
+ foot.innerHTML='<div class="bar">구름이가 대화 중 · 보기만 할 수 있어요</div>';chat.style.bottom='90px';
+ const line=(c,t,side)=>add(side?`<div style="display:flex;gap:6px;align-items:flex-end;flex-direction:${side=='r'?'row-reverse':'row'}">${ch(c,26)}<div class="b ${side=='r'?'me':'bot'}" style="background:${side=='r'?'#ffeaa0':'#d7e8ff'};max-width:240px">${t}</div></div>`:t,side?'':'sys');
+ await sleep(500);line(C.blue,'이번 토요일 오전 등산 어때요?','l');
+ await sleep(1500);line(C.yel,'좋아요, 오전 9시 이후면 괜찮아요.','r');
+ await sleep(1500);add('✓ 현석님이 토요일 오전을 승인했어요','sys green');
+ await sleep(1300);line(C.blue,'점심 후보예요.<div class="cand">1. 산채 정식<small>예약 가능 · 대기 없음 · 300m</small></div><div class="cand">2. 칼국수집<small>대기 15분 · 450m</small></div><div class="cand">3. 두부 전문점<small>예약 마감 · 700m</small></div>','l')},
+async connect(){head.innerHTML=`<button class="menu back">${ico('back')}</button><div class="title" style="padding-top:12px">앱 및 서비스 연결하기</div><button class="menu back" style="left:auto;right:16px">${ico('plus')}</button>`;
+ foot.innerHTML='<div class="glass">앱 또는 서비스 검색</div>';chat.style.bottom='90px';chat.style.top='116px';chat.style.gap='0';
+ add('<div class="pills">'+['전체','쇼핑','금융','교통','정부','업무'].map((x,i)=>`<span class="${i?'':'on'}">${x}</span>`).join('')+'</div>','');
+ const A=[['온라인몰','주문·배송 조회','#e8483a',1],['메일','메일 읽고 일정 찾기','#d93025',1],['캘린더','일정 확인·추가','#1a73e8',1],['은행','잔액·이체 내역','#2b6cb0',0],['카드','결제 내역 정리','#6b46c1',0],['택시','호출·요금','#f5b800',0],['기차표','예매·변경','#0b7a4b',1],['정부 민원','서류 발급','#2f4f9d',0],['배달','주문·재주문','#e34f6f',0],['맛집 예약','예약·대기','#ff7a00',1],['항공','항공권·환불','#0a8bd6',0]];
+ for(const [n,d,c,on] of A){add(`<div class="logo" style="background:${c}">${n[0]}</div><div class="sp"><b>${n}</b><small>${d}</small></div><div class="st ${on?'on':''}">${on?'✓':'+'}</div>`,'app');await sleep(90)}},
+async explore(){std('조이',C.mong);tabsOnly(1);chat.style.gap='0';
+ add('<h2 style="font-size:20px;padding:6px 0">맡기실 만한 일</h2>','');
+ const X=[['✈️','결항된 항공권 환불','아직 환불이 들어오지 않았어요. 대신 받아 드릴까요?'],['👶','영유아 검진 기한','근처 소아과 토요일 오전을 알아볼게요.'],['🏃','하프마라톤 도전','기록이 좋아지고 있어요. 훈련 계획을 짜 드릴까요?'],['💍','결혼기념일','저장해 둔 식당 예약을 도와드릴까요?'],['🍼','유모차 바꿀 때','중고와 새것을 함께 지켜볼게요.<span class="tag">가격 지켜보는 중</span>'],['🌙','수면 루틴','최근 취침 시간이 들쭉날쭉해요. 루틴을 제안할게요.']];
+ for(const [e,t,d] of X){add(`<div class="e">${e}</div><div><b>${t}</b><small>${d}</small></div>`,'sug');await sleep(110)}}
+};
+const names=['call','order','browser','pact','connect','explore'];
+function run(n){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];chat.innerHTML='';chat.removeAttribute('style');foot.innerHTML='';head.className='head';S[n]()}
+const q=new URLSearchParams(location.search);
+if(q.get('demo')=='all'){let i=0;const go=()=>{run(names[i%6]);i++;setTimeout(go,11000)};go()}
+else run(names.includes(q.get('s'))?q.get('s'):'call');
+</script>
+</body>
+</html>
