@@ -1,0 +1,3 @@
+pickle.com 공개 HTML 확인 (2026-12-11)
+- 번들러: Vite 계열(__vite__mapDeps) + rolldown 런타임
+- UI: React / react-dom, 청크 분리 (landing 등 lazy load)
