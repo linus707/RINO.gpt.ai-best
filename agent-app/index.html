@@ -68,6 +68,38 @@ svg{display:block}
 .glass{position:absolute;left:12px;right:12px;bottom:24px;height:52px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);box-shadow:0 2px 14px rgba(0,0,0,.12);display:flex;align-items:center;padding:0 20px;color:#777;font-size:15px}
 .sug{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f0f0f0;animation:up .28s ease-out both}.sug .e{font-size:28px}.sug b{display:block;font-size:15px}.sug small{color:var(--gray);font-size:13px;line-height:1.4}
 .tag{display:inline-block;background:#fff0e0;color:#e07a00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+
+#ov{position:absolute;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;animation:fade .3s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#ov.out{opacity:0;transition:opacity .3s}
+.breathe{animation:br 1s ease-in-out infinite alternate}@keyframes br{from{transform:scale(.94)}to{transform:scale(1.08)}}
+.splash{flex:1;display:grid;place-items:center}.brand{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-weight:700;font-size:15px;color:#555;display:flex;justify-content:center;align-items:center;gap:6px}
+.five{display:flex;justify-content:center;margin-top:120px;gap:2px}.five svg{animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px)}}
+.hl{font-size:24px;font-weight:700;text-align:center;margin-top:44px;line-height:1.4}
+.rot{height:30px;text-align:center;color:var(--gray);font-size:17px;font-weight:500;overflow:hidden;margin-top:6px}
+.rot span{display:block;animation:rin .5s both}.rot span.out{animation:rout .4s both}
+@keyframes rin{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes rout{to{transform:translateY(-14px);opacity:0}}
+.cta{margin:0 20px;height:56px;border-radius:99px;border:0;font:inherit;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 40px)}
+.kakao{background:#fee500;color:#191919}.kk{background:#111;color:#fff}.link{background:none;color:var(--gray);font-size:14px;height:44px;margin-top:6px}
+.step{padding:30px 24px;display:flex;flex-direction:column;flex:1}.step h2{font-size:24px;line-height:1.4;margin:20px 0 6px}.step p{color:var(--gray);font-size:14px}
+.fld{margin-top:26px;border:0;border-bottom:2px solid #ddd;font:inherit;font-size:22px;padding:8px 0;outline:0;width:100%}.fld:focus{border-color:#111}
+.codes{display:flex;gap:8px;margin-top:30px}.codes input{flex:1;min-width:0;height:56px;border-radius:14px;border:2px solid #e4e4e4;text-align:center;font:inherit;font-size:24px;font-weight:700;outline:0}
+.codes input:focus{border-color:#111}.shake{animation:sh .4s}@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.err{color:#e5302a;font-size:13px;margin-top:10px;min-height:18px}
+.pick{overflow-y:auto;padding-bottom:110px}.pick h3{font-size:12px;color:var(--gray);margin:16px 20px 8px;font-weight:700}
+.stage{height:200px;display:grid;place-items:center;position:relative}.stage .pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.7)}50%{transform:scale(1.12) translateY(-12px)}100%{transform:none}}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 16px}.dots button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:#f4f4f4;display:grid;place-items:center}.dots button.on{border-color:#111}
+.hue{width:calc(100% - 40px);margin:0 20px;height:14px;border-radius:99px;appearance:none;background:linear-gradient(90deg,hsl(0 80% 65%),hsl(60 80% 65%),hsl(120 80% 65%),hsl(180 80% 65%),hsl(240 80% 65%),hsl(300 80% 65%),hsl(360 80% 65%));outline:0}
+.hue::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 20px}.chips button{flex:none;border:0;border-radius:99px;background:#f0f0f0;padding:8px 14px;font:inherit;font-size:13px}.chips button.on{background:#111;color:#fff}
+.nm{display:flex;gap:8px;padding:0 20px;align-items:center}.nm input{flex:1;height:48px;border-radius:14px;border:2px solid #e4e4e4;padding:0 14px;font:inherit;font-size:16px;outline:0}
+.dice{width:48px;height:48px;border-radius:14px;border:0;background:#f0f0f0;font-size:22px}
+.vc{display:flex;gap:8px;padding:0 20px;overflow-x:auto}.vc button{flex:none;display:flex;align-items:center;gap:8px;border-radius:14px;border:2px solid #e4e4e4;background:#fff;padding:10px 12px;font:inherit;font-size:13px}.vc button.on{border-color:#111}
+.go{position:absolute;left:0;right:0;bottom:24px;transform:translateY(120px);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}.go.up{transform:none}
+.fly{position:absolute;z-index:30;transition:all .7s cubic-bezier(.5,0,.2,1)}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 2s infinite}@keyframes bl{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 </style>
 </head>
 <body>
@@ -144,9 +176,89 @@ async explore(){std('조이',C.mong);tabsOnly(1);chat.style.gap='0';
 };
 const names=['call','order','browser','pact','connect','explore'];
 function run(n){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];chat.innerHTML='';chat.removeAttribute('style');foot.innerHTML='';head.className='head';S[n]()}
+
+/* ===== 7~8단계: 첫 실행 · 가입 · 캐릭터 고르기 ===== */
+const GL=[['ㄱ','M25 28H72V78',[48,28],150],['ㄴ','M28 22V72H76',[52,72],20],['ㄷ','M74 26H28V74H74',[50,26],40],['ㄹ','M26 24H72V50H28V76H76',[50,50],280],['ㅁ','M28 28H72V72H28Z',[50,28],200],['ㅂ','M30 22V76M70 22V76M30 50H70M30 76H70',[50,50],330],['ㅅ','M50 24L26 76M50 24L74 76',[50,34],60],['ㅇ','M50 26a24 24 0 1 0 .01 0Z',[50,26],140],['ㅈ','M26 28H74M50 28L26 76M50 28L74 76',[50,28],220],['ㅊ','M50 16V26M26 34H74M50 34L26 78M50 34L74 78',[50,34],10],['ㅋ','M26 28H72V76M26 52H72',[48,28],260],['ㅌ','M72 26H28V74H72M28 50H66',[48,50],170],['ㅍ','M26 28H74M38 28V74M62 28V74M26 74H74',[50,28],110],['ㅎ','M50 14V24M28 30H72M50 42a18 18 0 1 0 .01 0Z',[50,32],190]];
+const MT=[['basic','기본'],['jelly','젤리'],['fur','털'],['glow','빛'],['clay','점토'],['ice','얼음'],['gem','보석'],['icecream','아이스크림'],['knit','뜨개'],['donut','도넛'],['metal','금속'],['balloon','풍선']];
+let UID=0;
+function glyph(i,hue,mat,size){const [,d,[fx,fy]]=GL[i],id='g'+(++UID);
+ const base=`hsl(${hue} 70% 68%)`,dark=`hsl(${hue} 60% 46%)`,light=`hsl(${hue} 90% 86%)`;
+ const P=(c,w,x='',cap='round')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round" ${x}/>`;
+ const hi=(o=.6,w=5)=>P('#fff',w,`opacity="${o}" transform="translate(-4 -4)"`);
+ let L,f='';
+ switch(mat){
+  case'jelly':L=P(base,24,'opacity=".78"')+hi(.8,6);f='drop-shadow(0 4px 5px '+dark+'88)';break;
+  case'fur':L=P(base,22)+P(light,26,'stroke-dasharray="1 5" opacity=".9"','butt');break;
+  case'glow':L=P(light,22)+hi(.9,4);f=`drop-shadow(0 0 9px ${base}) drop-shadow(0 0 3px ${base})`;break;
+  case'clay':L=P(base,22)+P(dark,3,'opacity=".35" transform="translate(3 3)"');break;
+  case'ice':L=P('#bfe6ff',26,'opacity=".3"')+P('#e6f6ff',21,'opacity=".8"')+hi(.95,4);break;
+  case'gem':L=P(dark,24)+P(base,17)+P('#fff',4,'stroke-dasharray="4 12" opacity=".85"','butt');f='drop-shadow(0 2px 3px #0003)';break;
+  case'icecream':L=P(base,22)+P('#fff',4,'stroke-dasharray="0.1 11"');break;
+  case'knit':L=P(base,22)+P(dark,22,'stroke-dasharray="2 4" opacity=".3"','butt');break;
+  case'donut':L=P('#e8b77a',22)+P(base,14,'opacity=".95"')+P('#fff',3,'stroke-dasharray="0.1 10"');break;
+  case'metal':L=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f6f6"/><stop offset=".35" stop-color="#8f959d"/><stop offset=".6" stop-color="#eceff2"/><stop offset="1" stop-color="#6f757d"/></linearGradient></defs>`+P(`url(#${id})`,22)+hi(.85,3);break;
+  case'balloon':L=P(base,26)+hi(.55,7);f='drop-shadow(0 5px 4px #0002)';break;
+  default:L=P(base,22);}
+ return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="filter:${f}"><g>${L}</g><circle class="eye" cx="${fx-6}" cy="${fy}" r="2.8" fill="#111"/><circle class="eye" cx="${fx+6}" cy="${fy}" r="2.8" fill="#111"/></svg>`}
+const ME={g:7,hue:140,mat:'basic',name:'뚜비',voice:0};
+const ov=document.createElement('div');ov.id='ov';
+const buzz=n=>navigator.vibrate&&navigator.vibrate(n);
+const press=el=>el.addEventListener('pointerdown',()=>buzz(10));
+function show(html){ov.className='';ov.innerHTML=html;if(!ov.isConnected)$('ph').append(ov)}
+function splash(){show(`<div class="splash"><div class="breathe">${glyph(7,140,'basic',110)}</div></div><div class="brand">${glyph(7,140,'basic',22)}<span>Tubi</span></div>`);
+ setTimeout(signup,1400)}
+function signup(){const T=['지출을 절감해줘요 💰','전화를 대신 걸어줘요 📞','약속을 잡아줘요 🤝'];let k=0;
+ show(`<div class="five">${[7,12,3,0,9].map((g,j)=>`<span style="animation-delay:${j*.15}s;display:block">${glyph(g,GL[g][3],'basic',66)}</span>`).join('')}</div>
+ <div class="hl">나만의 AI 에이전트,<br>뚜비가</div><div class="rot"><span id="rt">${T[0]}</span></div><div style="flex:1"></div>
+ <button class="cta kakao" id="kk"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 4C6.800 4 3 7.200 3 11.200c0 2.600 1.700 4.800 4.200 6L6.200 21l4.300-2.800c.500.100 1 .1 1.500.1 5.200 0 9-3.200 9-7.100S17.200 4 12 4z" fill="#191919"/></svg>카카오로 시작하기</button>
+ <button class="cta link" id="ph1">휴대폰 번호로 시작하기</button><div style="height:30px"></div>`);
+ const r=$('rt');const iv=setInterval(()=>{if(!r.isConnected)return clearInterval(iv);r.className='out';setTimeout(()=>{k=(k+1)%3;r.textContent=T[k];r.className=''},400)},3000);
+ [$('kk'),$('ph1')].forEach(press);$('kk').onclick=()=>step('phone');$('ph1').onclick=()=>step('phone')}
+const btn=(id,t)=>`<button class="cta kk" id="${id}">${t}</button><div style="height:30px"></div>`;
+function step(n){
+ if(n=='phone'){show(`<div class="step"><h2>휴대폰 번호를<br>알려 주세요</h2><p>인증번호를 문자로 보내 드려요</p><input class="fld" id="pn" inputmode="tel" placeholder="010 0000 0000"><div style="flex:1"></div></div>`+btn('nx','인증번호 받기'));
+  press($('nx'));$('nx').onclick=()=>{if($('pn').value.replace(/\D/g,'').length>=10)step('code');else{$('pn').classList.add('shake');setTimeout(()=>$('pn').classList.remove('shake'),400)}}}
+ if(n=='code'){show(`<div class="step"><h2>인증번호 여섯 자리를<br>입력해 주세요</h2><p>문자로 온 번호를 자동으로 채워 드려요 (체험용 번호: 123456)</p><div class="codes" id="cs">${'<input maxlength="6" inputmode="numeric" autocomplete="one-time-code">'.repeat(6)}</div><div class="err" id="er"></div><div style="flex:1"></div></div>`);
+  const I=[...document.querySelectorAll('#cs input')];
+  const fill=v=>{v=v.replace(/\D/g,'').slice(0,6);I.forEach((x,j)=>x.value=v[j]||'');if(v.length==6)check(v);else I[Math.min(v.length,5)].focus()};
+  const check=v=>{if(v=='123456'){buzz([10,30,10]);setTimeout(()=>step('name'),300)}else{buzz([30,40,30]);$('cs').classList.add('shake');$('er').textContent='번호가 달라요. 다시 입력해 주세요.';setTimeout(()=>{$('cs').classList.remove('shake');I.forEach(x=>x.value='');I[0].focus()},450)}};
+  I.forEach((x,j)=>{x.oninput=()=>{const all=I.map(y=>y.value).join('');if(x.value.length>1)fill(x.value);else if(x.value&&j<5)I[j+1].focus();if(I.every(y=>y.value))check(I.map(y=>y.value).join(''))};x.onkeydown=e=>{if(e.key=='Backspace'&&!x.value&&j>0)I[j-1].focus()}});
+  setTimeout(()=>{if(I.every(y=>!y.value)&&$('cs'))fill('123456')},2800)}
+ if(n=='name'){show(`<div class="step"><h2>뭐라고<br>불러 드릴까요?</h2><p>나중에 바꿀 수 있어요</p><input class="fld" id="un" placeholder="이름" value="리노"><div style="flex:1"></div></div>`+btn('nx','다음'));press($('nx'));$('nx').onclick=picker}}
+const VO=[['따뜻한 목소리',1,1],['차분한 목소리',.8,.9],['활기찬 목소리',1.4,1.15]];
+function picker(){
+ show(`<div class="pick" id="pk" style="flex:1"><h2 style="font-size:22px;padding:14px 20px 0">나만의 친구 만들기</h2><div class="stage" id="st"></div>
+ <div class="dots" id="dots"></div><h3>색</h3><input type="range" class="hue" id="hue" min="0" max="360"><h3>재질</h3><div class="chips" id="chips"></div>
+ <h3>이름</h3><div class="nm"><input id="an" value="${ME.name}"><button class="dice" id="dice">🎲</button></div><h3>목소리</h3><div class="vc" id="vc"></div></div>
+ <div class="go" id="go"><button class="cta kk" id="ok">이 친구로 할게요</button></div>`);
+ const st=$('st');const draw=(pop)=>{st.innerHTML=`<div class="${pop?'pop':''}" id="big">${glyph(ME.g,ME.hue,ME.mat,170)}</div>`;
+  document.querySelectorAll('#dots button').forEach((b,j)=>{b.classList.toggle('on',j==ME.g)})};
+ $('dots').innerHTML=GL.map((g,j)=>`<button data-j="${j}">${glyph(j,g[3],'basic',34)}</button>`).join('');
+ $('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;ME.g=+b.dataset.j;ME.hue=GL[ME.g][3];$('hue').value=ME.hue;buzz(10);draw(1)};
+ $('hue').value=ME.hue;$('hue').oninput=e=>{ME.hue=+e.target.value;draw(0)};
+ $('chips').innerHTML=MT.map(m=>`<button data-m="${m[0]}" class="${m[0]==ME.mat?'on':''}">${m[1]}</button>`).join('');
+ $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;ME.mat=b.dataset.m;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x==b));buzz(10);draw(1)};
+ $('dice').onclick=()=>{ME.g=Math.random()*14|0;ME.hue=Math.random()*360|0;ME.mat=MT[Math.random()*12|0][0];$('hue').value=ME.hue;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x.dataset.m==ME.mat));buzz([10,20,10]);draw(1)};
+ $('an').oninput=e=>ME.name=e.target.value||'뚜비';
+ $('vc').innerHTML=VO.map((v,j)=>`<button data-v="${j}" class="${j==ME.voice?'on':''}">▶ ${v[0]}</button>`).join('');
+ $('vc').onclick=e=>{const b=e.target.closest('button');if(!b)return;ME.voice=+b.dataset.v;document.querySelectorAll('#vc button').forEach(x=>x.classList.toggle('on',x==b));
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('안녕하세요, 저는 '+ME.name+'예요.');u.lang='ko-KR';u.pitch=VO[ME.voice][1];u.rate=VO[ME.voice][2];speechSynthesis.cancel();speechSynthesis.speak(u)}};
+ draw(0);setTimeout(()=>$('go').classList.add('up'),500);press($('ok'));
+ $('ok').onclick=()=>{const r=$('big').getBoundingClientRect(),p=$('ph').getBoundingClientRect();
+  const f=document.createElement('div');f.className='fly';f.style.cssText=`left:${r.left-p.left}px;top:${r.top-p.top}px;width:${r.width}px;height:${r.height}px`;f.innerHTML=$('big').innerHTML;$('ph').append(f);
+  ov.classList.add('out');requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=(195-20)+'px';f.style.top='56px';f.style.width=f.style.height='40px'}));
+  setTimeout(()=>{ov.remove();f.remove();enterChat()},750)}}
+function enterChat(){chat.innerHTML='';chat.removeAttribute('style');
+ head.innerHTML=`<button class="menu">${ico('menu')}</button><div class="who"><div class="avatar">${glyph(ME.g,ME.hue,ME.mat,40)}</div><span class="pill">${ME.name}</span></div>`;
+ bar(0);const col=`hsl(${ME.hue} 70% 85%)`;
+ const f=foot.querySelector('form'),inp=f.querySelector('input');
+ f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;me(inp.value,col);inp.value='';bot('알겠어요. 바로 확인해 볼게요.')};
+ (async()=>{await bot(`안녕하세요, 저는 ${ME.name}예요! 🎉`,600);await bot('전화, 주문, 예약… 번거로운 일은 저한테 맡겨 주세요.',900)})()}
 const q=new URLSearchParams(location.search);
 if(q.get('demo')=='all'){let i=0;const go=()=>{run(names[i%6]);i++;setTimeout(go,11000)};go()}
-else run(names.includes(q.get('s'))?q.get('s'):'call');
+else if(q.get('s')=='picker'){picker()}
+else if(names.includes(q.get('s'))){run(q.get('s'))}
+else splash();
 </script>
 </body>
 </html>
