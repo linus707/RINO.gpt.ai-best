@@ -1,6 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { MapView } from '@/components/MapView';
+import { stickyTop } from '@/lib/sticky';
+import { categoryOf } from '@/constants/categories';
 import { AddTarget } from '@/components/AddTarget';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -11,7 +14,7 @@ import { HeartButton } from '@/components/HeartButton';
 import { Screen } from '@/components/Screen';
 import { CATEGORIES, type CategoryKey } from '@/constants/categories';
 import { color, font, radius, space } from '@/constants/design';
-import { SAMPLE_PLACES } from '@/features/places/data';
+import { allOurPlaces } from '@/features/places/data';
 import { GoogleAttribution } from '@/features/places/GoogleAttribution';
 import { GoogleUnavailableError } from '@/features/places/google';
 import { ourToResolved, useGoogleSearch } from '@/features/places/hooks';
@@ -52,7 +55,7 @@ export default function PlaceSearch() {
   const day = trip?.days.find((d) => d.dayNumber === dayNo) ?? trip?.days[0];
   const term = q.trim();
 
-  const ours = SAMPLE_PLACES.filter((p) => p.city === city && (cat === 'all' || p.category === cat) && (!term || p.name.includes(term) || p.area.includes(term))).map(ourToResolved);
+  const ours = allOurPlaces().filter((p) => p.city === city && p.published !== false && (cat === 'all' || p.category === cat) && (!term || p.name.includes(term) || p.area.includes(term))).map(ourToResolved);
   const google = useGoogleSearch(submitted ? { ...submitted, center: { lat: center.lat, lng: center.lng }, cityName: city } : null);
   const gList = (google.data ?? []).filter((g) => cat === 'all' || g.category === cat || submitted?.category === cat);
   const unavailable = google.error instanceof GoogleUnavailableError ? google.error.reason : google.error ? 'error' : null;
@@ -88,8 +91,16 @@ export default function PlaceSearch() {
     );
   };
 
+  // PC: 왼쪽 목록 + 오른쪽 지도(추천·검색 결과 위치)
+  const { width } = useWindowDimensions();
+  const pc = width >= 1100;
+  const shown = [...ours, ...(submitted && !unavailable ? gList : [])];
+  const mapPins = shown.flatMap((p, n) => (p.lat != null && p.lng != null ? [{ id: p.key, order: n + 1, lat: p.lat, lng: p.lng, label: p.name, color: categoryOf(p.category).color, badge: String(n + 1) }] : []));
+
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} wide={pc}>
+      <View style={pc ? { flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' } : undefined}>
+      <View style={pc ? { flex: 1, minWidth: 0, maxWidth: 620 } : undefined}>
       {pickStay && trip ? (
         <View style={s.pick}>
           <AppText v="bodyBold">{trip.city} 여행 숙소 후보 고르기</AppText>
@@ -130,6 +141,14 @@ export default function PlaceSearch() {
       ) : (
         <EmptyState title="찾는 장소가 없어요" description="검색어를 바꾸거나 카테고리를 전체로 돌려 보세요." />
       )}
+      </View>
+      {pc ? (
+        <View style={{ flex: 1, minWidth: 0, ...stickyTop(space.lg) }}>
+          <MapView height={620} pins={mapPins} emptyCenter={center} onPinPress={(key) => { const p = shown.find((x) => x.key === key); if (p) router.push(`/place/${encodeURIComponent(routeId(p))}`); }} />
+          <AppText v="caption" color={color.sub} style={{ marginTop: space.sm }}>목록 번호 = 지도 번호 · 동선 선은 일정 화면에서 보여요</AppText>
+        </View>
+      ) : null}
+      </View>
     </Screen>
   );
 }
