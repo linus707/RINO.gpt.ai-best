@@ -1251,7 +1251,7 @@ const yearCard=(pool,COs,sum)=>{
   ${ys.length>1?`<div class="m" style="margin:14px 0 4px">연도별 합계</div>${yrs.map(([k,v])=>`<div class="row" style="padding:3px 0;gap:10px"><span style="width:44px">${k}</span><div style="flex:1;height:8px;background:var(--fill);border-radius:99px"><div style="height:8px;width:${Math.round(v/ym*100)}%;background:var(--g);border-radius:99px"></div></div><b style="min-width:96px;text-align:right">${won(v)}</b></div>`).join("")}`:""}
   </div></div>`;
 };
-const revShort=n=>n>=10000?(n%10000?(n/10000).toFixed(1):n/10000)+"만":String(n);
+const revShort=n=>n>=10000?(n%10000?(n/10000).toFixed(1):n/10000)+"만":Number(n).toLocaleString("ko-KR");
 const revDelta=(a,b)=>b>0?Math.round((a-b)/b*100):null;
 const revDeltaPill=d=>d===null?`<span class="rvdelta flat">지난달 기록 없음</span>`:`<span class="rvdelta ${d>=0?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(d)}% <small>전월 대비</small></span>`;
 function revTabs(all){
@@ -1276,7 +1276,7 @@ views.revenue=()=>{
   const goal=isGoal?`<div class="rvgoal"><div class="row" style="gap:10px"><span class="grow m">월 목표 달성률</span><b>${pct}%</b></div>
     <div class="rvbar"><i style="width:${pct}%"></i></div>
     <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap"><span class="m grow">남은 금액 <b style="color:var(--tx)">${won(Math.max(0,D.set.goal-mSum))}</b></span>
-    <label class="m" style="display:flex;align-items:center;gap:8px">목표(원)<input type="number" min="0" value="${D.set.goal}" style="width:150px" onchange="D.set.goal=+this.value||0;D.set.u=Date.now();save();render()"></label></div></div>`:"";
+    <label class="m" style="display:flex;align-items:center;gap:8px">목표(원)<input type="text" data-won="1" inputmode="numeric" value="${D.set.goal}" style="width:150px" onchange="D.set.goal=+this.value||0;D.set.u=Date.now();save();render()"></label></div></div>`:"";
   return `<div class="rvhead"><div><h1>수익</h1><div class="sub">${cur.replace("-","년 ")}월 · 브랜드별 매출 현황</div></div><button class="btn" onclick="revOpen()">＋ 수익 기록</button></div>
   <div class="rvtabs">${tabs.map(tabBtn).join("")}</div>
   <div class="tabs setTabs">${(revCo===REV_GOAL?REV_TABS:REV_TABS.filter(t=>t[0]!=="led"&&t[0]!=="prc")).map(([k,n])=>`<button class="${revTab===k?"on":""}" onclick="revTab='${k}';render()">${n}</button>`).join("")}</div>
@@ -1302,7 +1302,7 @@ function revOpen(){
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="수익 기록"><div class="row"><b class="grow" style="font-size:18px">＋ 수익 기록</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
   <div class="form" style="border:0;padding:0"><div class="filters"><select id="rco">${COs.map(c=>`<option value="${esc(c.tag)}" ${revCo===c.tag?"selected":""}>${esc(c.name)}</option>`).join("")}</select><input id="rd" type="date" value="${today()}"></div>
   <select id="rc">${Object.entries(RCH).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
-  <input id="ra" type="number" min="0" placeholder="금액 (원)" onkeydown="if(event.key==='Enter')addRev()"><input id="rm" placeholder="출처 메모 (예: 애드센스, 쿠팡파트너스, 가구 판매)" onkeydown="if(event.key==='Enter')addRev()"><button class="btn" onclick="addRev()">기록하기</button></div></div>`;
+  <input id="ra" type="text" data-won="1" inputmode="numeric" placeholder="금액 (원)" onkeydown="if(event.key==='Enter')addRev()"><input id="rm" placeholder="출처 메모 (예: 애드센스, 쿠팡파트너스, 가구 판매)" onkeydown="if(event.key==='Enter')addRev()"><button class="btn" onclick="addRev()">기록하기</button></div></div>`;
   $("#modal").classList.add("open");const e=$("#ra");if(e)e.focus();
 }
 /* ---------- 장부 (에이스침대 전용: 판매가에서 할인·배송료·세금·수수료·기타를 뺀 이익금) ----------
@@ -1715,7 +1715,7 @@ function paySync(){PAY.forEach((p,i)=>{const g=id=>document.getElementById(id+i)
 function payHtml(){
   return PAY.map((p,i)=>`<div class="card" style="margin:6px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body" style="padding:8px">
   <div class="row" style="gap:6px;margin-bottom:6px"><select id="pk${i}" onchange="payPv()" style="flex:1;padding:8px;border-radius:10px">${PAY_KINDS.map(k=>`<option ${k===p.kind?"selected":""}>${k}</option>`).join("")}</select><input id="pd${i}" type="date" value="${esc(p.date||today())}" style="flex:1"><button class="icon del" style="width:28px;height:28px" type="button" onclick="payDel(${i})" aria-label="결제 빼기">✕</button></div>
-  <div class="row" style="gap:6px"><select id="pm${i}" style="flex:1;padding:8px;border-radius:10px">${PAY_METHODS.map(k=>`<option ${k===p.method?"selected":""}>${k}</option>`).join("")}</select><input id="pa${i}" type="number" min="0" inputmode="numeric" placeholder="${p.kind==="취소"?"취소·환불 금액(원)":"금액(원)"}" value="${esc(p.amount)}" oninput="payPv()" style="flex:1"></div></div></div>`).join("")||`<div class="m" style="margin:4px 0">결제 내역이 없어요. 아래 버튼으로 계약금·잔금을 추가해 주세요.</div>`;
+  <div class="row" style="gap:6px"><select id="pm${i}" style="flex:1;padding:8px;border-radius:10px">${PAY_METHODS.map(k=>`<option ${k===p.method?"selected":""}>${k}</option>`).join("")}</select><input id="pa${i}" type="text" data-won="1" inputmode="numeric" placeholder="${p.kind==="취소"?"취소·환불 금액(원)":"금액(원)"}" value="${esc(p.amount)}" oninput="payPv()" style="flex:1"></div></div></div>`).join("")||`<div class="m" style="margin:4px 0">결제 내역이 없어요. 아래 버튼으로 계약금·잔금을 추가해 주세요.</div>`;
 }
 function payTotalNow(){const el=document.getElementById("ledtot"),v=el?Math.round(+el.value||0):0;return v>0?v:ledCalc(ledForm()).real}
 function payPv(){
@@ -1729,7 +1729,7 @@ function payAdd(k){paySync();PAY.push(payBlank(k));payRender()}
 function payDel(i){paySync();PAY.splice(i,1);payRender()}
 function payFull(){paySync();PAY=[{...payBlank("전액"),amount:payTotalNow()}];payRender()}
 const paySecHtml=v=>`<div class="m" style="margin-top:10px"><b>💳 결제 (회계)</b> <span class="sub">(선택 · 계약금/잔금, 카드/현금/현금영수증, 취소를 남겨요)</span></div>
-  <label class="m">전체 결제금액 (원) <span class="sub" id="tothint"></span><input id="ledtot" type="number" min="0" inputmode="numeric" placeholder="비우면 할인 후 판매액" value="${esc(v.total||"")}" oninput="payPv()"></label>
+  <label class="m">전체 결제금액 (원) <span class="sub" id="tothint"></span><input id="ledtot" type="text" data-won="1" inputmode="numeric" placeholder="비우면 할인 후 판매액" value="${esc(v.total||"")}" oninput="payPv()"></label>
   <label class="m">잔금 예정일 <span class="sub">(선택 · 지나면 홈과 결제 탭에서 알려요)</span><input id="leddue" type="date" value="${esc(v.dueDate||"")}"></label>
   <div id="paylist">${payHtml()}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost" type="button" onclick="payAdd('계약금')">＋ 계약금</button><button class="btn ghost" type="button" onclick="payAdd('잔금')">＋ 잔금</button><button class="btn ghost" type="button" onclick="payAdd('취소')">＋ 취소·환불</button><button class="btn ghost" type="button" onclick="payFull()">전액 결제로 채우기</button></div>
@@ -1791,8 +1791,8 @@ function llHtml(){
   <input id="lni${i}" placeholder="제품 검색 (상품명·코드)" value="${esc(l.item)}" oninput="ledFind(this.value,${i})" autocomplete="off">
   <div id="lnh${i}"></div>
   <div class="m" id="lnr${i}">${l.out||l.sup?ledRef(l,i):""}</div>
-  <div class="filters"><label class="m">수량<input id="lnq${i}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty||1)}" oninput="ledPv()"></label><label class="m">판매가 (원, 1개)<input id="lnp${i}" type="number" min="0" inputmode="numeric" value="${esc(l.price)}" oninput="ledPv()"></label></div>
-  <div class="filters">${LLB.on?"":`<label class="m">할인율 (%)<input id="lnd${i}" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${esc(l.disc)}" oninput="ledPv()"></label>`}<label class="m">물건대금 (원, 1개)<input id="lnc${i}" type="number" min="0" inputmode="numeric" value="${esc(l.cost||"")}" oninput="ledPv()"></label></div>
+  <div class="filters"><label class="m">수량<input id="lnq${i}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty||1)}" oninput="ledPv()"></label><label class="m">판매가 (원, 1개)<input id="lnp${i}" type="text" data-won="1" inputmode="numeric" value="${esc(l.price)}" oninput="ledPv()"></label></div>
+  <div class="filters">${LLB.on?"":`<label class="m">할인율 (%)<input id="lnd${i}" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${esc(l.disc)}" oninput="ledPv()"></label>`}<label class="m">물건대금 (원, 1개)<input id="lnc${i}" type="text" data-won="1" inputmode="numeric" value="${esc(l.cost||"")}" oninput="ledPv()"></label></div>
   <div class="m" id="lnb${i}">${l.basisMsg||(l.out||l.sup?"":`· 제품을 고르면 ${B==="out"?"출고가":"공급가 + 부가세 10%"}로 물건대금이 채워져요`)}</div></div></div>`).join("");
 }
 /* 합산 할인 카드: 제품별 할인 ↔ 합산 할인 전환. 합산이면 전체 판매가 합계에 할인율 하나(또는 묶음 최종 판매액)를 적용해요 */
@@ -1802,7 +1802,7 @@ function llBundleHtml(){
   const seg=(v,t)=>`<button type="button" class="pill" style="${(on?1:0)===v?"background:#c8553d;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="llBundle(${v})">${t}</button>`;
   return `<div class="m" style="margin-top:8px"><b>할인 방식</b></div><div class="row" style="gap:6px;margin:4px 0">${seg(0,"제품별 할인")}${seg(1,"합산 할인 (묶음)")}</div>
   ${on?`<div class="card" style="margin:6px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body" style="padding:10px"><div class="m sub" style="margin-bottom:6px">제품을 한꺼번에 사실 때, 위 판매가 합계(${won(P)})에 할인을 한 번에 적용해요. 할인율을 넣거나 묶음 최종 판매액을 넣으면 나머지가 자동 계산돼요.</div>
-  <div class="filters"><label class="m">합산 할인율 (%)<input id="llbd" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${esc(rate)}" oninput="llBDisc(this.value)"></label><label class="m">묶음 최종 판매액 (원)<input id="llbf" type="number" min="0" inputmode="numeric" value="${esc(fin)}" oninput="llBFinal(this.value)"></label></div></div></div>`:""}`;
+  <div class="filters"><label class="m">합산 할인율 (%)<input id="llbd" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${esc(rate)}" oninput="llBDisc(this.value)"></label><label class="m">묶음 최종 판매액 (원)<input id="llbf" type="text" data-won="1" inputmode="numeric" value="${esc(fin)}" oninput="llBFinal(this.value)"></label></div></div></div>`:""}`;
 }
 function llBundle(v){
   llSync();if(v&&!LLB.on){const c=ledCalc({lines:LL.map(l=>({qty:l.qty,price:l.price,disc:l.disc,cost:l.cost}))});if(!(+LLB.disc>0)&&!(+LLB.final>0)&&c.disc>0)LLB.disc=String(c.disc)}
@@ -1831,7 +1831,7 @@ function ledOpen(id){
   <div id="lllist">${llHtml()}</div>
   <button class="btn ghost" type="button" onclick="llAdd()">＋ 제품 추가</button>
   <div id="llbundle">${llBundleHtml()}</div>
-  <div class="filters" style="margin-top:8px"><label class="m">배송료 (원, 전체)<input id="ledh" type="number" min="0" inputmode="numeric" value="${esc(v.ship)}" oninput="ledPv()"></label><label class="m">기타 비용 (원, 전체)<input id="lede" type="number" min="0" inputmode="numeric" value="${esc(v.etc||"")}" oninput="ledPv()"></label></div>
+  <div class="filters" style="margin-top:8px"><label class="m">배송료 (원, 전체)<input id="ledh" type="text" data-won="1" inputmode="numeric" value="${esc(v.ship)}" oninput="ledPv()"></label><label class="m">기타 비용 (원, 전체)<input id="lede" type="text" data-won="1" inputmode="numeric" value="${esc(v.etc||"")}" oninput="ledPv()"></label></div>
   <label class="m">기타 내용<input id="ledn" maxlength="60" placeholder="예: 설치비, 사은품" value="${esc(v.etcNote||"")}"></label>
   <div class="chips" style="margin:2px 0"><label style="display:flex;gap:6px;align-items:center"><input id="ledv" type="checkbox" ${v.vat?"checked":""} onchange="ledPv()" style="width:auto"> 부가세 빼기 (할인 후 금액의 10/110)</label></div>
   <div class="filters"><label class="m">카드수수료 (%)<input id="ledk" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="예: 1.5" value="${esc(v.card||"")}" oninput="ledPv()"></label><label class="m">기타 세율 (%)<input id="ledt" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="예: 3.3" value="${esc(v.tax||"")}" oninput="ledPv()"></label></div>
@@ -2115,7 +2115,7 @@ function prcEdit(id){
   const x=id?D.prices.find(q=>q.id===id):{name:"",price:"",cost:"",cat:"",memo:""};if(!x)return;
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="제품"><div class="row"><b class="grow" style="font-size:18px">${id?"제품 고치기":"＋ 제품 추가"}</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
   <div class="form" style="border:0;padding:0"><input id="pn" maxlength="80" placeholder="제품명" value="${esc(x.name)}"><input id="pc" placeholder="분류 (선택, 예: 매트리스)" value="${esc(x.cat||"")}"><input id="pcd" maxlength="30" placeholder="코드 (선택)" value="${esc(x.code||"")}">
-  <label class="m">판매가 (원)<input id="pp" type="number" min="0" inputmode="numeric" value="${esc(x.price)}"></label><label class="m">출고가 (원, 비우면 공급가×1.1)<input id="po" type="number" min="0" inputmode="numeric" value="${esc(x.out||"")}"></label><label class="m">공급가 · 회사에 납부할 단가 (원)<input id="pk" type="number" min="0" inputmode="numeric" value="${esc(x.cost||"")}"></label>
+  <label class="m">판매가 (원)<input id="pp" type="text" data-won="1" inputmode="numeric" value="${esc(x.price)}"></label><label class="m">출고가 (원, 비우면 공급가×1.1)<input id="po" type="text" data-won="1" inputmode="numeric" value="${esc(x.out||"")}"></label><label class="m">공급가 · 회사에 납부할 단가 (원)<input id="pk" type="text" data-won="1" inputmode="numeric" value="${esc(x.cost||"")}"></label>
   <button class="btn" onclick="prcSave('${id||""}')">저장</button></div></div>`;
   $("#modal").classList.add("open");
 }
@@ -5181,6 +5181,30 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&s
   if(CFG.token){setSync("☁ 확인 중…");syncNow().then(()=>{AG_READY=true;try{teamMigrate()}catch{}render();auto();ntfyDaily();pushRefresh()},()=>{AG_READY=true;render()})}else{AG_READY=true;try{teamMigrate()}catch{}render();auto();ntfyDaily();pushRefresh()}
 })();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script>
+/* 금액 입력칸: 타자를 치는 동안 천 단위 쉼표(1,250,000). data-won 칸은 .value가 항상 쉼표 없는 숫자로 읽혀서 기존 계산 코드는 그대로 써요 */
+(function(){
+  var vd=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  var fmt=function(s){var x=String(s==null?"":s).replace(/\D/g,"");return x?Number(x).toLocaleString("ko-KR"):""};
+  function wire(el){
+    if(el._won)return;el._won=1;
+    Object.defineProperty(el,"value",{configurable:true,get:function(){return vd.get.call(this).replace(/,/g,"")},set:function(v){vd.set.call(this,fmt(v))}});
+    vd.set.call(el,fmt(vd.get.call(el)));
+  }
+  function scan(n){if(n.nodeType!==1)return;if(n.matches&&n.matches("input[data-won]"))wire(n);if(n.querySelectorAll)n.querySelectorAll("input[data-won]").forEach(wire)}
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("input",function(e){
+    var t=e.target;
+    if(!t||t.tagName!=="INPUT"||t.type!=="text"||t.getAttribute("inputmode")!=="numeric")return;
+    var cur=vd.get.call(t),pos=t.selectionStart==null?cur.length:t.selectionStart,db=0,i;
+    for(i=0;i<pos;i++)if(/\d/.test(cur.charAt(i)))db++;
+    var f=fmt(cur);if(f===cur)return;
+    vd.set.call(t,f);
+    var np=0,seen=0;while(np<f.length&&seen<db){if(/\d/.test(f.charAt(np)))seen++;np++}
+    try{t.setSelectionRange(np,np)}catch(_){}
+  },true);
+})();
 </script>
 </body>
 </html>
