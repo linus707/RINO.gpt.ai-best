@@ -3894,6 +3894,20 @@ document.addEventListener('click',function(e){if(!e.target.closest('.find'))$('s
 /* ───── 설정창 ───── */
 var phScope='model',lastFocus=null;
 var numOf=function(s){var n=Number(String(s).replace(/[^\d]/g,''));return String(s).replace(/[\s,원]/g,'')===''?NaN:n};
+/* 가격 입력칸(inputmode="numeric")은 타자를 치는 동안에도 천 단위 쉼표를 붙여요(예: 1250000 → 1,250,000). 커서 위치는 유지해요 */
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(!t||t.tagName!=='INPUT'||t.getAttribute('inputmode')!=='numeric')return;
+  var v=t.value,digitsBefore=0,pos=t.selectionStart==null?v.length:t.selectionStart;
+  for(var i=0;i<pos;i++)if(/\d/.test(v.charAt(i)))digitsBefore++;
+  var d=v.replace(/\D/g,'');
+  var f=d?Number(d).toLocaleString('ko-KR'):'';
+  if(f===v)return;
+  t.value=f;
+  var np=0,seen=0;
+  while(np<f.length&&seen<digitsBefore){if(/\d/.test(f.charAt(np)))seen++;np++}
+  try{t.setSelectionRange(np,np)}catch(_){}
+},true);
 function editCount(){return Object.keys(PRICES).length}
 /* 새 버전 알림: 배포 때 이 페이지에 버전 번호(pos-build)가 찍혀요. 열어 둔 화면이 옛 버전이면(브라우저가 10분간 저장해 둠) 「새 버전이 있어요」 띠를 보여 줘요 */
 var BUILD=((document.querySelector('meta[name="pos-build"]')||{}).content||'').trim();
