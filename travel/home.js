@@ -117,6 +117,8 @@
     const rows = [0, 1, 2].map((k) => { const mm = mAdd(k), x = monthData(c.id, mm); return x ? { tm: mm + '월', ic: wxIcon(x), t: `${x.hi}° / ${x.lo}° · 💧${x.rain}mm`, s: outfit(x.hi, x.rain), now: k === 0, act: 'pass' } : null; }).filter(Boolean);
     if (c.map) rows.push({ tm: '숙소', ic: c.photo ? `<img src="${esc(c.photo)}" alt="">` : '🏨', t: `${c.name} 숙소 지도`, s: '동네별 추천 숙소 · 가격', href: c.map }, { tm: '순위', ic: '🏆', t: '숙소 순위', s: '평점·후기로 고른 순위', href: rankUrl(c) });
     else rows.push({ tm: '숙소', ic: c.photo ? `<img src="${esc(c.photo)}" alt="">` : '🏨', t: '숙소 지도 준비 중', s: '지도에서 호텔·동네로 직접 찾아볼 수 있어요', href: MAP_PAGE + '?q=' + encodeURIComponent(c.name) });
+    // 리노 트립(여행 일정 앱)으로 이어지기: 이 도시로 새 여행을 바로 시작
+    rows.push({ tm: '일정', ic: '🗓️', t: `${c.name} 여행 일정 짜기`, s: '리노 트립에서 일자별 일정·지도 동선·숙소 비교', href: '/trip/trip/new?city=' + encodeURIComponent(c.name) });
     if (!climate[c.id]) rows.unshift({ tm: m + '월', ic: '·', t: '날씨 자료 준비 중', s: '관측 자료가 부족해 비워 뒀어요', now: true });
     $('timeline').innerHTML = rows.map((r, i) => `<li><${r.href ? `a href="${esc(r.href)}"` : `div ${r.act ? `data-act="${r.act}" role="button" tabindex="0" style="cursor:pointer"` : ''}`} class="tl${r.now ? ' now' : ''}" style="animation-delay:${reduce ? 0 : i * 70}ms"><span class="tm">${r.tm}</span><span class="dot"></span><span class="ic">${r.ic}</span><span class="tx"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></${r.href ? 'a' : 'div'}></li>`).join('');
     const cta = $('cta');

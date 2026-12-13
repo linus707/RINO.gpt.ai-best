@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Tag } from '@/components/Badges';
 import { Button } from '@/components/Button';
@@ -35,6 +35,7 @@ export default function StayCompare() {
   const { data: cands, isLoading } = useStays(trip?.id);
   const edit = useStayEdit(trip?.id);
   const dayNo = useAppStore((s) => s.selectedDay);
+  const pc = useWindowDimensions().width >= 1100; // PC: 후보 카드를 나란히 비교
   const allRefs = [...(cands ?? []), ...(trip?.days.flatMap((d) => d.items.map(itemRef)) ?? [])];
   const { byKey } = useResolvedPlaces(allRefs);
 
@@ -63,7 +64,7 @@ export default function StayCompare() {
   ];
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} wide={pc}>
       <View style={s.head}>
         <AppText v="body" color={color.sub} style={{ flex: 1 }}>{trip.city} 여행 · 후보 {cands?.length ?? 0}곳</AppText>
         <Button label="+ 후보 추가" onPress={() => router.push({ pathname: '/place/search', params: { pick: 'stay', cat: 'stay' } })} style={{ minHeight: 40 }} />
@@ -79,7 +80,7 @@ export default function StayCompare() {
             검은 네모 A·B·C = 숙소 후보, 빨간 네모 = 정한 숙소, 숫자 = {day.dayNumber}일차 일정 · 거리는 직선 거리예요
           </AppText>
           {cands.some((c) => c.source === 'google') ? <GoogleAttribution /> : null}
-          <View style={{ marginTop: space.lg, gap: space.md }}>
+          <View style={{ marginTop: space.lg, gap: space.md, flexDirection: pc ? 'row' : 'column', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {scored.map(({ c, p, idx, per, overall }) => (
               <CandidateCard key={c.candId} c={c} p={p} letter={LETTERS[idx]} chosen={isChosen(trip, c)} best={best?.c.candId === c.candId && scored.length > 1}
                 distances={[
@@ -140,7 +141,7 @@ function CandidateCard({ c, p, letter, chosen, best, distances, onChoose, onRemo
 
 const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
-  card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg },
+  card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, flexGrow: 1, flexBasis: 340, minWidth: 0 },
   cardChosen: { backgroundColor: color.brandSoft, borderWidth: 1, borderColor: color.brand },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   letter: { width: 28, height: 28, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },

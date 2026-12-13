@@ -12,6 +12,7 @@ import { useStayEdit, useStays } from '@/features/stay/hooks';
 import { Screen } from '@/components/Screen';
 import { categoryOf } from '@/constants/categories';
 import { color, font, radius, space } from '@/constants/design';
+import { placeById } from '@/features/places/data';
 import { GoogleAttribution } from '@/features/places/GoogleAttribution';
 import { useResolvedPlaces } from '@/features/places/hooks';
 import { fromRouteId, refKey } from '@/features/places/types';
@@ -20,6 +21,28 @@ import { useCurrentTrip } from '@/features/trips/hooks';
 import { sameRef } from '@/features/trips/itemRef';
 import { useItineraryEdit } from '@/features/trips/itineraryHooks';
 import { useAppStore } from '@/stores/appStore';
+
+/** 리노가 공식 출처로 확인한 정보 (영업시간·입장료·확인일·출처) */
+function OurInfo({ id }: { id: string }) {
+  const p = placeById(id);
+  if (!p) return null;
+  const has = !!(p.hours || p.fee);
+  return (
+    <View style={s.box}>
+      <AppText v="bodyBold">확인 정보</AppText>
+      {p.hours ? <AppText v="body" style={{ marginTop: space.xs }}>영업시간 · {p.hours}</AppText> : null}
+      {p.fee ? <AppText v="body">입장료·가격 · {p.fee}</AppText> : null}
+      <AppText v="caption" color={color.sub} style={{ marginTop: space.xs }}>
+        {has ? (p.verifiedAt ? `${p.verifiedAt} 공식 출처로 확인 · 방문 전 한 번 더 확인해 주세요` : '확인일 미기재 · 방문 전 공식 정보를 확인해 주세요') : '영업시간·입장료는 공식 출처로 확인한 뒤 표시돼요'}
+      </AppText>
+      {p.sourceUrl ? (
+        <Pressable onPress={() => Linking.openURL(p.sourceUrl!)} accessibilityRole="link" hitSlop={6} style={{ marginTop: space.xs }}>
+          <AppText v="caption" color={color.action}>공식 출처 보기 ›</AppText>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -80,10 +103,7 @@ export default function PlaceDetail() {
           ) : null}
         </View>
       ) : (
-        <View style={s.box}>
-          <AppText v="bodyBold">확인 정보</AppText>
-          <AppText v="caption" color={color.sub}>영업시간·입장료는 공식 출처로 확인한 뒤 확인일과 함께 표시돼요 (지금은 샘플)</AppText>
-        </View>
+        <OurInfo id={place.id} />
       )}
 
       <View style={{ marginTop: space.lg }}>

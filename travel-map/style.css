@@ -331,3 +331,6 @@ body.rank-mode { overflow-y: auto; }
 .gm-html-marker { white-space: nowrap; }
 .area-label { background: #fff; color: var(--c, var(--text)); border: 1.5px solid var(--c, var(--line-strong)); font-size: 12px; font-weight: 700;
               padding: 2px 9px; border-radius: var(--r-full); box-shadow: 0 1px 4px rgba(0,0,0,.15); white-space: nowrap; }
+
+/* 리노 트립(여행 일정 앱)으로 가는 버튼 */
+.plan-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 18px; }

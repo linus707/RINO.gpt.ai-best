@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/AppText';
@@ -8,7 +8,7 @@ import { Chip } from '@/components/Chip';
 import { FreeLimitSheet } from '@/components/FreeLimitSheet';
 import { Screen } from '@/components/Screen';
 import { color, font, radius, space } from '@/constants/design';
-import { CITIES } from '@/features/trips/cities';
+import { CITIES, isKnownCity } from '@/features/trips/cities';
 import { dayCount, isValidDate, MAX_TRIP_DAYS } from '@/features/trips/dates';
 import { useCreateTrip } from '@/features/trips/hooks';
 import { FreeLimitError } from '@/features/trips/types';
@@ -26,7 +26,9 @@ function Choice({ items, value, onChange }: { items: string[]; value: string; on
 
 /** 여행 만들기 — 저장하는 순간 무료 1회 차감 (서버 판정) */
 export default function NewTrip() {
-  const [city, setCity] = useState('오사카');
+  // 여행 홈의 도시 카드에서 들어오면 그 도시로 시작 (예: /trip/trip/new?city=후쿠오카)
+  const params = useLocalSearchParams<{ city?: string }>();
+  const [city, setCity] = useState(isKnownCity(params.city) ? params.city! : '오사카');
   const [start, setStart] = useState('2027-01-15');
   const [end, setEnd] = useState('2027-01-18');
   const [who, setWho] = useState('친구');

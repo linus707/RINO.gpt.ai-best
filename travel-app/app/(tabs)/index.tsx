@@ -18,6 +18,7 @@ import { useGuidebooks, useOwned } from '@/features/guidebooks/hooks';
 import { useTrips } from '@/features/trips/hooks';
 import { useUsage } from '@/features/usage/hooks';
 import { isDemoMode } from '@/lib/env';
+import { openSite } from '@/lib/site';
 import { useAppStore } from '@/stores/appStore';
 
 /**
@@ -103,6 +104,20 @@ export default function Home() {
             <View key={i} style={{ flex: 1 }}><ComingSoonCard city={['도쿄', '후쿠오카'][i] ?? '다음 도시'} /></View>
           )) : null}
         </View>
+
+        {/* linuscompany 여행 사이트와 연결 */}
+        <SectionHeader title="여행 준비 더 보기" />
+        <View style={[s.grid, { flexDirection: cols === 1 ? 'column' : 'row' }]}>
+          {[
+            { t: '도시별 여행 정보·날씨', d: '이달의 날씨, 옷차림, 도시 사진 카드', path: '/travel/' },
+            { t: '숙소 지도·순위', d: '동네별 추천 숙소와 평점 순위', path: '/travel-map/' },
+          ].map((x) => (
+            <Pressable key={x.path} onPress={() => openSite(x.path)} accessibilityRole="link" style={({ pressed }) => [s.siteCard, cols === 1 ? s.cellFull : { flex: 1 }, pressed && { opacity: 0.85 }]}>
+              <AppText v="bodyBold">{x.t} ›</AppText>
+              <AppText v="caption" color={color.sub}>{x.d}</AppText>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </Screen>
   );
@@ -121,4 +136,5 @@ const s = StyleSheet.create({
   demo: { backgroundColor: color.surface, borderRadius: radius.md, paddingVertical: space.sm, paddingHorizontal: space.md, marginTop: space.sm },
   grid: { gap: space.lg },
   cellFull: { width: '100%' },
+  siteCard: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg },
 });

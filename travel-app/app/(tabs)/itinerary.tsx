@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { DayTabs } from '@/components/DayTabs';
 import { DraggableList } from '@/components/DraggableList';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
+import { MapView } from '@/components/MapView';
 import { Screen } from '@/components/Screen';
 import { StayCard } from '@/components/StayCard';
 import { categoryOf } from '@/constants/categories';
@@ -19,6 +20,9 @@ import { useCurrentTrip } from '@/features/trips/hooks';
 import { itemRef } from '@/features/trips/itemRef';
 import { useItineraryEdit } from '@/features/trips/itineraryHooks';
 import { useAppStore } from '@/stores/appStore';
+import { cityCenter } from '@/features/trips/cities';
+import type { MapPin } from '@/lib/maps';
+import { stickyTop } from '@/lib/sticky';
 
 const ROW = 64;
 const GAP = 8;
@@ -41,6 +45,8 @@ export default function Itinerary() {
   const [dragging, setDragging] = useState(false);
   const day0 = trip?.days.find((d) => d.dayNumber === dayNo) ?? trip?.days[0];
   const { byKey } = useResolvedPlaces((day0?.items ?? []).map(itemRef));
+  const { width } = useWindowDimensions();
+  const pc = width >= 1100; // PC: 왼쪽 일정 + 오른쪽 지도
 
   if (isLoading) return <Screen title="일정"><AppText color={color.sub}>불러오는 중…</AppText></Screen>;
   if (!trip) {
@@ -55,7 +61,9 @@ export default function Itinerary() {
   const reorder = (from: number, to: number) => edit.reorder(day.dayNumber, move(ids, from, to));
 
   return (
-    <Screen title={`${trip.city} ${nightsDays(trip.days.length)}`} scrollEnabled={!dragging}>
+    <Screen title={`${trip.city} ${nightsDays(trip.days.length)}`} scrollEnabled={!dragging} wide={pc}>
+      <View style={pc ? s.pcRow : undefined}>
+      <View style={pc ? s.pcLeft : undefined}>
       <StayCard trip={trip} />
       <DayTabs trip={trip} />
       {day.items.length ? (
@@ -109,11 +117,25 @@ export default function Itinerary() {
         <Button label="+ 장소 추가" onPress={() => router.push('/place/search')} style={{ flex: 1 }} />
         {day.items.length ? <Button label="지도로 보기" variant="secondary" onPress={() => router.push('/map')} style={{ flex: 1 }} /> : null}
       </View>
+      </View>
+      {pc ? (
+        <View style={s.pcRight}>
+          <MapView height={620} emptyCenter={cityCenter(trip.city)} pins={day.items.flatMap((it, n): MapPin[] => {
+            const p = byKey.get(refKey(itemRef(it)));
+            return p && p.lat != null && p.lng != null ? [{ id: p.key, order: n + 1, lat: p.lat, lng: p.lng, label: p.name, color: categoryOf(p.category).color }] : [];
+          })} onPinPress={(key) => { const it = day.items.find((x) => refKey(itemRef(x)) === key); const p = it && byKey.get(key); if (p) router.push(`/place/${encodeURIComponent(routeId(p))}`); }} />
+          <AppText v="caption" color={color.sub} style={{ marginTop: space.sm }}>{day.dayNumber}일차 동선 · 순서를 바꾸면 지도도 바로 바뀌어요</AppText>
+        </View>
+      ) : null}
+      </View>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
+  pcRow: { flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' },
+  pcLeft: { flex: 1, minWidth: 0, maxWidth: 560 },
+  pcRight: { flex: 1, minWidth: 0, ...stickyTop(space.lg) },
   row: { height: ROW, flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: color.surface, borderRadius: radius.lg, paddingRight: space.sm },
   rowDragged: { backgroundColor: color.actionSoft, borderWidth: 1, borderColor: color.action },
   handle: { width: 40, height: ROW, alignItems: 'center', justifyContent: 'center' },

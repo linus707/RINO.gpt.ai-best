@@ -1,12 +1,16 @@
 import type { CategoryKey } from '@/constants/categories';
 
+import { usePlacesStore } from './store';
+
 /**
- * 오사카 샘플 장소 — 화면 확인용. Phase 3에서 장소 API와 places 테이블로 바뀐다.
- * 영업시간·입장료는 공식 출처로 확인한 값만 확인일과 함께 저장한다(지금은 없음).
+ * 리노 추천 장소(우리 장소). 서버가 연결되면 places 표(관리자 화면에서 편집)에서 불러오고,
+ * 아래 샘플은 데모 모드나 서버가 비었을 때의 기본값으로만 쓴다.
+ * 영업시간·입장료는 공식 출처로 확인한 값만, 확인일과 함께 저장한다.
  */
 export type Place = {
   id: string; city: string; name: string; category: CategoryKey; area: string; lat: number; lng: number;
-  note: string; source: 'sample' | 'official'; verifiedAt: string | null;
+  note: string; source: string; verifiedAt: string | null;
+  hours?: string; fee?: string; sourceUrl?: string; published?: boolean;
 };
 
 export const SAMPLE_PLACES: Place[] = [
@@ -20,4 +24,6 @@ export const SAMPLE_PLACES: Place[] = [
   { city: '오사카', id: 'osk-shinsekai', name: '츠텐카쿠·신세카이', category: 'photo', area: '신세카이', lat: 34.6525, lng: 135.5063, note: '촬영 팁: 네온 간판, 야간 모드', source: 'sample', verifiedAt: null },
 ];
 
-export const placeById = (id: string) => SAMPLE_PLACES.find((p) => p.id === id);
+/** 지금 불러온 리노 추천 장소 전체 (서버 → 없으면 샘플) */
+export const allOurPlaces = (): Place[] => usePlacesStore.getState().places ?? SAMPLE_PLACES;
+export const placeById = (id: string) => allOurPlaces().find((p) => p.id === id);
