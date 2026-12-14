@@ -1170,7 +1170,7 @@ contents(){
   const brandBar=`<div class="cstab brandtab" role="tablist" aria-label="브랜드">${BR.map(([k,n])=>`<button role="tab" class="${chF===k?"on":""}" style="--c:var(--accent)" onclick="chF='${k}';cSel.clear();render()">${n}<b>${bc(k)}</b></button>`).join("")}</div>`;
   const tabBar=`<div class="cstab">${tabs.map(([k,n,c])=>{const v=COL[k]||(stInfo(k)||[])[2]||"--accent";return `<button class="${cStage===k?"on":""}" style="--c:var(${v})" onclick="setCStage('${k}')">${n}<b>${c}</b></button>`}).join("")}</div>`;
   const bar=!cSelMode?"":`<div class="m" style="margin:0 0 6px"><label style="cursor:pointer"><input type="checkbox" class="csel" style="margin-right:4px" onchange="cPickAll(this.checked)" ${list.length&&list.every(c=>cSel.has(c.id))?"checked":""}>이 탭 전체 선택</label></div>${cSel.size?`<div class="cbar"><b>${cSel.size}개 선택</b><select class="stsel" style="background-color:var(--accent)" onchange="cBulk(this.value)"><option value="">단계 이동…</option>${ST.map(x=>`<option value="${x[0]}">${x[0]==="done"?"📦 ":""}${x[1]}</option>`).join("")}</select><button class="pill" style="background:var(--mut)" onclick="cSel.clear();render(true)">선택 해제</button><button class="pill" onclick="cToggleSel()">끝내기</button></div>`:""}`;
-  return `<h1>컨텐츠</h1>${brandBar}${tabBar}
+  return `<div class="row" style="align-items:center;gap:8px"><h1 class="grow" style="margin:0">컨텐츠</h1><button class="btn ghost" style="white-space:nowrap" onclick="go('studio')">🎨 이미지 스튜디오</button></div>${brandBar}${tabBar}
   <div class="filters" style="grid-template-columns:1fr auto"><input placeholder="🔍 제목·메모 검색" value="${esc(window._q||"")}" oninput="window._q=this.value;render(true)"><button class="btn${cSelMode?"":" ghost"}" style="flex:0 0 auto;white-space:nowrap" onclick="cToggleSel()">${cSelMode?"✓ 선택 끝내기":"☑ 선택"}</button></div>
   ${list.length?bar:""}
   ${list.map(contentItem).join("")||`<div class="empty">${cStage==="arc"?"보관함이 비어 있어요. 발행완료 단계로 넘기면 여기로 들어와요":"이 단계에 컨텐츠가 없어요"}</div>`}`;
@@ -5183,5 +5183,6 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&s
 })();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="studio.js"></script>
 </body>
 </html>
