@@ -1147,9 +1147,9 @@ const views={
 home(){
   const t=today();
   /* 글라스 홈(관리자)은 위치 표시 무대만 보여요. 브랜드 소개·미수금·할 일·일정·디데이·공지 카드는 빼고, 각 메뉴에서 봐요 */
-  if(isGlass()&&isAdmin())return `${gHome()}${acctHomeCard()}${syncCard()}`;
+  if(isGlass()&&isAdmin())return `${gHome()}${acctHomeCard()}${syncCard()}${cloudHomeCard()}`;
   return `<div class="hero idn"><div><div class="sub">Linus Company</div></div></div>
-  ${acctHomeCard()}${syncCard()}
+  ${acctHomeCard()}${syncCard()}${cloudHomeCard()}
   <div class="card idcard"><div class="body"><div class="idl">Linus personal academy</div>
   <div class="idt">A little comfort for your everyday — 지친 하루에 작은 위로를 가치로 하는 브랜드 컴퍼니</div>
   <div class="idb">${coList().filter(c=>c.tag!=="공통").map(c=>{const u=brandUrl(c);return u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}<i>↗</i></a>`:`<span ${isAdmin()?`onclick="go('settings')" style="cursor:pointer" title="설정에서 링크 넣기"`:""}>${esc(c.name)}</span>`}).join("")}</div>
@@ -5028,6 +5028,10 @@ const CL={items:[],cursor:null,folder:"전체",q:"",trash:false,busy:false,msg:"
 const CL_FOLDERS=["트립","슬립","포토","캡처","기타"];
 const clUrl=()=>{const u=(CFG.cloudUrl||"").trim().replace(/\/+$/,"");return /^https:\/\/[A-Za-z0-9.-]+\.[a-z]{2,}$|^http:\/\/localhost:\d+$/.test(u)?u:""}; /* 서버 주소는 https 만(시험용 localhost 는 예외, 앱의 보안 정책이 어차피 막아요) */
 const clReady=()=>!!(clUrl()&&CFG.cloudKey);
+const cloudHomeCard=()=>{
+  if(!isAdmin())return "";
+  const ok=clReady(),n=CL.loaded?CL.items.length:null;
+  return `<div class="card"><h3>🗄️ 자료실</h3><div class="body"><div class="m sub" style="margin:0 0 8px">${ok?(n===null?"사진·캡처를 올려 두고 어디서든 꺼내 써요":"저장된 자료 "+n+"개"+(CL.full?"":" 이상")):"사진·캡처를 기기끼리 같이 보관하는 곳이에요. 서버를 먼저 연결해야 써요"}</div><button class="btn" onclick="go('cloud')">${ok?"자료실 열기":"서버 연결하러 가기"} ›</button></div></div>`};
 async function clApi(path,body,opt={}){
   if(!clReady())throw new Error("자료실 서버 주소와 접속 키를 설정에서 먼저 넣어 주세요");
   const h={"x-cloud-key":CFG.cloudKey,...(opt.headers||{})};if(!opt.raw)h["content-type"]="application/json";
