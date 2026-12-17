@@ -23,10 +23,13 @@ const myTasks=n=>vtasks().filter(t=>t.who===n);
 function state(a){
   const T=myTasks(a.name),open=T.filter(t=>!t.done);
   if(open.some(t=>t.res))return ["check","확인 필요"];
-  if(open.length)return ["work","일하는 중 "+open.length];
+  if(open.some(t=>t.startAt))return ["work","일하는 중"];
+  if(open.length)return ["wait","지시 도착 "+open.length];
   return ["rest","쉬는 중"];
 }
-function taskState(t){if(t.done)return["done","완료"];if(t.res)return["check","확인 필요"];return["work","진행 중"]}
+function taskState(t){if(t.done)return["done","완료"];if(t.res)return["check","확인 필요"];if(t.startAt)return["work","진행 중"];return["wait","시작 대기"]}
+const curTitle=a=>{const t=myTasks(a.name).find(x=>!x.done);return t?(t.title||"").slice(0,9):""};
+const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?"방금":m<60?m+"분 전":m<1440?Math.round(m/60)+"시간 전":Math.round(m/1440)+"일 전"};
 
 function css(){
   if($("#aihCss"))return;
@@ -68,6 +71,24 @@ function css(){
 #aih .vault{align-items:center;justify-content:center;text-align:center;cursor:pointer}
 #aih .vault .m{color:#5b5163}#aih .vault big{font-size:34px}
 #aih .ground{height:18px;margin:0 -14px}
+#aih .ch .desk{font-size:18px;line-height:1;margin-top:-6px;position:relative;z-index:2}
+#aih .ch .task{font-size:10px;color:#6b5a78;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto}
+#aih .ch.rest{animation:aihw 9s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+#aih .ch.wait svg{animation:aihn 2.4s ease-in-out infinite}
+#aih .ch.wait .bub{color:#6b4cf0}
+#aih .ch.work .desk{animation:aihk .35s steps(2) infinite}
+#aih .ch .zz{position:absolute;right:6px;top:8px;font-size:11px;font-weight:800;color:#8a7a9a;animation:aihz 2.4s ease-in infinite}
+#aih .env{position:absolute;z-index:9;font-size:22px;pointer-events:none;animation:aihf 1.1s ease-in forwards}
+#aih .log{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#aih .log h4{margin:0 0 6px;font-size:13px}
+#aih .log div{font-size:12px;color:var(--mut);padding:3px 0;display:flex;gap:6px}
+#aih .log b{color:var(--tx);font-weight:700}
+#aih .tk .st{margin-top:6px;border:0;border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;background:#6b4cf0;color:#fff;cursor:pointer}
+@keyframes aihw{0%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+@keyframes aihn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes aihk{0%{transform:translateY(0)}100%{transform:translateY(-2px)}}
+@keyframes aihz{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes aihf{0%{transform:translate(0,0) scale(.8);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
 @keyframes aihb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes aihp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
 #aih .who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -99,21 +120,22 @@ function room(r,i0){
     return `<div class="rm vault" style="grid-column:span ${w};background:${col}" onclick="go('contents')"><big>🗂️</big><div class="nm" style="justify-content:center">완성 보관함</div><div class="m sub" style="margin:2px 0 0">${n}개 · 누르면 컨텐츠</div></div>`;
   }
   const ags=ids.map(byId).filter(Boolean);
-  const wk=ags.filter(a=>state(a)[0]!=="rest").length;
-  return `<div class="rm" style="grid-column:span ${w};background:${col}"><div class="nm"><span>${esc(nm)}</span><em>${wk?"일하는 중 "+wk:"쉬는 중"}</em></div><div class="ppl">${ags.map((a,i)=>{const s=state(a);return `<div class="ch ${s[0]} ${a.agent===SEL?"sel":""}" onclick="aihPick('${a.agent}')"><span class="bub">${s[1]}</span>${face(a,i0+i)}<div class="nn">${esc(a.name)}</div></div>`}).join("")||'<div class="m sub">직원 없음</div>'}</div></div>`;
+  const wk=ags.filter(a=>["work","check"].includes(state(a)[0])).length;
+  return `<div class="rm" style="grid-column:span ${w};background:${col}"><div class="nm"><span>${esc(nm)}</span><em>${wk?"일하는 중 "+wk:"쉬는 중"}</em></div><div class="ppl">${ags.map((a,i)=>{const s=state(a);const ct=s[0]==="work"||s[0]==="wait"||s[0]==="check"?curTitle(a):"";return `<div class="ch ${s[0]} ${a.agent===SEL?"sel":""}" id="ch-${a.agent}" style="--d:-${(i0+i)*1.7}s" onclick="aihPick('${a.agent}')"><span class="bub">${s[1]}</span>${s[0]==="rest"?'<span class="zz">z z</span>':""}${face(a,i0+i)}${s[0]==="work"?'<div class="desk">💻</div>':""}<div class="nn">${esc(a.name)}</div>${ct?`<div class="task">${esc(ct)}</div>`:""}</div>`}).join("")||'<div class="m sub">직원 없음</div>'}</div></div>`;
 }
 
 function left(){
   const all=vtasks().filter(t=>byName(t.who)),c={all:all.length,work:0,check:0,done:0};
-  all.forEach(t=>c[taskState(t)[0]]++);
-  const list=all.filter(t=>STA==="all"||taskState(t)[0]===STA).slice(0,12);
+  all.forEach(t=>c[taskState(t)[0]==="wait"?"work":taskState(t)[0]]++);
+  const can=!!(CFG.repoWToken&&instrRepo());const list=all.filter(t=>STA==="all"||taskState(t)[0]===STA).slice(0,12);
+  const logs=vtasks().filter(t=>byName(t.who)).slice().sort((a,b)=>(b.u||b.at||0)-(a.u||a.at||0)).slice(0,6);
   const bt=(k,l)=>`<button class="${STA===k?"on":""}" onclick="aihSta('${k}')"><b>${c[k]}</b><span>${l}</span></button>`;
   return `<aside class="pn l"><h2>${esc((D.set.brands&&D.set.brands[0]&&"Linus Company")||"Linus Company")} AI 스튜디오</h2><div class="m sub" style="margin:0"><span class="dot" style="background:var(--done)"></span>지시 가능</div>
   <div class="stt">${bt("all","전체")}${bt("work","진행")}${bt("check","확인 필요")}${bt("done","완료")}</div>
   <button class="newb" onclick="aihFocus()">＋ 새 작업 맡기기</button>
   <button class="pill" style="background:var(--g,#eee);color:var(--tx);border:0;width:100%;padding:8px;border-radius:12px;cursor:pointer" onclick="go('tasks')">작업 현황판 보기</button>
   ${list.map(t=>{const s=taskState(t);return `<div class="tk" onclick="aihPickName('${encodeURIComponent(t.who)}')"><div class="t1"><span>${esc(t.who)} · ${esc((t.title||"").slice(0,22))}</span><span class="tag ${s[0]}">${s[1]}</span></div>
-   <div class="bar"><i style="background:var(--done)"></i><i style="background:${s[0]==="done"?"var(--done)":"var(--fill)"}"></i><i style="background:${s[0]==="done"||s[0]==="check"?"#ff9500":"var(--fill)"}"></i></div>${t.memo?`<div class="t2">${esc(t.memo)}</div>`:""}</div>`}).join("")||'<div class="m sub" style="margin-top:10px">아직 맡긴 작업이 없어요</div>'}</aside>`;
+   ${s[0]==="wait"&&can?`<button class="st" onclick="event.stopPropagation();aihStart('${t.id}')">▶ 지금 시작</button>`:""}<div class="bar"><i style="background:var(--done)"></i><i style="background:${s[0]==="done"?"var(--done)":"var(--fill)"}"></i><i style="background:${s[0]==="done"||s[0]==="check"?"#ff9500":"var(--fill)"}"></i></div>${t.memo?`<div class="t2">${esc(t.memo)}</div>`:""}</div>`}).join("")||'<div class="m sub" style="margin-top:10px">아직 맡긴 작업이 없어요</div>'}<div class="log"><h4>📋 활동 기록</h4>${logs.map(t=>{const s=taskState(t);return `<div><b>${esc(t.who)}</b> ${s[0]==="done"?"작업 완료":s[0]==="check"?"결과 도착":s[0]==="work"?"작업 시작":"지시 받음"} · ${ago(t.u||t.at||Date.now())}</div>`}).join("")||'<div>아직 기록이 없어요</div>'}</div></aside>`;
 }
 const byName=n=>A().find(a=>a.name===n);
 
@@ -127,7 +149,8 @@ function right(){
   <div style="margin-top:8px">${chips.map(x=>`<span class="chip" onclick="aihChip(this)">${esc(x)}</span>`).join("")}</div>
   <textarea id="aihMsg" rows="5" placeholder="${esc(cur?cur.name:"")}에게 지시할 내용 (Ctrl+Enter 로 보내기)" oninput="aihDraft(this.value)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();aihSend()}">${esc(DRAFT)}</textarea>
   <div class="row" style="gap:6px;align-items:center;margin-bottom:8px"><span class="m sub" style="margin:0;white-space:nowrap">마감</span><input id="aihDue" type="date" value="${esc(DUE)}" onchange="aihDueSet(this.value)"></div>
-  <button class="go" ${BUSY?"disabled":""} onclick="aihSend()">${BUSY?"보내는 중…":"보내기"}</button>
+  <button class="go" ${BUSY?"disabled":""} onclick="aihSend(1)">${BUSY?"보내는 중…":(mCan()?"▶ 보내고 바로 시작":"보내기")}</button>
+  ${mCan()?`<button class="go" style="margin-top:6px;background:var(--fill);color:var(--tx)" ${BUSY?"disabled":""} onclick="aihSend(0)">보내기만 (시작은 나중에)</button>`:""}
   <div class="m sub" style="margin-top:8px"><a href="javascript:void(0)" onclick="aihChatPage()">고급 지시(첨부·모드) 열기 ›</a> · <a href="javascript:void(0)" onclick="aihClassic()">기존 홈 보기</a></div></aside>`;
 }
 
@@ -148,12 +171,24 @@ window.aihChip=el=>{DRAFT=el.textContent;render();const t=$("#aihMsg");if(t){t.f
 window.aihFocus=()=>{const t=$("#aihMsg");if(t){t.focus();t.scrollIntoView({block:"center",behavior:"smooth"})}};
 window.aihClassic=()=>{CFG.aiHome=0;saveCfg();render()};
 window.aihChatPage=()=>{const a=byId(SEL);if(a)chatWho=a.name;if(DRAFT)chatDraft=DRAFT;go("chat")};
-window.aihSend=async()=>{
+function fly(id){
+  const h=$("#aih .house"),a=$("#ch-younghwan"),b=$("#ch-"+id);if(!h||!a||!b)return;
+  const hr=h.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+  const e=document.createElement("div");e.className="env";e.textContent="📨";
+  e.style.left=(ar.left-hr.left+ar.width/2-10)+"px";e.style.top=(ar.top-hr.top)+"px";
+  e.style.setProperty("--dx",(br.left-ar.left)+"px");e.style.setProperty("--dy",(br.top-ar.top)+"px");
+  h.appendChild(e);setTimeout(()=>e.remove(),1200);
+}
+window.aihStart=async id=>{await startNow(id);render()};
+window.aihSend=async(go)=>{
   if(BUSY)return;
   const a=byId(SEL),txt=(($("#aihMsg")||{}).value||"").trim();
   if(!a)return;if(!txt){alert("지시 내용을 써 주세요");return}
-  BUSY=1;render();
-  try{await dispatchTask(a.name,txt,DUE||"","",1,1,[]);DRAFT="";DUE=""}catch(e){alert("보내지 못했어요: "+(e&&e.message||e))}
+  BUSY=1;render();fly(a.agent);
+  try{
+    await dispatchTask(a.name,txt,DUE||"","",1,1,[]);DRAFT="";DUE="";
+    const nt=D.tasks[0];if(go&&mCan()&&nt&&nt.who===a.name&&!nt.startAt)await startNow(nt.id);
+  }catch(e){alert("보내지 못했어요: "+(e&&e.message||e))}
   BUSY=0;render();
 };
 
@@ -165,6 +200,8 @@ views.home=function(){
   }
   return _home.apply(this,arguments);
 };
+/* 실시간처럼: 홈을 보고 있는 동안 30초마다 지시함 결과를 확인(바뀌면 자동으로 다시 그려져요) + 시간 표기 갱신 */
+setInterval(()=>{if(document.hidden||page!=="home"||!isAdmin())return;if(typeof pollResults==="function")pollResults(true)},30000);
 /* 기존 홈에서 스튜디오 홈으로 돌아오는 버튼 */
 window.aihOn=()=>{CFG.aiHome=1;saveCfg();render()};
 })();
