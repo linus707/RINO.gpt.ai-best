@@ -68,11 +68,11 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .zone span{position:absolute;top:6px;left:10px;font-size:12px;font-weight:800;opacity:.8}
 #aih .lounge{position:absolute;left:2%;right:2%;top:43%;height:15%;border-radius:14px;background:#f0ede6;color:#9a8f7b;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box}
 #aih .prop{position:absolute;transform:translate(-50%,-50%);font-size:22px;line-height:1;pointer-events:none}
-#aih .vaultbox{cursor:pointer}
+#aih .prop.img svg{width:100%;height:auto;display:block}#aih .vaultbox{cursor:pointer}
 #aih .vaultbox big{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:36px}
 #aih .vaultbox em{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:700}
 #aih .ch{position:absolute;width:62px;margin:-52px 0 0 -31px;text-align:center;cursor:pointer;transition:left var(--dur,2.5s) linear,top var(--dur,2.5s) linear;z-index:3}
-#aih .ch svg{width:46px;height:52px;display:block;margin:0 auto;transition:transform .3s}
+#aih .ch svg{width:50px;height:59px;display:block;margin:0 auto;transition:transform .3s}
 #aih .ch.face-l svg{transform:scaleX(-1)}
 #aih .ch.walk svg{animation:aihwk .34s ease-in-out infinite}
 #aih .ch .nn{font-size:11px;font-weight:800;color:#2b2230;background:rgba(255,255,255,.85);border-radius:99px;display:inline-block;padding:0 7px;margin-top:-2px}
@@ -104,12 +104,44 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
   document.head.appendChild(s);
 }
 
+/* ── 새 캐릭터 아트: 같은 체형·같은 선 규칙, 직원마다 머리·색·직무 소품이 달라요 ── */
+const LOOK={ /* 머리 모양, 머리색, 피부, 안경 */
+ younghwan:["short","#2b2b2b","#f2c9a5",1],naru:["spiky","#3b2a20","#e8b48f",0],giho:["side","#5a3a28","#f6d5b8",1],harin:["bob","#7a4b2a","#f6d5b8",0],
+ jisu:["pony","#1f1a2e","#f2c9a5",0],daon:["bun","#5a3a28","#f6d5b8",0],siyeon:["wavy","#3b2a20","#e8b48f",0],yujin:["short","#7a4b2a","#d9a07c",0],
+ mina:["bob","#1f1a2e","#f2c9a5",1],bizsetup:["cap","#2b2b2b","#e8b48f",0]};
+const HAIRP={
+ short:'<path d="M12 28a20 20 0 0 1 40 0q-7-9-20-8-13-1-20 8z"/>',
+ spiky:'<path d="M12 28l3-12 6 7 5-11 6 10 6-9 4 10 5 5q-3-10-20-11-14 0-15 11z"/>',
+ side:'<path d="M11 30a21 21 0 0 1 42 0q-3-10-17-10-9 2-25 10z"/>',
+ bob:'<path d="M10 40V28a22 22 0 0 1 44 0v12q-4-4-5-12-9 2-17-6-9 6-17 6-1 8-5 12z"/>',
+ pony:'<path d="M12 28a20 20 0 0 1 40 0q-7-9-20-8-13-1-20 8z"/><circle cx="53" cy="30" r="6"/>',
+ bun:'<path d="M12 28a20 20 0 0 1 40 0q-7-9-20-8-13-1-20 8z"/><circle cx="32" cy="8" r="6"/>',
+ wavy:'<path d="M10 44V28a22 22 0 0 1 44 0v16q-5 2-6-6-4-10-16-10t-16 10q-1 8-6 6z"/>',
+ cap:'<path d="M11 28a21 21 0 0 1 42 0z"/><path d="M8 28h30" stroke-width="5" stroke-linecap="round"/>'};
+const PROP={ /* 직무 소품 (가슴 앞) */
+ younghwan:'<rect x="40" y="46" width="14" height="18" rx="2" fill="#fff" stroke="#1f2430" stroke-width="1.6"/><path d="M43 52h8M43 56h8M43 60h5" stroke="#c8553d" stroke-width="1.6"/>',
+ naru:'<path d="M42 46h8M44 46v8l-5 9h16l-5-9v-8" fill="#bfe7ff" stroke="#1f2430" stroke-width="1.6" stroke-linejoin="round"/>',
+ giho:'<rect x="38" y="48" width="14" height="16" rx="2" fill="#fff4d6" stroke="#1f2430" stroke-width="1.6"/><path d="M52 44l-9 14" stroke="#ff9500" stroke-width="3" stroke-linecap="round"/>',
+ harin:'<path d="M37 50h16v14H37z" fill="#e8f0ff" stroke="#1f2430" stroke-width="1.6"/><path d="M45 50v14" stroke="#1f2430" stroke-width="1.6"/>',
+ jisu:'<rect x="40" y="46" width="11" height="18" rx="3" fill="#fff" stroke="#1f2430" stroke-width="1.6"/><path d="M45.5 58l-3-3a2 2 0 0 1 3-2 2 2 0 0 1 3 2z" fill="#ff5a7a"/>',
+ daon:'<rect x="40" y="46" width="11" height="18" rx="3" fill="#fff" stroke="#1f2430" stroke-width="1.6"/><path d="M42 52h7v5h-3l-2 2v-2h-2z" fill="#8e7cf0"/>',
+ siyeon:'<path d="M14 30a18 18 0 0 1 36 0" fill="none" stroke="#1f2430" stroke-width="2.4"/><rect x="10" y="30" width="6" height="9" rx="3" fill="#34c759"/><path d="M16 39q4 8 14 8" fill="none" stroke="#1f2430" stroke-width="1.8"/>',
+ yujin:'<circle cx="46" cy="55" r="8" fill="#ffd54a" stroke="#1f2430" stroke-width="1.6"/><path d="M46 50v10M43 53h6" stroke="#1f2430" stroke-width="1.6"/>',
+ mina:'<rect x="38" y="46" width="14" height="18" rx="2" fill="#dfe8f5" stroke="#1f2430" stroke-width="1.6"/><path d="M41 50h8M41 55h2M45 55h2M49 55h1M41 60h2M45 60h2M49 60h1" stroke="#1f2430" stroke-width="1.8"/>',
+ bizsetup:'<path d="M45 46v18M37 50h16" stroke="#1f2430" stroke-width="1.8"/><path d="M37 50l-3 7h6zM53 50l-3 7h6z" fill="#e5c76b" stroke="#1f2430" stroke-width="1.4" stroke-linejoin="round"/>'};
 function face(a,i){
-  const id=a.agent,sk=SKIN[i%4],hr=HAIR[i%5],cl=CLO[id]||"#888",st=state(a)[0];
-  const eye=st==="rest"?'<path d="M21 26q3 2 6 0M33 26q3 2 6 0" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="24" cy="26" r="2.2" fill="#333"/><circle cx="36" cy="26" r="2.2" fill="#333"/>';
-  const mouth=st==="check"?'<ellipse cx="30" cy="34" rx="3" ry="3.4" fill="#c0392b"/>':'<path d="M25 33q5 4 10 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  return `<svg viewBox="0 0 60 66"><rect x="12" y="44" width="36" height="22" rx="11" fill="${cl}"/><circle cx="30" cy="27" r="19" fill="${sk}"/><path d="M11 25a19 19 0 0 1 38 0q-10-9-19-6-9-3-19 6z" fill="${hr}"/>${eye}${mouth}<circle cx="19" cy="31" r="3" fill="#ff9aa2" opacity=".5"/><circle cx="41" cy="31" r="3" fill="#ff9aa2" opacity=".5"/></svg>`;
+  const id=a.agent,L=LOOK[id]||["short","#333","#f2c9a5",0],cl=CLO[id]||"#888",st=state(a)[0];
+  const eye=st==="rest"?'<path d="M22 31q3 2.4 6 0M36 31q3 2.4 6 0" stroke="#2b2230" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="25" cy="31" r="2.4" fill="#2b2230"/><circle cx="39" cy="31" r="2.4" fill="#2b2230"/>';
+  const mouth=st==="check"?'<ellipse cx="32" cy="39" rx="3" ry="3.4" fill="#c0392b"/>':st==="work"?'<path d="M29 38h6" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>':'<path d="M27 38q5 4.5 10 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const glasses=L[3]?'<g fill="none" stroke="#2b2230" stroke-width="1.6"><circle cx="25" cy="31" r="5.5"/><circle cx="39" cy="31" r="5.5"/><path d="M30.5 31h3"/></g>':"";
+  const head=id==="siyeon"?"":"";
+  return `<svg viewBox="0 0 64 76"><ellipse cx="32" cy="73" rx="17" ry="3" fill="rgba(0,0,0,.08)"/><path d="M11 74q0-24 21-24t21 24z" fill="${cl}"/><path d="M26 50l6 7 6-7" fill="#fff" opacity=".9"/><circle cx="32" cy="30" r="20" fill="${L[2]}"/><g fill="${L[1]}" stroke="${L[1]}" stroke-width="1">${HAIRP[L[0]]}</g><circle cx="20" cy="37" r="3" fill="#ff9aa2" opacity=".45"/><circle cx="44" cy="37" r="3" fill="#ff9aa2" opacity=".45"/>${eye}${glasses}${mouth}${PROP[id]||""}</svg>`;
 }
+/* 소품 이미지 (책상·소파·화분·커피) */
+const DESKSVG=on=>`<svg viewBox="0 0 80 54"><rect x="6" y="30" width="68" height="8" rx="3" fill="#cdb48a"/><rect x="12" y="38" width="5" height="14" fill="#b39a70"/><rect x="63" y="38" width="5" height="14" fill="#b39a70"/><rect x="26" y="6" width="28" height="20" rx="3" fill="#2b2f3a"/><rect x="29" y="9" width="22" height="14" rx="1.5" fill="${on?"#7fd6ff":"#4a5060"}"/>${on?'<path d="M32 13h12M32 17h8" stroke="#fff" stroke-width="1.6" opacity=".8"/>':""}<rect x="37" y="26" width="6" height="4" fill="#2b2f3a"/></svg>`;
+const SOFASVG='<svg viewBox="0 0 80 44"><rect x="6" y="10" width="68" height="22" rx="10" fill="#e8805f"/><rect x="2" y="18" width="14" height="22" rx="6" fill="#d96e4d"/><rect x="64" y="18" width="14" height="22" rx="6" fill="#d96e4d"/><rect x="14" y="22" width="52" height="16" rx="6" fill="#f2987a"/></svg>';
+const PLANTSVG='<svg viewBox="0 0 40 56"><path d="M20 38C8 34 6 18 12 8c8 4 10 14 8 30zM20 38c12-4 14-20 8-30-8 4-10 14-8 30z" fill="#4caf6e"/><path d="M12 38h16l-3 16H15z" fill="#c8553d"/></svg>';
+const COFFEESVG='<svg viewBox="0 0 40 44"><rect x="6" y="12" width="24" height="28" rx="5" fill="#fff" stroke="#c9c4b8" stroke-width="2"/><path d="M30 18h5a4 4 0 0 1 0 12h-5" fill="none" stroke="#c9c4b8" stroke-width="2.4"/><path d="M12 6q2-4 0-6M20 6q2-4 0-6" stroke="#b9b2a2" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="9" y="18" width="18" height="6" rx="2" fill="#7a4b2a"/></svg>';
 
 /* 직원이 갈 곳 정하기 */
 function target(a,idx){
@@ -140,8 +172,8 @@ function office(){
   const zones=ZONES.map(z=>z[0]==="완성 보관함"
    ?`<div class="zone vaultbox" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}" onclick="go('contents')"><span>${z[0]}</span><big>🗂️</big><em>${(D.contents||[]).length}개 · 누르면 컨텐츠</em></div>`
    :`<div class="zone" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}"><span>${z[0]}</span></div>`).join("");
-  const desks=Object.values(DESK).map(d=>`<div class="prop" style="left:${d[0]}%;top:${d[1]+4}%">🖥️</div>`).join("");
-  const props=[["🛋️",14,51],["☕",50,50],["🪴",84,51],["📚",8,10],["🪴",95,45]].map(p=>`<div class="prop" style="left:${p[1]}%;top:${p[2]}%">${p[0]}</div>`).join("");
+  const desks=A().map(a=>{const d=DESK[a.agent];if(!d)return "";const on=["work","wait","check"].includes(state(a)[0]);return `<div class="prop img" style="left:${d[0]}%;top:${d[1]+3}%;width:9%">${DESKSVG(on)}</div>`}).join("");
+  const props=[[SOFASVG,10,51,8],[COFFEESVG,50,50,3.2],[PLANTSVG,90,51,3.4],[PLANTSVG,3.5,38,3.4]].map(p=>`<div class="prop img" style="left:${p[1]}%;top:${p[2]}%;width:${p[3]}%">${p[0]}</div>`).join("");
   return `<section class="office" id="aihOffice">${zones}<div class="lounge"><span>🛋️ 라운지 · 휴게</span><span>결재 줄은 영환 책상 앞</span></div>${desks}${props}${A().map((a,i)=>chHtml(a,i)).join("")}</section>`;
 }
 
@@ -200,6 +232,8 @@ setInterval(()=>{
     const s=state(a)[0];if(s==="rest")place(el,a,i,false); else if((POS[a.agent]||[])[0]!==(target(a,i))[0])place(el,a,i,false)});
 },4000);
 
+/* 캐릭터 시트(전체 직원 한눈에) — 개발자 도구에서 aihSheet() 로 확인 */
+window.aihSheet=()=>`<div style="display:flex;flex-wrap:wrap;gap:14px;padding:20px;background:#fff;font:600 13px sans-serif">${A().map((a,i)=>`<div style="width:110px;text-align:center"><div style="width:96px;margin:auto">${face(a,i)}</div>${esc(a.name)}<div style="color:#888;font-weight:400;font-size:11px">${esc(a.dept)}</div></div>`).join("")}</div>`;
 /* 전역 핸들러 */
 window.aihPick=id=>{SEL=id;render()};
 window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a){SEL=a.agent;render()}};
