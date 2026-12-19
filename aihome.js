@@ -210,6 +210,77 @@ function logbox(){
   return `<div class="pn log"><h2>📋 활동 기록</h2>${logs.map(t=>{const s=tState(t);return `<div><b>${esc(t.who)}</b> ${s[0]==="done"?"작업 완료":s[0]==="check"?"결과 도착 · 확인 대기":s[0]==="work"?"작업 시작":"지시 받음"} — ${esc((t.title||"").slice(0,30))} · ${ago(t.u||t.at||Date.now())}</div>`}).join("")||"<div>아직 기록이 없어요</div>"}</div>`;
 }
 
+/* ════════ ERP 대시보드 (1단계): 기존 데이터를 한 화면에 모아 보여줘요 (읽기 전용 집계) ════════ */
+function erpCss(){
+  if($("#erpCss"))return;
+  const e=document.createElement("style");e.id="erpCss";
+  e.textContent=`
+#aih .erpk{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#aih .kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;min-width:0}
+#aih .kc:hover{border-color:#c8553d}#aih .kc small{display:block;font-size:12px;color:var(--mut)}
+#aih .kc b{display:block;font-size:22px;margin:4px 0 2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aih .kc em{font-style:normal;font-size:11px;color:var(--mut)}#aih .kc.hot{background:#fff1e0}#aih .kc.hot b{color:#e07b00}
+#aih .kc.bad b{color:#d63a3a}#aih .up{color:#1f9d55!important}#aih .dn{color:#d63a3a!important}
+#aih .bar{height:7px;background:var(--fill2);border-radius:9px;margin-top:7px;overflow:hidden}#aih .bar i{display:block;height:100%;background:var(--brand)}
+#aih .mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#aih .md{border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;background:#fff}
+#aih .md:hover{border-color:#c8553d;background:#fff8f5}#aih .md b{display:block;font-size:14px;color:var(--ink)}#aih .md span{font-size:11px;color:var(--mut)}
+#aih .chart{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:8px}
+#aih .chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+#aih .chart i{display:block;width:100%;max-width:46px;background:#e7c2b8;border-radius:8px 8px 3px 3px;min-height:3px}#aih .chart .cur i{background:var(--brand)}
+#aih .chart u{text-decoration:none;font-size:10px;margin-bottom:3px;white-space:nowrap}
+#aih .lst>div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+#aih .lst>div:last-child{border:0}#aih .lst span{color:var(--mut);font-size:12px;white-space:nowrap}
+#aih .lst .none{color:var(--mut);justify-content:flex-start}
+#aih .ofh{display:flex;align-items:center;gap:8px}#aih .ofh h2{margin:0}
+#aih .ofh .tg{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--mut)}
+@media(max-width:1100px){#aih .erpk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#aih .erpk{grid-template-columns:repeat(2,minmax(0,1fr))}#aih .mods{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+  document.head.appendChild(e);
+}
+const _w=n=>typeof won==="function"?won(n):Number(n||0).toLocaleString("ko-KR")+"원";
+const _man=n=>n>=1e8?(n/1e8).toFixed(1)+"억":n>=1e4?Math.round(n/1e4).toLocaleString("ko-KR")+"만":String(n);
+function erpData(){
+  const now=new Date(),mk=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+  const hide=typeof REV_HIDE!=="undefined"?REV_HIDE:new Set(),goalCo=typeof REV_GOAL!=="undefined"?REV_GOAL:"슬립";
+  const rev=(D.revenue||[]).filter(r=>!hide.has(r.co)),sum=a=>a.reduce((x,r)=>x+(+r.amount||0),0);
+  const cur=mk(now.getFullYear(),now.getMonth()),prev=mk(now.getFullYear(),now.getMonth()-1);
+  const m=sum(rev.filter(r=>(r.date||"").startsWith(cur))),pm=sum(rev.filter(r=>(r.date||"").startsWith(prev)));
+  const gm=sum(rev.filter(r=>r.co===goalCo&&(r.date||"").startsWith(cur))),goal=+D.set.goal||0;
+  const months=[...Array(6)].map((_,i)=>{const k=mk(now.getFullYear(),now.getMonth()-(5-i));return[(+k.slice(5))+"월",sum(rev.filter(r=>(r.date||"").startsWith(k))),k===cur]});
+  const low=(D.inv||[]).filter(x=>x.qty<=x.min),td=(typeof today==="function"?today():new Date().toISOString().slice(0,10));
+  const evs=(D.events||[]).filter(e=>e.date===td).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const led=[...(D.ledger||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
+  const tk=vtasks().filter(t=>byName(t.who)),chk=tk.filter(t=>tState(t)[0]==="check").length,prog=tk.filter(t=>["work","wait"].includes(tState(t)[0])).length;
+  return{m,pm,gm,goal,months,low,evs,led,chk,prog,pct:goal>0?Math.min(100,Math.round(gm/goal*100)):0,diff:pm>0?Math.round((m-pm)/pm*100):null,on:A().filter(a=>state(a)[0]!=="rest").length};
+}
+function erpHome(){
+  css();erpCss();
+  const d=erpData(),kc=(pg,l,v,sub,cls="")=>`<div class="kc ${cls}" onclick="go('${pg}')"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
+  const mx=Math.max(1,...d.months.map(x=>x[1]));
+  const kpi=`<div class="erpk">
+   ${kc("revenue","이번 달 매출",_man(d.m)+"원",d.diff===null?"지난달 기록 없음":`<span class="${d.diff>=0?"up":"dn"}">${d.diff>=0?"▲":"▼"} ${Math.abs(d.diff)}%</span> 지난달 대비`)}
+   <div class="kc" onclick="go('revenue')"><small>목표 달성률 (매장)</small><b>${d.goal>0?d.pct+"%":"미설정"}</b><em>${d.goal>0?_man(d.gm)+" / "+_man(d.goal)+"원":"수익에서 목표 설정"}</em><div class="bar"><i style="width:${d.pct}%"></i></div></div>
+   ${kc("inventory","재고 부족",d.low.length+"개",d.low.length?"발주 확인 필요":"모두 충분해요",d.low.length?"bad":"")}
+   ${kc("todo","확인 필요 업무",d.chk+"건","진행 중 "+d.prog+"건",d.chk?"hot":"")}
+   ${kc("schedule","오늘 일정",d.evs.length+"건",d.evs[0]?esc((d.evs[0].title||"").slice(0,14)):"일정 없음")}
+   ${kc("chat","AI 직원 근무",d.on+"/"+A().length,"지금 일하는 직원")}
+  </div>`;
+  const mods=[["pos","영업·판매","매장 POS"],["inventory","재고·구매","품목 "+(D.inv||[]).length],["revenue","회계·수익","장부 "+(D.ledger||[]).length+"건"],["todo","프로젝트·업무","진행 "+d.prog],["schedule","일정","오늘 "+d.evs.length],["contents","컨텐츠","자료 "+(D.contents||[]).length],["chat","인사(AI 직원)",A().length+"명"],["messenger","소통","메신저"]];
+  const left=`<div>
+   <div class="pn"><h2>📈 월별 매출 (최근 6개월)</h2><div class="chart">${d.months.map(x=>`<div class="${x[2]?"cur":""}"><u>${x[1]?_man(x[1]):""}</u><i style="height:${Math.max(3,Math.round(x[1]/mx*88))}%"></i><span>${x[0]}</span></div>`).join("")}</div></div>
+   <div class="pn" style="margin-top:14px"><h2>🧭 모듈 바로가기</h2><div class="mods">${mods.map(m=>`<div class="md" onclick="go('${m[0]}')"><b>${m[1]}</b><span>${m[2]}</span></div>`).join("")}</div></div>
+   <div class="pn" style="margin-top:14px"><h2>🧾 최근 판매</h2><div class="lst">${d.led.map(e=>`<div><b style="font-weight:600">${esc((e.item||"판매").slice(0,24))}</b><span>${esc((e.date||"").slice(5))} · ${_w(e.total||e.price||0)}</span></div>`).join("")||'<div class="none">장부에 기록이 없어요</div>'}</div></div>
+   <div class="pn" style="margin-top:14px"><div class="ofh"><h2>🏢 AI 직원 사무실</h2><button class="tg" onclick="erpOfficeToggle()">${CFG.erpOffice===0?"펼치기":"접기"}</button></div>${CFG.erpOffice===0?`<div class="m sub" style="margin-top:6px">근무 중 ${d.on}/${A().length}명 · 확인 필요 ${d.chk}건</div>`:`<div style="margin-top:8px">${office()}</div>`}</div>
+  </div>`;
+  const right=`<div style="display:flex;flex-direction:column;gap:14px;min-width:0">${board()}
+   <div class="pn"><h2>📅 오늘 일정</h2><div class="lst">${d.evs.slice(0,6).map(e=>`<div><span style="color:var(--ink)">${esc((e.title||"").slice(0,22))}</span><span>${esc(e.time||"종일")}</span></div>`).join("")||'<div class="none">오늘 일정이 없어요</div>'}</div></div>
+   <div class="pn"><h2>📦 재고 부족</h2><div class="lst">${d.low.slice(0,6).map(x=>`<div><span style="color:var(--ink)">${esc((x.name||"").slice(0,20))}</span><span>${x.qty}/${x.min}${esc(x.unit||"")}</span></div>`).join("")||'<div class="none">부족한 품목이 없어요</div>'}</div></div>
+  </div>`;
+  return `<div id="aih"><div class="hdr"><div><h1>LINUS COMPANY · ERP 대시보드</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})} · 마지막 갱신 ${stampHM(Date.now())}</div></div></div>${kpi}${left}${right}${logbox()}</div>`;
+}
+window.erpOfficeToggle=()=>{CFG.erpOffice=CFG.erpOffice===0?1:0;saveCfg();render()};
+
 function studioHome(){
   css();
   return `<div id="aih">${header()}<div>${office()}</div>${board()}${logbox()}</div>`;
@@ -276,7 +347,7 @@ window.aihSend=async go=>{
 const _home=views.home;
 views.home=function(){
   if(typeof isAdmin==="function"&&isAdmin()&&A().length&&CFG.aiHome!==0)
-    return studioHome()+`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`;
+    return (CFG.erpHome===0?studioHome():erpHome())+`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`;
   return _home.apply(this,arguments);
 };
 /* 홈을 보는 동안 30초마다 지시함 결과 확인 */
