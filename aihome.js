@@ -219,7 +219,7 @@ function studioHome(){
 function sync3d(){
   if(!use3d()||!window.AIH3D||!$("#aih3d"))return;
   const agents=A().map((a,i)=>{const t=target(a,i),L=LOOK[a.agent]||["short","#333","#f2c9a5",0];TGT[a.agent]=t;
-    return {agent:a.agent,name:a.name,color:CLO[a.agent]||"#888",skin:L[2],hair:L[1],long:["bob","wavy","pony"].includes(L[0]),x:t[0],y:t[1],state:state(a)[0],label:state(a)[1],task:curTitle(a)}});
+    return {agent:a.agent,name:a.name,color:CLO[a.agent]||"#888",skin:L[2],hair:L[1],long:["bob","wavy","pony"].includes(L[0]),style:L[0],glasses:L[3],x:t[0],y:t[1],state:state(a)[0],label:state(a)[1],task:curTitle(a)}});
   const desks=A().map(a=>{const d=DESK[a.agent];return d?{x:d[0],y:d[1],on:["work","wait","check"].includes(state(a)[0])}:null}).filter(Boolean);
   window.AIH3D.sync({zones:ZONES,desks,agents,onPick:id=>aihPick(id)});
   window.AIH3D.mount($("#aih3d"));
