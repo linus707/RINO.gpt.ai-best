@@ -271,9 +271,9 @@ function erpHome(){
    <div class="pn"><h2>📈 월별 매출 (최근 6개월)</h2><div class="chart">${d.months.map(x=>`<div class="${x[2]?"cur":""}"><u>${x[1]?_man(x[1]):""}</u><i style="height:${Math.max(3,Math.round(x[1]/mx*88))}%"></i><span>${x[0]}</span></div>`).join("")}</div></div>
    <div class="pn" style="margin-top:14px"><h2>🧭 모듈 바로가기</h2><div class="mods">${mods.map(m=>`<div class="md" onclick="go('${m[0]}')"><b>${m[1]}</b><span>${m[2]}</span></div>`).join("")}</div></div>
    <div class="pn" style="margin-top:14px"><h2>🧾 최근 판매</h2><div class="lst">${d.led.map(e=>`<div><b style="font-weight:600">${esc((e.item||"판매").slice(0,24))}</b><span>${esc((e.date||"").slice(5))} · ${_w(e.total||e.price||0)}</span></div>`).join("")||'<div class="none">장부에 기록이 없어요</div>'}</div></div>
-   <div class="pn" style="margin-top:14px"><div class="ofh"><h2>🏢 AI 직원 사무실</h2><button class="tg" onclick="erpOfficeToggle()">${CFG.erpOffice===0?"펼치기":"접기"}</button></div>${CFG.erpOffice===0?`<div class="m sub" style="margin-top:6px">근무 중 ${d.on}/${A().length}명 · 확인 필요 ${d.chk}건</div>`:`<div style="margin-top:8px">${office()}</div>`}</div>
+
   </div>`;
-  const right=`<div style="display:flex;flex-direction:column;gap:14px;min-width:0">${board()}
+  const right=`<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
    <div class="pn"><h2>📅 오늘 일정</h2><div class="lst">${d.evs.slice(0,6).map(e=>`<div><span style="color:var(--ink)">${esc((e.title||"").slice(0,22))}</span><span>${esc(e.time||"종일")}</span></div>`).join("")||'<div class="none">오늘 일정이 없어요</div>'}</div></div>
    <div class="pn"><h2>📦 재고 부족</h2><div class="lst">${d.low.slice(0,6).map(x=>`<div><span style="color:var(--ink)">${esc((x.name||"").slice(0,20))}</span><span>${x.qty}/${x.min}${esc(x.unit||"")}</span></div>`).join("")||'<div class="none">부족한 품목이 없어요</div>'}</div></div>
   </div>`;
@@ -283,7 +283,7 @@ window.erpOfficeToggle=()=>{CFG.erpOffice=CFG.erpOffice===0?1:0;saveCfg();render
 
 function studioHome(){
   css();
-  return `<div id="aih">${header()}<div>${office()}</div>${board()}${logbox()}</div>`;
+  return `<div id="aih">${header()}<div>${office()}</div>${board()}</div>`;
 }
 
 /* 렌더 뒤: 직원 이동 시작 + 주기적으로 다시 배치 */
@@ -347,9 +347,10 @@ window.aihSend=async go=>{
 const _home=views.home;
 views.home=function(){
   if(typeof isAdmin==="function"&&isAdmin()&&A().length&&CFG.aiHome!==0)
-    return (CFG.erpHome===0?studioHome():erpHome())+`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`;
+    return studioHome();
   return _home.apply(this,arguments);
 };
+views.erp=function(){return erpHome()+(isAdmin()?`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`:"")};
 /* 홈을 보는 동안 30초마다 지시함 결과 확인 */
 setInterval(()=>{if(document.hidden||page!=="home"||!isAdmin())return;if(typeof pollResults==="function")pollResults(true)},30000);
 })();
