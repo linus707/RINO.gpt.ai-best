@@ -658,9 +658,9 @@ IC.biz='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0
 const CH={blog:"세계여행 블로그",furn:"가구 브랜드",photo:"스트릿포토 인스타"};
 const ST=[["idea","착수","--idea"],["report","보고","--ready"],["make","제작중","--make"],["review","검수","--review"],["done","발행완료","--done"]];
 const stKey=k=>k==="ready"?"review":k;
-const PAGES=[["home","🏠","홈"],["erp","📊","ERP"],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
+const PAGES=[["home","🏠","홈"],["erp","📊","ERP",1],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
 const NAV_GROUPS=[["",["home","erp","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
-const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"talk",t:"소통",i:"messenger",ks:["messenger","todo"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory","revenue"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
+const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"talk",t:"소통",i:"messenger",ks:["messenger","todo"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
 const NAVOPEN=new Set();
 let NAVANIM="";
 function navTog(k,isOpen){NAVANIM=k;if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
@@ -820,7 +820,7 @@ async function lsInfo(){
   const ks=await lsKeys(),snaps=[];
   for(const k of ks.filter(k=>/^(snap|pre)-/.test(String(k))).sort().reverse()){const v=await lsGet(k);if(v&&v.ledger)snaps.push({k,at:v.at||0,n:lsCount(v)})}
   const l=await lsGet("latest");LS_INFO={ok:ks.length>0||l!==null,snaps:snaps.slice(0,40),latest:l?{at:l.at,n:lsCount(l)}:null};
-  if(page==="settings"||page==="revenue"||page==="inventory")render(true);
+  if(page==="settings"||page==="revenue"||page==="inventory"||page==="erp")render(true);
 }
 async function lsRestore(k){
   const sn=await lsGet(k);if(!sn){alert("그 백업을 읽지 못했어요");return}
@@ -1037,12 +1037,12 @@ const tabsNow=()=>isAdmin()?[TABS_BASE[0],["todo","☑️","할 일"],...TABS_BA
 function tabbar(){
   const m=me(),T=tabsNow();$("#tabbar").innerHTML=m?T.map(([k,i,n])=>`<button class="${page===k?"on":""}" onclick="go('${k}')">${ic(k,25)}<span>${n}</span>${navBadge(k)?`<i class="tbb">${navBadge(k)>99?"99+":navBadge(k)}</i>`:""}</button>`).join("")+`<button class="${T.some(t=>t[0]===page)?"":"on"}" onclick="nav();$('#drawer').classList.add('open')">${ic("more",25)}<span>더보기</span></button>`:"";
 }
-function go(p){if(p==="org"||p==="staff"){setTabK="people";p="settings"}page=p;try{window.fabWake&&window.fabWake()}catch{}window.scrollTo(0,0);$("#drawer").classList.remove("open");closeModal();render();if(p==="schedule")calAuto()}
+function go(p){if((p==="pos"||p==="revenue")&&window.erpGo&&me()&&me().role==="admin"){window.erpGo(p==="pos"?"pos":"rev");return}if(p==="org"||p==="staff"){setTabK="people";p="settings"}page=p;try{window.fabWake&&window.fabWake()}catch{}window.scrollTo(0,0);$("#drawer").classList.remove("open");closeModal();render();if(p==="schedule")calAuto()}
 function nav(){
   const m=me();
   $("#who").innerHTML=m?`<div class="brandbox"><b>${esc(m.name)}</b><div class="m sub" style="margin:0">${m.role==="admin"?"관리자":"직원"}${m.open?" · PIN 미설정":""}</div>${m.open?"":'<button class="btn ghost" style="margin-top:8px;padding:8px 12px" onclick="logout()">로그아웃</button>'}</div>`:"";
   /* 6개 묶음: 묶음을 누르면 펼쳐지고(하위가 하나면 바로 이동), 고른 메뉴로 하이라이트가 미끄러져 가요 */
-  const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")};
+  const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")&&!(k==="pos"&&m.role==="admin"&&PAGES.some(x=>x[0]==="erp"))};
   const LINKS={translate:["translate.html","키보드 번역","translate"],japanese:["japanese.html","일본어 회화","translate"],travel:["travel/","여행 숙소·날씨","travelmap"]};
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
     const p=PAGES.find(x=>x[0]===k),b=navBadge(k);return `<button class="navbtn ${k===page?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
@@ -2011,7 +2011,7 @@ function ledView(cur){
 }
 function ledMain(cur){
   const m=ledM||cur,[y,mo]=m.split("-").map(Number);
-  if(!LED_CAT&&!LED_CAT_ASKED){LED_CAT_ASKED=1;ledCatLoad().then(()=>{if(page==="revenue"||page==="inventory")render(true)}).catch(()=>{})}
+  if(!LED_CAT&&!LED_CAT_ASKED){LED_CAT_ASKED=1;ledCatLoad().then(()=>{if(page==="revenue"||page==="inventory"||page==="erp")render(true)}).catch(()=>{})}
   const monthAll=D.ledger.filter(x=>x.date.startsWith(m));
   const rows=monthAll.filter(ledMatch).sort((a,b)=>b.date.localeCompare(a.date)),cs=rows.map(ledCalc);
   const names=ledSellersAll(),bySeller=names.map(n=>({n,a:ledAgg(monthAll.filter(x=>ledSl(x)===n))})).filter(o=>o.a.n).sort((p,q)=>q.a.net-p.a.net);
@@ -3463,7 +3463,7 @@ function invReqSet(id,st){
 views.pos=()=>`<div class="posbar" id="posbar"><h1>매장 POS</h1><a href="pos.html" target="_blank" rel="noopener">새 창으로 크게 열기 ↗</a></div>`;
 function posFit(){
   const box=$("#posbox");if(!box)return;
-  const on=page==="pos"&&!!me();document.body.classList.toggle("posmode",on);
+  const on=(page==="pos"||(page==="erp"&&window.erpTabNow&&window.erpTabNow()==="pos"))&&!!me();document.body.classList.toggle("posmode",on);
   if(!on){box.style.display="none";return}
   if(!box.firstChild){const f=document.createElement("iframe");f.src="pos.html";f.title="매장 POS";f.setAttribute("allow","fullscreen; clipboard-read; clipboard-write");box.appendChild(f)}
   const bar=$("#posbar"),app=$("#app"),tb=$("#tabbar");
