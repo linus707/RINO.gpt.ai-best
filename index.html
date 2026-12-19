@@ -1649,15 +1649,22 @@ function ledCatLoad(){
    금액은 할인 후 판매액(판매가 − 할인액, 고객이 실제로 낸 금액)이에요. id가 고정이라 여러 기기에서 돌려도 겹치지 않고, 수익 기록 탭에서 지운 건은 다시 만들지 않아요. */
 /* 배송예정일 → Celender: 장부 기록의 배송 예정일(shipDate)마다 "제품배송" 일정 하나를 같은 id("ship-"+장부id)로 만들고, 날짜·제목은 장부가 기준이에요.
    예정일을 지우거나 기록을 지우면 일정도 지워요. 일정을 직접 지운 건 예정일을 바꾸기 전까지 다시 만들지 않아요. */
+const ledGiftTxt=r=>(r.gifts||[]).filter(g=>g&&g.name).map(g=>g.name+((+g.qty||1)>1?" ×"+g.qty:"")).join(", ");
 function ledShipSync(){
-  const want=new Map();
-  D.ledger.forEach(r=>{if(r.shipDate&&/^\d{4}-\d{2}-\d{2}$/.test(r.shipDate))want.set("ship-"+r.id,r)});
-  want.forEach((r,id)=>{
+  const want=new Map(),ok=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+  D.ledger.forEach(r=>{
+    const gt=ledGiftTxt(r),sep=gt&&ok(r.giftDate)&&r.giftDate!==r.shipDate;
+    if(ok(r.shipDate))want.set("ship-"+r.id,{r,date:r.shipDate,gt:sep?"":gt,kind:"ship"});
+    if(sep)want.set("gift-"+r.id,{r,date:r.giftDate,gt,kind:"gift"});
+  });
+  want.forEach((w,id)=>{
     if(D.del[id])return;
-    const title=("🚚 배송 · "+(r.item||"제품")+(r.cname?" · "+r.cname:"")).slice(0,80),memo=String(r.shipMemo||""),e=D.events.find(x=>x.id===id);
-    /* 메모는 장부 기록의 '배송 특이사항'(shipMemo)이 기준이에요. Celender에서 적어도 장부에 같이 저장돼요 */
-    if(e){if(e.date!==r.shipDate||e.title!==title||e.cat!=="delivery"||(e.memo||"")!==memo){e.date=r.shipDate;e.end="";e.title=title;e.cat="delivery";e.memo=memo}}
-    else D.events.push({id,by:"장부",led:r.id,title,date:r.shipDate,end:"",time:"",cat:"delivery",color:"",memo});
+    const r=w.r,nm=(r.item||"제품")+(r.cname?" · "+r.cname:"");
+    const title=(w.kind==="gift"?"📦 사은품 택배 · "+w.gt+" · "+(r.cname||r.item||"고객"):"🚚 배송 · "+nm+(w.gt?" + 🎁"+w.gt:"")).slice(0,80);
+    const memo=((w.gt?"🎁 사은품: "+w.gt+"\n":"")+(w.kind==="gift"?"":String(r.shipMemo||""))).slice(0,300),e=D.events.find(x=>x.id===id);
+    /* 메모는 장부 기록의 '배송 특이사항'(shipMemo)이 기준이에요. Celender에서 적어도 장부에 같이 저장돼요. 사은품은 제목·메모에 같이 보여요 */
+    if(e){if(e.date!==w.date||e.title!==title||e.cat!=="delivery"||(e.memo||"")!==memo){e.date=w.date;e.end="";e.title=title;e.cat="delivery";e.memo=memo}}
+    else D.events.push({id,by:"장부",led:r.id,title,date:w.date,end:"",time:"",cat:"delivery",color:"",memo});
   });
   D.events=D.events.filter(e=>{
     if(!e.led||want.has(e.id))return true;
@@ -1814,11 +1821,18 @@ function llBFinal(v){LLB.final=v;const d=$("#llbd"),P=llTotal();if(d)d.value=+v>
 function llRender(){const el=$("#lllist");if(el)el.innerHTML=llHtml();const b=$("#llbundle");if(b)b.innerHTML=llBundleHtml();ledPv()}
 function llAdd(){llSync();LL.push(llBlank());llRender();const f=$("#lni"+(LL.length-1));if(f)f.focus()}
 function llDel(i){llSync();if(LL.length<2)return;LL.splice(i,1);llRender()}
+let LG=[];
+function lgSync(){LG.forEach((g,i)=>{const a=document.getElementById("lgn"+i),b=document.getElementById("lgq"+i);if(a){g.name=a.value;g.qty=b.value}})}
+function lgHtml(){return LG.map((g,i)=>`<div class="row" style="gap:6px;margin:4px 0"><input id="lgn${i}" class="grow" maxlength="40" placeholder="사은품 이름 (예: 베개)" value="${esc(g.name||"")}" autocomplete="off"><input id="lgq${i}" type="number" min="1" step="1" inputmode="numeric" value="${esc(g.qty||1)}" style="width:64px" aria-label="수량"><button class="icon del" style="width:28px;height:28px" onclick="lgDel(${i})" aria-label="사은품 빼기">✕</button></div>`).join("")}
+function lgRender(){const el=$("#llgifts");if(el)el.innerHTML=lgHtml()}
+function lgAdd(){lgSync();LG.push({name:"",qty:1});lgRender();const f=$("#lgn"+(LG.length-1));if(f)f.focus()}
+function lgDel(i){lgSync();LG.splice(i,1);lgRender()}
 function ledOpen(id){
-  ledEdit=id||"";const e=id?D.ledger.find(x=>x.id===id):null;if(id&&!e)return;
+  ledEdit=id||"";LG=[];const e=id?D.ledger.find(x=>x.id===id):null;if(id&&!e)return;
   const last=D.ledger.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||{};
   const v=e||{date:today(),seller:last.seller||"",ship:"",etc:"",etcNote:"",vat:last.vat!==undefined?last.vat:true,card:last.card||"",tax:last.tax||"",memo:"",cname:"",cphone:"",caddr:""};
   PAY=e&&Array.isArray(e.pays)?e.pays.map(p=>({kind:p.kind,date:p.date||today(),method:p.method,amount:p.amount})):[];
+  LG=e&&Array.isArray(e.gifts)?e.gifts.map(g=>({name:g.name,qty:g.qty||1})):[];
   LLB=e&&e.bundle?{on:1,disc:e.bdisc||"",final:e.bfinal||""}:{on:0,disc:"",final:""};
   LL=e?(Array.isArray(e.lines)&&e.lines.length?e.lines.map(l=>({...llBlank(),...l,price:l.price,disc:l.disc||"",cost:l.cost||"",qty:l.qty||1})):[{...llBlank(),item:e.item||"",code:e.code||"",cat:e.cat==="단가표"?"":(e.cat||""),out:+e.out||0,sup:+e.sup||0,qty:1,price:e.price,disc:e.disc||"",cost:e.cost||""}]):[llBlank()];
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="장부 기록"><div class="row"><b class="grow" style="font-size:18px">${e?"장부 고치기":"＋ 장부 기록"}</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
@@ -1828,6 +1842,10 @@ function ledOpen(id){
   <label class="m">주소<input id="ledca" maxlength="100" placeholder="배송지 주소" value="${esc(v.caddr||"")}" autocomplete="off"></label>
   <div class="filters"><label class="m">판매일<input id="ledd" type="date" value="${esc(v.date)}"></label><label class="m"><b>🚚 배송 예정일</b><input id="ledship" type="date" value="${esc(v.shipDate||"")}"></label></div>
   <div class="m sub" style="margin:-2px 0 4px">배송 예정일을 넣고 저장하면 Celender에 「제품배송」 일정이 자동으로 올라가요.</div>
+  <div class="m" style="margin-top:6px"><b>🎁 사은품</b> <span class="sub">(선택 · 택배로 보내는 사은품)</span></div>
+  <div id="llgifts">${lgHtml()}</div>
+  <button class="btn ghost" type="button" onclick="lgAdd()">＋ 사은품 추가</button>
+  <label class="m">사은품 택배 발송일 <span class="sub">· 비우면 배송 일정에 같이 표시, 다른 날이면 따로 일정이 생겨요</span><input id="ledgd" type="date" value="${esc(v.giftDate||"")}"></label>
   <div class="m" style="margin-top:6px"><b>제품</b> <span class="sub">(여러 개면 ＋ 제품 추가)</span></div>
   <div id="lllist">${llHtml()}</div>
   <button class="btn ghost" type="button" onclick="llAdd()">＋ 제품 추가</button>
@@ -1900,9 +1918,11 @@ function ledSave(){
   {const tt=wn(($("#ledtot")||{}).value);rec.total=tt>0&&tt!==c.real?tt:0}
   rec.dueDate=($("#leddue")||{}).value||"";
   rec.shipDate=($("#ledship")||{}).value||"";
+  lgSync();rec.gifts=LG.map(g=>({name:String(g.name||"").trim().slice(0,40),qty:Math.max(1,Math.round(+g.qty||1))})).filter(g=>g.name);
+  rec.giftDate=rec.gifts.length?(($("#ledgd")||{}).value||""):"";
   rec.shipMemo=(($("#ledsm")||{}).value||"").trim().slice(0,300);
-  if(ledEdit){const e=D.ledger.find(x=>x.id===ledEdit);if(e){if((e.shipDate||"")!==rec.shipDate)delete D.del["ship-"+e.id];Object.assign(e,rec)}}else D.ledger.push({id:uid(),by:curName(),...rec});
-  ledRevSync();ledM=rec.date.slice(0,7);ledEdit="";closeModal();save();render();toast(rec.shipDate?"장부에 기록했어요 · 배송 일정("+rec.shipDate.slice(5)+")이 Celender에 올라갔어요":"장부에 기록했어요 · 할인 후 판매액이 수익에 잡혔어요");
+  if(ledEdit){const e=D.ledger.find(x=>x.id===ledEdit);if(e){if((e.shipDate||"")!==rec.shipDate)delete D.del["ship-"+e.id];if((e.giftDate||"")!==rec.giftDate)delete D.del["gift-"+e.id];Object.assign(e,rec)}}else D.ledger.push({id:uid(),by:curName(),...rec});
+  ledRevSync();ledM=rec.date.slice(0,7);ledEdit="";closeModal();save();render();toast(rec.shipDate||rec.giftDate?"장부에 기록했어요 · "+(rec.shipDate?"배송 일정("+rec.shipDate.slice(5)+")":"")+(rec.giftDate&&rec.giftDate!==rec.shipDate?(rec.shipDate?" · ":"")+"사은품 택배("+rec.giftDate.slice(5)+")":"")+"이 Celender에 올라갔어요":"장부에 기록했어요 · 할인 후 판매액이 수익에 잡혔어요");
 }
 function ledDel(id){
   if(dataGuard())return;if(!isAdmin())return;const e=D.ledger.find(x=>x.id===id);if(!e||!confirm("이 장부 기록을 지울까요? (휴지통에 90일 보관돼요)"))return;
@@ -3769,7 +3789,7 @@ function schDetail(src,id){
   if(src==="ev"){
     const e=D.events.find(x=>String(x.id)===nid);if(!e)return;const c=schCat(e.cat);
     t=e.title;color=evColor(e);label=c[1];when=e.date+(e.end&&e.end>e.date?" ~ "+e.end:"")+(e.time?" "+e.time:"");body=e.memo||"";if(e.by)meta.push("작성 "+dn(e.by));
-    if(e.led){const lr=D.ledger.find(x=>x.id===e.led);body="";shipNote=`<label class="m" style="display:block;margin:10px 0 4px">배송 특이사항 메모 <span class="sub">· 저장하면 장부 기록에도 들어가요</span></label><textarea id="shipmemo" rows="4" maxlength="300" placeholder="예: 엘리베이터 없음(3층), 기존 침대 수거, 오후 2시 이후 방문" style="width:100%;font:inherit;padding:10px;border-radius:12px">${esc((lr&&lr.shipMemo)||"")}</textarea><button class="btn" style="margin-top:6px" onclick="schShipMemo('${esc(e.led)}')">메모 저장</button>`;
+    if(e.led){const lr=D.ledger.find(x=>x.id===e.led);body=(e.memo||"").split("\n").filter(l=>l.startsWith("🎁")).join("\n");shipNote=`<label class="m" style="display:block;margin:10px 0 4px">배송 특이사항 메모 <span class="sub">· 저장하면 장부 기록에도 들어가요</span></label><textarea id="shipmemo" rows="4" maxlength="300" placeholder="예: 엘리베이터 없음(3층), 기존 침대 수거, 오후 2시 이후 방문" style="width:100%;font:inherit;padding:10px;border-radius:12px">${esc((lr&&lr.shipMemo)||"")}</textarea><button class="btn" style="margin-top:6px" onclick="schShipMemo('${esc(e.led)}')">메모 저장</button>`;
       btns=`<button class="btn ghost" onclick="closeModal();revCo=REV_GOAL;revTab='led';ledTab='rec';go('revenue');ledOpen('${esc(e.led)}')">장부 기록 열기</button>`;if(schCan(e))btns+=`<button class="btn ghost" onclick="closeModal();schDel('${e.id}')">삭제</button>`}
     else if(schCan(e))btns=`<button class="btn" onclick="closeModal();schPick('${esc(e.date)}');schEditOpen('${e.id}')">수정</button><button class="btn ghost" onclick="closeModal();schDel('${e.id}')">삭제</button>`;
   }else if(src==="ct"){
