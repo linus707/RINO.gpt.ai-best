@@ -41,7 +41,7 @@ function css(){
   if($("#aihCss"))return;
   const s=document.createElement("style");s.id="aihCss";
   s.textContent=`
-#aih{--ink:#1f2430;--brand:#c8553d;display:grid;grid-template-columns:270px minmax(0,1fr) 270px;gap:14px;align-items:start}
+#aih{--ink:#1f2430;--brand:#c8553d;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
 #aih>div{min-width:0}#aih .pn{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:none}
 #aih .hdr{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
 #aih .hdr h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}#aih .hdr .sb{font-size:12px;color:var(--mut);margin-top:2px}
@@ -85,6 +85,11 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .ch .task{font-size:9px;color:#5b5163;max-width:84px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #aih .ch .zz{position:absolute;right:-2px;top:2px;font-size:10px;font-weight:800;color:#8a7a9a;animation:aihz 2.4s ease-in infinite}
 #aih .env{position:absolute;z-index:9;font-size:22px;pointer-events:none;animation:aihf 1.1s ease-in forwards}
+#aih .o3 #aih3d{position:absolute;inset:0}
+#aih .mtg{position:absolute;right:10px;top:10px;z-index:5;display:flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px}
+#aih .mtg button{border:0;background:none;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer}
+#aih .mtg button.on{background:var(--ink);color:#fff}
+#aih .hint3{position:absolute;left:12px;bottom:10px;z-index:5;font-size:11px;color:#8a8f9c;pointer-events:none}
 /* 보드 */
 #aih .col{margin-top:10px}#aih .col h3{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
 #aih .tag{font-size:10px;padding:2px 8px;border-radius:99px;color:#fff}
@@ -98,7 +103,7 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 @keyframes aihp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
 @keyframes aihz{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 @keyframes aihf{0%{transform:translate(0,0) scale(.8);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
-@media(max-width:1150px){#aih{grid-template-columns:1fr}#aih .office{order:1}#aih .pn.l{order:2}#aih .pn.r{order:3}}
+@media(max-width:1000px){#aih{grid-template-columns:1fr}}
 @media(max-width:620px){#aih .office{aspect-ratio:4/5}#aih .ch{width:50px;margin-left:-25px}#aih .ch svg{width:36px;height:42px}#aih .ch .task{display:none}}
 `;
   document.head.appendChild(s);
@@ -168,13 +173,19 @@ function chHtml(a,i){
   return `<div class="ch ${s[0]} ${a.agent===SEL?"sel":""}" id="ch-${a.agent}" style="left:${p[0]}%;top:${p[1]}%" onclick="aihPick('${a.agent}')"><span class="bub">${s[1]}</span>${s[0]==="rest"?'<span class="zz">z z</span>':""}${face(a,i)}<div class="nn">${esc(a.name)}</div>${ct?`<div class="task">${esc(ct)}</div>`:""}</div>`;
 }
 
+const use3d=()=>!!window.AIH3D&&CFG.aih3d!==0;
+const modeBtn=()=>window.AIH3D?`<div class="mtg"><button class="${use3d()?"on":""}" onclick="aih3dSet(1)">3D</button><button class="${use3d()?"":"on"}" onclick="aih3dSet(0)">2D</button></div>`:"";
+function office3(){
+  return `<section class="office o3" id="aihOffice"><div id="aih3d"></div>${modeBtn()}<div class="hint3">드래그: 회전 · 휠: 확대 · 직원 클릭: 지시</div></section>`;
+}
 function office(){
+  if(use3d())return office3();
   const zones=ZONES.map(z=>z[0]==="완성 보관함"
    ?`<div class="zone vaultbox" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}" onclick="go('contents')"><span>${z[0]}</span><big>🗂️</big><em>${(D.contents||[]).length}개 · 누르면 컨텐츠</em></div>`
    :`<div class="zone" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}"><span>${z[0]}</span></div>`).join("");
   const desks=A().map(a=>{const d=DESK[a.agent];if(!d)return "";const on=["work","wait","check"].includes(state(a)[0]);return `<div class="prop img" style="left:${d[0]}%;top:${d[1]+3}%;width:9%">${DESKSVG(on)}</div>`}).join("");
   const props=[[SOFASVG,10,51,8],[COFFEESVG,50,50,3.2],[PLANTSVG,90,51,3.4],[PLANTSVG,3.5,38,3.4]].map(p=>`<div class="prop img" style="left:${p[1]}%;top:${p[2]}%;width:${p[3]}%">${p[0]}</div>`).join("");
-  return `<section class="office" id="aihOffice">${zones}<div class="lounge"><span>🛋️ 라운지 · 휴게</span><span>결재 줄은 영환 책상 앞</span></div>${desks}${props}${A().map((a,i)=>chHtml(a,i)).join("")}</section>`;
+  return `<section class="office" id="aihOffice">${modeBtn()}${zones}<div class="lounge"><span>🛋️ 라운지 · 휴게</span><span>결재 줄은 영환 책상 앞</span></div>${desks}${props}${A().map((a,i)=>chHtml(a,i)).join("")}</section>`;
 }
 
 function header(){
@@ -183,21 +194,6 @@ function header(){
   const on=A().filter(a=>state(a)[0]!=="rest").length;
   return `<div class="hdr"><div><h1>LINUS COMPANY · AI 스튜디오</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})} · 직원 ${A().length}명 · 마지막 갱신 ${stampHM(Date.now())}</div></div>
    <div class="kpi"><div><b>${on}/${A().length}</b><span>근무 중</span></div><div><b>${c.wait+c.work}</b><span>진행</span></div><div class="${c.check?"hot":""}"><b>${c.check}</b><span>확인 필요</span></div><div><b>${c.done}</b><span>완료</span></div></div></div>`;
-}
-
-function commander(){
-  const cur=byId(SEL)||A()[0],lead=byId("younghwan");
-  const chips=["오늘 할 일 정리해줘","[트립] 카드뉴스 한 편 만들어줘","[슬립] 블로그 초고 써줘","이번 주 인스타 성과 분석해줘"];
-  return `<aside class="pn l"><div class="who"><div class="av">${esc((lead&&lead.name)||"영환")}</div><div><b>팀장 ${esc((lead&&lead.name)||"영환")}</b><div class="m sub" style="margin:0">지시 데스크</div></div></div>
-  <div class="say">대표님, 맡기실 일을 적어 주세요. 사무실의 직원을 누르면 그 직원에게 바로 지시해요. 발행·결제·가격은 대표님이 직접 확인해요.</div>
-  <div class="m sub" style="margin:12px 0 4px">받는 사람</div>
-  <select onchange="aihPick(this.value)">${A().map(a=>`<option value="${a.agent}" ${a.agent===SEL?"selected":""}>${esc(a.name)} · ${esc(a.dept)}</option>`).join("")}</select>
-  <div style="margin-top:8px">${chips.map(x=>`<span class="chip" onclick="aihChip(this)">${esc(x)}</span>`).join("")}</div>
-  <textarea id="aihMsg" rows="5" placeholder="${esc(cur?cur.name:"")}에게 지시할 내용 (Ctrl+Enter 로 보내기)" oninput="aihDraft(this.value)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();aihSend(1)}">${esc(DRAFT)}</textarea>
-  <div class="row" style="gap:6px;align-items:center;margin-bottom:8px"><span class="m sub" style="margin:0;white-space:nowrap">마감</span><input id="aihDue" type="date" value="${esc(DUE)}" onchange="aihDueSet(this.value)"></div>
-  <button class="go" ${BUSY?"disabled":""} onclick="aihSend(1)">${BUSY?"보내는 중…":(mCan()?"▶ 보내고 바로 시작":"보내기")}</button>
-  ${mCan()?`<button class="go sub2" ${BUSY?"disabled":""} onclick="aihSend(0)">보내기만 (시작은 나중에)</button>`:""}
-  <div class="m sub" style="margin-top:8px"><a href="javascript:void(0)" onclick="aihChatPage()">고급 지시(첨부·모드) ›</a> · <a href="javascript:void(0)" onclick="aihClassic()">기존 홈 보기</a></div></aside>`;
 }
 
 function board(){
@@ -216,11 +212,20 @@ function logbox(){
 
 function studioHome(){
   css();
-  return `<div id="aih">${header()}${commander()}<div>${office()}</div>${board()}${logbox()}</div>`;
+  return `<div id="aih">${header()}<div>${office()}</div>${board()}${logbox()}</div>`;
 }
 
 /* 렌더 뒤: 직원 이동 시작 + 주기적으로 다시 배치 */
+function sync3d(){
+  if(!use3d()||!window.AIH3D||!$("#aih3d"))return;
+  const agents=A().map((a,i)=>{const t=target(a,i),L=LOOK[a.agent]||["short","#333","#f2c9a5",0];TGT[a.agent]=t;
+    return {agent:a.agent,name:a.name,color:CLO[a.agent]||"#888",skin:L[2],hair:L[1],long:["bob","wavy","pony"].includes(L[0]),style:L[0],glasses:L[3],x:t[0],y:t[1],state:state(a)[0],label:state(a)[1],task:curTitle(a)}});
+  const desks=A().map(a=>{const d=DESK[a.agent];return d?{x:d[0],y:d[1],on:["work","wait","check"].includes(state(a)[0])}:null}).filter(Boolean);
+  window.AIH3D.sync({zones:ZONES,desks,agents,onPick:id=>aihPick(id)});
+  window.AIH3D.mount($("#aih3d"));
+}
 function after(){
+  if(use3d()){sync3d();return}
   if(!$("#aihOffice"))return;
   A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(el)requestAnimationFrame(()=>place(el,a,i,false))});
 }
@@ -228,6 +233,7 @@ const _render=window.render;
 window.render=function(k){_render.call(this,k);if(page==="home")after()};
 setInterval(()=>{
   if(document.hidden||page!=="home"||!$("#aihOffice"))return;
+  if(use3d()){sync3d();return}
   A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(!el)return;
     const s=state(a)[0];if(s==="rest")place(el,a,i,false); else if((POS[a.agent]||[])[0]!==(target(a,i))[0])place(el,a,i,false)});
 },4000);
@@ -235,8 +241,10 @@ setInterval(()=>{
 /* 캐릭터 시트(전체 직원 한눈에) — 개발자 도구에서 aihSheet() 로 확인 */
 window.aihSheet=()=>`<div style="display:flex;flex-wrap:wrap;gap:14px;padding:20px;background:#fff;font:600 13px sans-serif">${A().map((a,i)=>`<div style="width:110px;text-align:center"><div style="width:96px;margin:auto">${face(a,i)}</div>${esc(a.name)}<div style="color:#888;font-weight:400;font-size:11px">${esc(a.dept)}</div></div>`).join("")}</div>`;
 /* 전역 핸들러 */
-window.aihPick=id=>{SEL=id;render()};
-window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a){SEL=a.agent;render()}};
+window.aihPick=id=>{const a=byId(id);if(a){chatWho=a.name;go("chat")}};
+window.aih3dSet=v=>{CFG.aih3d=v;saveCfg();render()};
+window.addEventListener("aih3d-ready",()=>{if(page==="home")render()});
+window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a){chatWho=a.name;go("chat")}};
 window.aihDraft=v=>{DRAFT=v};
 window.aihDueSet=v=>{DUE=v};
 window.aihChip=el=>{DRAFT=el.textContent;render();const t=$("#aihMsg");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}};
