@@ -282,7 +282,7 @@ function erpDash(){
 
 /* ── 2단계: 영업·재고 표 화면 (공통 틀: 요약 카드 → 필터 → 표 → 상세 서랍) ── */
 let ERPTAB="dash",ERPQ="",ERPM="",ERPCAT="",ERPLOW=false;
-const ERPTABS=[["dash","대시보드"],["sales","영업·판매"],["stock","재고·구매"]];
+const ERPTABS=[["dash","대시보드"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["stock","재고·구매"]];
 const ledAmt=e=>+e.total||+e.price||0;
 function erpTable(cols,rows,onrow){
   return `<div class="tbw"><table class="tb"><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr onclick="${onrow(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="none">조건에 맞는 기록이 없어요</td></tr>`}</tbody></table></div>`;
@@ -306,6 +306,8 @@ function erpStock(){
 function erpHome(){
   css();erpCss();erpCss2();
   const tabs=`<div class="erptabs">${ERPTABS.map(([k,n])=>`<button class="${ERPTAB===k?"on":""}" onclick="erpTab('${k}')">${n}</button>`).join("")}</div>`;
+  if(ERPTAB==="pos")return `<div id="aih" style="display:block"><div id="posbar">${tabs}</div></div>`;
+  if(ERPTAB==="rev")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.revenue()}</div>`;
   const body=ERPTAB==="sales"?erpSales():ERPTAB==="stock"?erpStock():erpDash();
   return `<div id="aih"><div class="hdr"><div><h1>LINUS COMPANY · ERP</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})} · 마지막 갱신 ${stampHM(Date.now())}</div></div></div>${tabs}${body}</div>`;
 }
@@ -313,7 +315,7 @@ function erpCss2(){
   if($("#erpCss2"))return;const e=document.createElement("style");e.id="erpCss2";
   e.textContent=`#aih .erptabs{grid-column:1/-1;display:flex;gap:6px}#aih .erptabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer;color:var(--mut)}#aih .erptabs .on{background:#1f2430;color:#fff;border-color:#1f2430}
 #aih .flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}#aih .flt input[type=search],#aih .flt select{width:auto;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:#1f2430}#aih .flt .tg{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:12px;cursor:pointer;color:var(--brand)}
-#aih .flt input[type=search]::placeholder{color:#a0a6b3;opacity:1}#aih .flt input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;padding:0;margin:0 4px 0 0;accent-color:#c8553d;vertical-align:middle}#aih .flt label{display:flex;align-items:center;color:#4a5060}html:has(#aih){background:#f5f6f8}#aih .flt .chp{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:#4a5060}#aih .flt .chp.on{background:#d63a3a;border-color:#d63a3a;color:#fff}
+#aih .flt input[type=search]::placeholder{color:#a0a6b3;opacity:1}#aih .flt input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;padding:0;margin:0 4px 0 0;accent-color:#c8553d;vertical-align:middle}#aih .flt label{display:flex;align-items:center;color:#4a5060}html:has(#aih){background:#f5f6f8}body:has(#aih) .stat:not(.hl){background:#fff!important;border:1px solid rgba(0,0,0,.08);box-shadow:none!important;color:#1f2430}body:has(#aih) .stat small{color:#7a8190!important}body:has(#aih) .tabs.setTabs{background:rgba(0,0,0,.05)!important;border:0}body:has(#aih) .tabs.setTabs button{color:#4a5060!important;background:transparent}body:has(#aih) .tabs.setTabs button.on{background:#fff!important;color:#1f2430!important;box-shadow:0 1px 3px rgba(0,0,0,.1)}#aih .flt .chp{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:#4a5060}#aih .flt .chp.on{background:#d63a3a;border-color:#d63a3a;color:#fff}
 #aih .tbw{overflow-x:auto}#aih .tb{width:100%;border-collapse:collapse;font-size:13px}#aih .tb th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 #aih .tb td{padding:10px;border-bottom:1px solid var(--line);color:#1f2430;white-space:nowrap}#aih .tb tbody tr{cursor:pointer}#aih .tb tbody tr:hover{background:#fff8f5}#aih .tb .r{text-align:right}#aih .tb .none{text-align:center;color:var(--mut);padding:26px;cursor:default}
 #erpDr{position:fixed;inset:0;z-index:9000;background:rgba(20,24,32,.35);display:flex;justify-content:flex-end}#erpDr>div{width:min(400px,100%);background:#fff;color:#1f2430;height:100%;overflow:auto;padding:22px;box-sizing:border-box;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
@@ -321,6 +323,8 @@ function erpCss2(){
   document.head.appendChild(e);
 }
 window.erpTab=k=>{ERPTAB=k;ERPQ="";render()};
+window.erpTabNow=()=>ERPTAB;
+window.erpGo=k=>{ERPTAB=k;ERPQ="";go("erp")};
 window.erpQset=v=>{ERPQ=v;render();setTimeout(()=>{const i=$("#erpq");if(i){i.focus();try{i.setSelectionRange(v.length,v.length)}catch{}}},0)};
 window.erpClose=()=>{const d=$("#erpDr");if(d)d.remove()};
 window.erpOpen=(kind,id)=>{
