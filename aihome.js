@@ -252,11 +252,11 @@ function erpData(){
   const evs=(D.events||[]).filter(e=>e.date===td).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   const led=[...(D.ledger||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
   const tk=vtasks().filter(t=>byName(t.who)),chk=tk.filter(t=>tState(t)[0]==="check").length,prog=tk.filter(t=>["work","wait"].includes(tState(t)[0])).length;
-  return{m,pm,gm,goal,months,low,evs,led,chk,prog,pct:goal>0?Math.min(100,Math.round(gm/goal*100)):0,diff:pm>0?Math.round((m-pm)/pm*100):null,on:A().filter(a=>state(a)[0]!=="rest").length};
+  const _pl=pnlCalc(cur,"");return{pl:_pl.p,m,pm,gm,goal,months,low,evs,led,chk,prog,pct:goal>0?Math.min(100,Math.round(gm/goal*100)):0,diff:pm>0?Math.round((m-pm)/pm*100):null,on:A().filter(a=>state(a)[0]!=="rest").length};
 }
 function erpDash(){
   css();erpCss();
-  const d=erpData(),kc=(pg,l,v,sub,cls="")=>`<div class="kc ${cls}" onclick="go('${pg}')"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
+  const d=erpData(),kc=(pg,l,v,sub,cls="")=>`<div class="kc ${cls}" onclick="${pg==='erp'?"erpTab('pnl')":`go('${pg}')`}"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
   const mx=Math.max(1,...d.months.map(x=>x[1]));
   const kpi=`<div class="erpk">
    ${kc("revenue","이번 달 매출",_man(d.m)+"원",d.diff===null?"지난달 기록 없음":`<span class="${d.diff>=0?"up":"dn"}">${d.diff>=0?"▲":"▼"} ${Math.abs(d.diff)}%</span> 지난달 대비`)}
@@ -264,7 +264,7 @@ function erpDash(){
    ${kc("inventory","재고 부족",d.low.length+"개",d.low.length?"발주 확인 필요":"모두 충분해요",d.low.length?"bad":"")}
    ${kc("todo","확인 필요 업무",d.chk+"건","진행 중 "+d.prog+"건",d.chk?"hot":"")}
    ${kc("schedule","오늘 일정",d.evs.length+"건",d.evs[0]?esc((d.evs[0].title||"").slice(0,14)):"일정 없음")}
-   ${kc("chat","AI 직원 근무",d.on+"/"+A().length,"지금 일하는 직원")}
+   ${kc("erp","이번 달 손익",(d.pl>=0?"+":"−")+_man(Math.abs(d.pl))+"원","매출 − 비용 · 눌러서 보기",d.pl<0?"bad":"")}
   </div>`;
   const mods=[["pos","영업·판매","매장 POS"],["inventory","재고·구매","품목 "+(D.inv||[]).length],["revenue","회계·수익","장부 "+(D.ledger||[]).length+"건"],["todo","프로젝트·업무","진행 "+d.prog],["schedule","일정","오늘 "+d.evs.length],["contents","컨텐츠","자료 "+(D.contents||[]).length],["chat","인사(AI 직원)",A().length+"명"],["messenger","소통","메신저"]];
   const left=`<div>
@@ -282,7 +282,7 @@ function erpDash(){
 
 /* ── 2단계: 영업·재고 표 화면 (공통 틀: 요약 카드 → 필터 → 표 → 상세 서랍) ── */
 let ERPTAB="dash",ERPQ="",ERPM="",ERPCAT="",ERPLOW=false;
-const ERPTABS=[["dash","대시보드"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["stock","재고·구매"]];
+const ERPTABS=[["dash","대시보드"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["pnl","월 손익"],["stock","재고·구매"]];
 const ledAmt=e=>+e.total||+e.price||0;
 function erpTable(cols,rows,onrow){
   return `<div class="tbw"><table class="tb"><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr onclick="${onrow(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="none">조건에 맞는 기록이 없어요</td></tr>`}</tbody></table></div>`;
@@ -303,12 +303,69 @@ function erpStock(){
   <div class="pn" style="grid-column:1/-1"><div class="flt"><input id="erpq" type="search" placeholder="품목·위치 검색" value="${esc(ERPQ)}" oninput="erpQset(this.value)"><select onchange="ERPCAT=this.value;render()"><option value="">전체 분류</option>${cats.map(c=>`<option ${c===ERPCAT?"selected":""}>${esc(c)}</option>`).join("")}</select><button class="chp ${ERPLOW?"on":""}" onclick="ERPLOW=!ERPLOW;render()">${ERPLOW?"✓ ":""}부족만 보기</button><button class="tg" onclick="go('inventory')">재고에서 입출고 ›</button></div>
   ${erpTable([["품목",x=>esc((x.name||"").slice(0,28))],["분류",x=>esc(invCatOf(x))],["현재고",x=>x.qty+esc(x.unit||""),"r"],["안전재고",x=>x.min+esc(x.unit||""),"r"],["상태",x=>x.qty<=x.min?'<b class="dn">부족</b>':'<span class="up">충분</span>'],["위치",x=>esc(x.loc||"-")]],rows.slice(0,300),x=>`erpOpen('inv','${x.id}')`)}</div>`;
 }
+
+/* ── 3단계: 비용 입력 + 월 손익 (매출 − 비용) ── */
+let ERPPM="",ERPPCO="";
+const EXP_CATS=["상품 매입·원가","광고·마케팅","배송·운송","임대료·관리비","인건비","도구·구독","세금·수수료","기타"];
+const ymKey=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const pnlCos=()=>{try{return coList()}catch{return[{tag:"슬립",name:"에이스침대 정림동점"},{tag:"트립",name:"얼뚱트립"}]}};
+function pnlCalc(k,co){
+  const hide=typeof REV_HIDE!=="undefined"?REV_HIDE:new Set(),sum=a=>a.reduce((x,r)=>x+(+r.amount||0),0);
+  const rv=(D.revenue||[]).filter(r=>!hide.has(r.co)&&(!co||r.co===co)&&(r.date||"").startsWith(k)),ex=(D.expenses||[]).filter(e=>(!co||e.co===co)&&(e.date||"").startsWith(k));
+  const r=sum(rv),e=sum(ex);return{rv,ex,r,e,p:r-e,rate:r>0?Math.round((r-e)/r*100):null};
+}
+function erpPnl(){
+  const now=new Date(),cur=ymKey(now.getFullYear(),now.getMonth());if(!ERPPM)ERPPM=cur;
+  const [Y,M]=ERPPM.split("-").map(Number),pk=ymKey(Y,M-2),nk=ymKey(Y,M);
+  const d=pnlCalc(ERPPM,ERPPCO),pv=pnlCalc(pk,ERPPCO),cos=pnlCos();
+  const series=[...Array(6)].map((_,i)=>{const k=ymKey(Y,M-1-(5-i));const c=pnlCalc(k,ERPPCO);return{l:(+k.slice(5))+"월",r:c.r,e:c.e,p:c.p,on:k===ERPPM}});
+  const mx=Math.max(1,...series.map(x=>Math.max(x.r,x.e)));
+  const byCat={};d.ex.forEach(e=>{const c=e.cat||"기타";byCat[c]=(byCat[c]||0)+(+e.amount||0)});
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const sc=(l,v,sub,c="")=>`<div class="kc ${c}" style="cursor:default"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
+  const pDiff=pv.p!==0?null:null,sign=n=>(n>0?"+":n<0?"−":"")+_man(Math.abs(n))+"원";
+  const rows=[...d.ex].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||0);
+  const coName=t=>(cos.find(c=>c.tag===t)||{name:t||"-"}).name;
+  return `<div class="flt" style="grid-column:1/-1;margin:0"><button class="chp" onclick="erpPm(-1)">‹</button><b style="font-size:16px;min-width:110px;text-align:center">${Y}년 ${M}월</b><button class="chp" onclick="erpPm(1)">›</button>
+   <select onchange="ERPPCO=this.value;render()"><option value="">전체 사업부</option>${cos.map(c=>`<option value="${esc(c.tag)}" ${c.tag===ERPPCO?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+   <button class="tg" style="background:#c8553d;color:#fff;border-color:#c8553d" onclick="erpExpOpen()">＋ 비용 기록</button></div>
+  <div class="erpk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${sc("매출",_man(d.r)+"원",d.rv.length+"건")}${sc("비용",_man(d.e)+"원",d.ex.length+"건")}
+   ${sc("손익",`<span class="${d.p>=0?"up":"dn"}">${sign(d.p)}</span>`,d.p>=0?"흑자":"적자",d.p<0?"bad":"")}${sc("이익률",d.rate===null?"-":d.rate+"%","(매출−비용) ÷ 매출")}</div>
+  <div class="pn"><h2>📊 월별 매출 · 비용 · 손익</h2><div class="chart" style="height:150px">${series.map(x=>`<div class="${x.on?"cur":""}" style="gap:2px"><div style="flex-direction:row;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center"><i style="height:${Math.max(2,Math.round(x.r/mx*80))}%;max-width:22px;background:#c8553d"></i><i style="height:${Math.max(2,Math.round(x.e/mx*80))}%;max-width:22px;background:#9aa3b2"></i></div><span style="color:${x.p>=0?"#1f9d55":"#d63a3a"}">${x.p?sign(x.p):"0"}</span><span>${x.l}</span></div>`).join("")}</div>
+   <div class="m sub" style="margin-top:6px"><span style="color:#c8553d">■</span> 매출 &nbsp;<span style="color:#9aa3b2">■</span> 비용 &nbsp;숫자는 그 달의 손익이에요</div></div>
+  <div class="pn"><h2>🧮 비용 분류 (${M}월)</h2>${cats.map(([c,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(c)}</span><span style="color:var(--mut)">${_w(v)} · ${d.e?Math.round(v/d.e*100):0}%</span></div><div class="bar"><i style="width:${d.e?Math.round(v/d.e*100):0}%;background:#9aa3b2"></i></div></div>`).join("")||'<div class="m sub">이 달에 기록된 비용이 없어요</div>'}</div>
+  <div class="pn" style="grid-column:1/-1"><h2>🧾 ${M}월 비용 내역</h2>${erpTable([["날짜",e=>esc((e.date||"").slice(5))],["사업부",e=>esc(coName(e.co))],["분류",e=>esc(e.cat||"기타")],["메모",e=>esc((e.memo||"").slice(0,30))],["금액",e=>_w(e.amount),"r"]],rows,e=>`erpExpOpen('${e.id}')`)}
+   <div class="m sub" style="margin-top:8px">※ 매출은 수익 탭 기록 기준이에요(공통·포토 제외). 장부의 원가는 자동으로 넣지 않으니, 상품 매입은 비용으로 직접 기록해 주세요. 세무 신고용 확정 금액은 세무사 확인이 필요해요.</div></div>`;
+}
+window.erpPm=n=>{const [Y,M]=(ERPPM||"").split("-").map(Number);ERPPM=ymKey(Y,M-1+n);render()};
+window.erpExpOpen=id=>{
+  erpClose();const e=id?(D.expenses||[]).find(x=>x.id===id):null,cos=pnlCos();if(id&&!e)return;
+  const v=e||{date:(typeof today==="function"?today():new Date().toISOString().slice(0,10)),co:ERPPCO||(cos[0]||{}).tag||"",cat:EXP_CATS[0],amount:"",memo:""};
+  const d=document.createElement("div");d.id="erpDr";d.onclick=ev=>{if(ev.target===d)erpClose()};
+  d.innerHTML=`<div><h3>${e?"비용 수정":"＋ 비용 기록"}</h3><div class="m sub">월 손익 계산에 반영돼요</div>
+   <div class="r2"><span>날짜</span><input id="xd" type="date" value="${esc(v.date)}" style="border:1px solid #ddd;border-radius:8px;padding:6px"></div>
+   <div class="r2"><span>사업부</span><select id="xc" style="border:1px solid #ddd;border-radius:8px;padding:6px">${cos.map(c=>`<option value="${esc(c.tag)}" ${c.tag===v.co?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+   <div class="r2"><span>분류</span><select id="xk" style="border:1px solid #ddd;border-radius:8px;padding:6px">${EXP_CATS.map(c=>`<option ${c===v.cat?"selected":""}>${c}</option>`).join("")}</select></div>
+   <div class="r2"><span>금액(원)</span><input id="xa" type="number" min="0" value="${esc(String(v.amount))}" placeholder="0" style="border:1px solid #ddd;border-radius:8px;padding:6px;width:150px;text-align:right"></div>
+   <div class="r2"><span>메모</span><input id="xm" value="${esc(v.memo||"")}" placeholder="예: 매트리스 매입, 인스타 광고" style="border:1px solid #ddd;border-radius:8px;padding:6px;width:200px"></div>
+   <button onclick="erpExpSave('${e?e.id:""}')">저장</button>${e?`<button class="g" style="color:#d63a3a" onclick="erpExpDel('${e.id}')">삭제</button>`:""}<button class="g" onclick="erpClose()">닫기</button></div>`;
+  document.body.appendChild(d);const a=$("#xa");if(a)a.focus();
+};
+window.erpExpSave=id=>{
+  const amount=Math.round(+$("#xa").value||0);if(amount<=0){toast("금액을 입력해 주세요");return}
+  const rec={date:$("#xd").value||(typeof today==="function"?today():""),co:$("#xc").value,cat:$("#xk").value,amount,memo:$("#xm").value.trim().slice(0,80)};
+  if(!D.expenses)D.expenses=[];
+  if(id){const e=D.expenses.find(x=>x.id===id);if(e)Object.assign(e,rec)}else D.expenses.push({id:uid(),...rec});
+  const k=rec.date.slice(0,7);if(k)ERPPM=k;
+  erpClose();save();render();toast("비용을 기록했어요");
+};
+window.erpExpDel=id=>{if(!confirm("이 비용 기록을 지울까요?"))return;D.expenses=(D.expenses||[]).filter(x=>x.id!==id);erpClose();save();render();toast("지웠어요")};
 function erpHome(){
   css();erpCss();erpCss2();
   const tabs=`<div class="erptabs">${ERPTABS.map(([k,n])=>`<button class="${ERPTAB===k?"on":""}" onclick="erpTab('${k}')">${n}</button>`).join("")}</div>`;
   if(ERPTAB==="pos")return `<div id="aih" style="display:block"><div id="posbar">${tabs}</div></div>`;
   if(ERPTAB==="rev")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.revenue()}</div>`;
-  const body=ERPTAB==="sales"?erpSales():ERPTAB==="stock"?erpStock():erpDash();
+  const body=ERPTAB==="pnl"?erpPnl():ERPTAB==="sales"?erpSales():ERPTAB==="stock"?erpStock():erpDash();
   return `<div id="aih"><div class="hdr"><div><h1>LINUS COMPANY · ERP</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})} · 마지막 갱신 ${stampHM(Date.now())}</div></div></div>${tabs}${body}</div>`;
 }
 function erpCss2(){
