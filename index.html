@@ -688,7 +688,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* 오늘 할 일: 매일 루틴(D.routine, 날마다 체크 초기화) + 오늘만 할 일(D.todo) */
 const RT_TEST=["[테스트] 아침에 물 한 잔 마시기","[테스트] 오늘 할 일 3개 적기"];
 const RT_OLD="아침 스트레칭|컨텐츠 1개 진행|댓글·DM 확인|수익 지표 체크|내일 할 일 3개 적기";
-const seed=()=>({updated:0,del:{},set:{staff:[],agents:[],brands:[],links:[],stage:1,pins:null,goal:1000000,ledGoals:{},ledGoalsM:{},ledGoalBy:"real",u:0},revenue:[],ledger:[],ledtrash:[],prices:[],biz:{u:0,chk:{}},dday:[],todo:[],contents:[],tasks:[],stock:[],msgs:[],events:[],inv:[],invreq:[],invlog:[],proto:[],protorun:[],pushsubs:[],sop:[
+const seed=()=>({updated:0,del:{},set:{staff:[],agents:[],brands:[],links:[],stage:1,pins:null,goal:1000000,ledGoals:{},ledGoalsM:{},ledGoalBy:"real",u:0},revenue:[],expenses:[],ledger:[],ledtrash:[],prices:[],biz:{u:0,chk:{}},dday:[],todo:[],contents:[],tasks:[],stock:[],msgs:[],events:[],inv:[],invreq:[],invlog:[],proto:[],protorun:[],pushsubs:[],sop:[
   {id:uid(),title:"블로그 발행 SOP",steps:["키워드 선정","초안 작성","사진 선별·보정","SEO 점검","발행 후 인스타 공유"]},
   {id:uid(),title:"인스타 릴스 SOP",steps:["후킹 문장 정하기","영상 컷 편집","자막·BGM","캡션·해시태그","예약 발행"]}],
   routine:{date:today(),u:0,items:RT_TEST.map(n=>[n,0])}});
@@ -735,7 +735,7 @@ function setSkin(v){CFG.skin=v;saveCfg();applyTheme();try{applyBg()}catch{}rende
 const themeCard=()=>`<div class="card"><h3>화면 모드</h3><div class="body"><div class="m" style="margin-bottom:6px">스타일</div><div class="tabs">${[["glass","글라스 (겨울 숲)"],["classic","기본"]].map(([k,n])=>`<button class="${(isGlass()?"glass":"classic")===k?"on":""}" onclick="setSkin('${k}')">${n}</button>`).join("")}</div><div class="m sub">글라스는 사진이 화면 전체에 깔리고 메뉴·카드가 반투명 유리로 떠요. 글라스를 쓰는 동안은 어두운 글자 배경이 고정이에요.</div><div class="m" style="margin:10px 0 6px">밝기 (기본 스타일)</div><div class="tabs">${[["auto","자동"],["light","라이트"],["dark","다크"]].map(([k,n])=>`<button class="${(CFG.theme||"auto")===k?"on":""}" onclick="setTheme('${k}')">${n}</button>`).join("")}</div><div class="m sub" style="margin-bottom:0">자동은 기기의 라이트·다크 설정을 따라가요.</div></div></div>`;
 const setSync=t=>{const e=$("#sync");if(e)e.textContent=t};
 const gh=(path,opt={})=>fetch("https://api.github.com"+path,{...opt,headers:{Authorization:"Bearer "+CFG.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}});
-const LISTS=["contents","tasks","stock","sop","revenue","msgs","events","inv","invreq","invlog","proto","protorun","pushsubs","ledger","ledtrash","prices","dday","todo"];
+const LISTS=["contents","tasks","stock","sop","revenue","expenses","msgs","events","inv","invreq","invlog","proto","protorun","pushsubs","ledger","ledtrash","prices","dday","todo"];
 let SNAP={};
 const resnap=()=>{SNAP={};LISTS.forEach(l=>D[l].forEach(it=>{const{u,...r}=it;SNAP[it.id]=JSON.stringify(r)}))};
 resnap();
