@@ -13,6 +13,7 @@
 | `price.html` + `prices.json`, `store-prices.json` | 제품 가격표(전체 정상가 / 매장 가격표). POS용 엑셀 양식은 `pos-price-*.xlsx` |
 | `translate.html`, `ios/RinoTranslate/` | 키보드 번역 페이지와 아이폰 키보드 앱 |
 | `japanese.html` | 일본어 회화 연습 앱 |
+| `food-map/` | 전세계 맛집 지도 ([`food-map/README.md`](food-map/README.md)) |
 | `offline.html`, `sw.js`, `manifest.webmanifest`, `icon*` | 설치형 앱(PWA), 오프라인 안내, 웹 푸시 수신 |
 | `scripts/` | 푸시 알림 발송, 배포 때 로그인 서버 주소 주입, 가격표 엑셀 생성 |
 | `tests/` | 방화벽 보안 테스트 ([`tests/README.md`](tests/README.md)) |

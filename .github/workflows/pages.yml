@@ -37,6 +37,7 @@ jobs:
           mkdir _site
           cp -r travel-map _site/travel-map && rm -rf _site/travel-map/worker
           cp -r travel _site/travel
+          cp -r food-map _site/food-map && rm -rf _site/food-map/docs _site/food-map/CLAUDE.md _site/food-map/README.md
           cp -r fonts _site/fonts
           cp -r travel-app/dist _site/trip
           cp 404.html _site/
