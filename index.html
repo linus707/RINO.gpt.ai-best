@@ -1059,7 +1059,7 @@ function nav(){
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
     const p=PAGES.find(x=>x[0]===k),tk=k==="messenger",b=(navBadge(k)||0)+(tk?navBadge("todo")||0:0);return `<button class="navbtn ${k===page||tk&&page==="todo"?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
-    if((g.k==="store"||g.k==="cal")&&m.role==="admin")return ""; /* 관리자는 POS·재고·일정을 ERP 안에서 써요(디데이는 메뉴에서 뺐고 검색으로만 열려요). 직원은 ERP가 없어서 남겨 둬요 */
+    if((g.k==="store"||g.k==="cal"||g.k==="talk")&&m.role==="admin")return ""; /* 메신저: 관리자는 AI 스튜디오 채팅과 홈 바로가기로 열어요 */ /* 관리자는 POS·재고·일정을 ERP 안에서 써요(디데이는 메뉴에서 뺐고 검색으로만 열려요). 직원은 ERP가 없어서 남겨 둬요 */
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
     if(ks.length===1&&!LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
     const cur=ks.includes(page),open=NAVOPEN.has(g.k)||cur&&!NAVOPEN.has("-"+g.k),tot=ks.reduce((a,k)=>a+(LINKS[k]?0:navBadge(k)||0),0);
