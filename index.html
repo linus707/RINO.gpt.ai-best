@@ -199,6 +199,7 @@ input[type=file]{padding:9px 10px}
 .chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .chips button{border:0;background:var(--fill);border-radius:999px;padding:6px 13px;font-size:14px}.chips button:active{opacity:.6}
 .chips button.on{background:var(--accent);color:#fff}
+.talktabs{margin:0 0 12px}.talktabs button{min-height:40px}
 /* 사이드바 / 더보기 */
 #drawer{position:fixed;inset:0;display:none;z-index:10}#drawer.open{display:flex}
 #drawer .shade{flex:1;background:rgba(0,0,0,.32)}
@@ -661,13 +662,18 @@ const ST=[["idea","착수","--idea"],["report","보고","--ready"],["make","제�
 const stKey=k=>k==="ready"?"review":k;
 const PAGES=[["home","🏠","홈"],["erp","📊","ERP",1],["office","🧑‍💻","AI 스튜디오",1],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
 const NAV_GROUPS=[["",["home","erp","office","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
-const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"office",t:"AI 스튜디오",i:"office",ks:["office"]},{k:"talk",t:"소통",i:"messenger",ks:["messenger","todo"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
+const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"office",t:"AI 스튜디오",i:"office",ks:["office"]},{k:"talk",t:"메신저",i:"messenger",ks:["messenger"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
 const NAVOPEN=new Set();
 let NAVANIM="";
 function navTog(k,isOpen){NAVANIM=k;if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
 function navPill(){const pl=$("#navpill");if(!pl)return;const place=()=>{const L=$("#navlist"),on=L&&(L.querySelector(".ngrp.open .ngsub .navbtn.on")||L.querySelector(".navbtn.on"));if(!on||!on.offsetHeight){pl.style.opacity=0;return}const r=on.getBoundingClientRect(),n=L.getBoundingClientRect();pl.style.opacity=1;pl.style.height=r.height+"px";pl.style.transform=`translateY(${r.top-n.top}px)`};const prev=navPill.p;if(prev){pl.style.transition="none";pl.style.transform=prev.t;pl.style.height=prev.h;pl.style.opacity=1;void pl.offsetHeight;pl.style.transition=""}requestAnimationFrame(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}});clearTimeout(navPill.t);navPill.t=setTimeout(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}},NAVANIMING()?420:60)}
 const NAVANIMING=()=>!!document.querySelector("#navlist .ngsub[style*='max-height']")&&false;
 const msgUnreadAll=()=>{try{return mrooms().reduce((a,r)=>a+mUnread(r.id),0)}catch{return 0}};
+/* 메신저 화면 하나에서 대화와 오늘 할 일을 오가는 탭(할 일은 관리자 전용이라 직원에게는 탭이 없어요) */
+function talkTabs(){
+  if(!isAdmin()||(page!=="messenger"&&page!=="todo"))return "";
+  return `<div class="chips talktabs" role="group" aria-label="메신저 메뉴">${[["messenger","대화"],["todo","오늘 할 일"]].map(([k,n])=>{const b=navBadge(k);return `<button class="${page===k?"on":""}" aria-pressed="${page===k}" onclick="go('${k}')">${n}${b?` <b>${b>99?"99+":b}</b>`:""}</button>`}).join("")}</div>`;
+}
 function navBadge(k){
   try{
     if(k==="messenger")return msgUnreadAll();
@@ -1046,7 +1052,7 @@ function nav(){
   const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")&&!(k==="pos"&&m.role==="admin"&&PAGES.some(x=>x[0]==="erp"))};
   const LINKS={translate:["translate.html","키보드 번역","translate"],japanese:["japanese.html","일본어 회화","translate"],travel:["travel/","여행 숙소·날씨","travelmap"]};
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
-    const p=PAGES.find(x=>x[0]===k),b=navBadge(k);return `<button class="navbtn ${k===page?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
+    const p=PAGES.find(x=>x[0]===k),tk=k==="messenger",b=(navBadge(k)||0)+(tk?navBadge("todo")||0:0);return `<button class="navbtn ${k===page||tk&&page==="todo"?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
     if(g.k==="store"&&m.role==="admin")return ""; /* 관리자는 POS·재고를 ERP 안에서 써요. 직원은 POS 때문에 남겨 둬요 */
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
@@ -4835,7 +4841,7 @@ function render(keepFocus){
   $("#crumb").textContent=PAGES.find(p=>p[0]===page)[2];
   if(page==="messenger")msgrBefore();
   if(page!=="home")document.querySelectorAll("body>.gpop").forEach(x=>x.remove());
-  $("#app").innerHTML=views[page]();
+  $("#app").innerHTML=talkTabs()+views[page]();
   if(page==="settings"){sdRestore();connApplyLock()}
   if(page==="doc")setTimeout(hydrateDocImgs,0);
   if(page==="messenger")msgrAfter();
