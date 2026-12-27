@@ -102,6 +102,9 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
 .stat{border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .stat small{color:var(--mut);font-size:13px}.stat b{display:block;font-size:clamp(20px,5.2vw,28px);font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+/* 금액은 늘 한 줄: 칸 폭에 맞춰 글자가 줄어요(폰·아이패드) */
+.lagg>:nth-child(n+2){white-space:nowrap}@media(max-width:640px){.lagg{grid-template-columns:.8fr .5fr 1.5fr .75fr 1.5fr .75fr!important;font-size:clamp(10px,2.95vw,12px)!important;letter-spacing:-.03em}}
+.stats .stat{container-type:inline-size;min-width:0}.stats .stat b{white-space:nowrap;font-size:18px;font-size:clamp(14px,15cqi,28px)}
 .stat.hl{background:var(--accent);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.stat.hl small{color:rgba(255,255,255,.8)}
 .tile{display:block;border-radius:16px;padding:12px 14px;color:inherit;text-decoration:none;transition:transform .12s}.tile:active{transform:scale(.98)}
 .tile b{display:block;font-weight:600}.tile small{color:var(--mut);word-break:break-all}
@@ -1359,8 +1362,8 @@ function ledAgg(rows){
 function ledPickSeller(i){const n=i<0?"":ledSellersAll()[i];ledSel=ledSel===n?"":n;render()}
 const ledSellersAll=()=>{const l=ledSellers();return D.ledger.some(x=>!(x.seller||"").trim())?[...l,"미지정"]:l};
 const ledGrid="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;align-items:center;font-size:13px;padding:8px 6px;border-top:.5px solid var(--sep)";
-const ledAggRow=(label,a,on,click)=>`<div style="${ledGrid}${on?";background:rgba(200,85,61,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
-const ledAggHead=first=>`<div class="m" style="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>${first}</span><span>건수</span><span>판매가</span><span>평균 할인</span><span>이익금</span><span>이익률</span></div>`;
+const ledAggRow=(label,a,on,click)=>`<div class="lagg" style="${ledGrid}${on?";background:rgba(200,85,61,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
+const ledAggHead=first=>`<div class="m lagg" style="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>${first}</span><span>건수</span><span>판매가</span><span>평균 할인</span><span>이익금</span><span>이익률</span></div>`;
 const ledMatch=x=>!ledSel||ledSl(x)===ledSel;
 /* 검색: 고객 이름·전화번호(숫자만 3자리 이상이면 뒷자리도)·주소·제품명·코드·분류·비고·판매자·날짜를 모두 찾아요. 단어를 띄우면 모두 들어간 기록만 나와요 */
 const ledQWords=()=>ledQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
