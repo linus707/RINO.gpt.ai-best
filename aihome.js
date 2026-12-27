@@ -282,7 +282,7 @@ function erpDash(){
 
 /* ── 2단계: 영업·재고 표 화면 (공통 틀: 요약 카드 → 필터 → 표 → 상세 서랍) ── */
 let ERPTAB="dash",ERPQ="",ERPM="",ERPCAT="",ERPLOW=false;
-const ERPTABS=[["dash","대시보드"],["cal","일정"],["dday","디데이"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["pnl","월 손익"],["stock","재고·구매"]];
+const ERPTABS=[["dash","대시보드"],["cal","일정"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["pnl","월 손익"],["stock","재고·구매"]];
 const ledAmt=e=>+e.total||+e.price||0;
 function erpTable(cols,rows,onrow){
   return `<div class="tbw"><table class="tb"><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr onclick="${onrow(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="none">조건에 맞는 기록이 없어요</td></tr>`}</tbody></table></div>`;
@@ -365,7 +365,6 @@ function erpHome(){
   const tabs=`<div class="erptabs">${ERPTABS.map(([k,n])=>`<button class="${ERPTAB===k?"on":""}" onclick="erpTab('${k}')">${n}</button>`).join("")}</div>`;
   if(ERPTAB==="pos")return `<div id="aih" style="display:block"><div id="posbar">${tabs}</div></div>`;
   if(ERPTAB==="cal")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.schedule()}</div>`;
-  if(ERPTAB==="dday")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.dday()}</div>`;
   if(ERPTAB==="rev")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.revenue()}</div>`;
   const body=ERPTAB==="pnl"?erpPnl():ERPTAB==="sales"?erpSales():ERPTAB==="stock"?erpStock():erpDash();
   return `<div id="aih"><div class="hdr"><div><h1>LINUS COMPANY · ERP</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})} · 마지막 갱신 ${stampHM(Date.now())}</div></div></div>${tabs}${body}</div>`;
