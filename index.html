@@ -260,7 +260,7 @@ body.photo-on .dhead,body.photo-on .dhead .m{color:#fff;text-shadow:0 1px 12px r
 .bubble{border-radius:20px;padding:10px 14px;max-width:86%}
 h1,.logo,.idt{font-family:var(--hfont,inherit)}
 .hgrid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}.hgrid .card{margin:0}@media(min-width:760px){.hgrid{grid-template-columns:1fr 1fr}}
-.sgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#ff3b30}
+.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#ff3b30}
 .sday{min-height:58px;border-radius:12px;padding:5px 3px 4px;background:var(--fill);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:inherit;cursor:pointer;min-width:0}.sday.empty0{background:none;cursor:default}
 .sday.sel{border-color:var(--accent)}.sday .sn{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.sday.td .sn{background:var(--accent);color:#fff}
 .sdots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.sdots i{width:6px;height:6px;border-radius:50%;display:block}.schs{display:none;width:100%;gap:2px;flex-direction:column}
@@ -1048,6 +1048,7 @@ function nav(){
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
     const p=PAGES.find(x=>x[0]===k),b=navBadge(k);return `<button class="navbtn ${k===page?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
+    if(g.k==="store"&&m.role==="admin")return ""; /* 관리자는 POS·재고를 ERP 안에서 써요. 직원은 POS 때문에 남겨 둬요 */
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
     if(ks.length===1&&!LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
     const cur=ks.includes(page),open=NAVOPEN.has(g.k)||cur&&!NAVOPEN.has("-"+g.k),tot=ks.reduce((a,k)=>a+(LINKS[k]?0:navBadge(k)||0),0);
@@ -3853,7 +3854,7 @@ async function calSync(manual){
   }catch(e){_calMsg="⚠️ "+(e.message||e);if(manual)alert("Notion 동기화에 실패했어요: "+(e.message||e))}
   _calBusy=0;
   if(manual)toast(_calMsg);
-  if(page==="schedule"||page==="settings")render(true);
+  if(page==="schedule"||page==="settings"||(page==="erp"&&window.erpTabNow&&window.erpTabNow()==="cal"))render(true);
 }
 function calAuto(now){
   if(!calReady()||CFG.calOn===0)return;
