@@ -416,9 +416,9 @@ function after(){
   A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(el)requestAnimationFrame(()=>place(el,a,i,false))});
 }
 const _render=window.render;
-window.render=function(k){_render.call(this,k);if(page==="home")after()};
+window.render=function(k){_render.call(this,k);if(page==="office")after()};
 setInterval(()=>{
-  if(document.hidden||page!=="home"||!$("#aihOffice"))return;
+  if(document.hidden||page!=="office"||!$("#aihOffice"))return;
   if(use3d()){sync3d();return}
   A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(!el)return;
     const s=state(a)[0];if(s==="rest")place(el,a,i,false); else if((POS[a.agent]||[])[0]!==(target(a,i))[0])place(el,a,i,false)});
@@ -429,7 +429,7 @@ window.aihSheet=()=>`<div style="display:flex;flex-wrap:wrap;gap:14px;padding:20
 /* 전역 핸들러 */
 window.aihPick=id=>{const a=byId(id);if(a){chatWho=a.name;go("chat")}};
 window.aih3dSet=v=>{CFG.aih3d=v;saveCfg();render()};
-window.addEventListener("aih3d-ready",()=>{if(page==="home")render()});
+window.addEventListener("aih3d-ready",()=>{if(page==="office")render()});
 window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a){chatWho=a.name;go("chat")}};
 window.aihDraft=v=>{DRAFT=v};
 window.aihDueSet=v=>{DUE=v};
@@ -458,14 +458,10 @@ window.aihSend=async go=>{
   BUSY=0;render();
 };
 
-/* 홈 연결: 관리자 + AI 직원이 있을 때만. 아래 계정·동기화·자료실 카드는 그대로 */
-const _home=views.home;
-views.home=function(){
-  if(typeof isAdmin==="function"&&isAdmin()&&A().length&&CFG.aiHome!==0)
-    return studioHome();
-  return _home.apply(this,arguments);
-};
+/* AI 스튜디오 페이지(사이드 메뉴): 사무실 + 업무 보드. 홈 화면은 homemap.js 가 그려요 */
+window.aihCss=css;
+views.office=function(){return A().length?studioHome():'<h1>AI 스튜디오</h1><div class="card"><div class="body">아직 등록된 AI 직원이 없어요.</div></div>'};
 views.erp=function(){return erpHome()+(ERPTAB==="dash"&&isAdmin()?`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`:"")};
 /* 홈을 보는 동안 30초마다 지시함 결과 확인 */
-setInterval(()=>{if(document.hidden||page!=="home"||!isAdmin())return;if(typeof pollResults==="function")pollResults(true)},30000);
+setInterval(()=>{if(document.hidden||page!=="office"||!isAdmin())return;if(typeof pollResults==="function")pollResults(true)},30000);
 })();
