@@ -11,13 +11,15 @@
 const $=s=>document.querySelector(s);
 let SEL="younghwan"; /* 지금 채팅 중인 직원(호출 ID) 또는 대화방 id */
 
-/* 사무실 배치 (가로·세로 %) */
-const ZONES=[
- ["기획총괄팀",2,3,36,37,"#ffe3ec"],["콘텐츠팀",40,3,28,37,"#fff0d6"],["마케팅팀",70,3,28,37,"#e9e3ff"],
- ["고객응대팀",2,61,18,36,"#dff5ea"],["수익사업팀",22,61,18,36,"#fde4d4"],["경영지원팀",42,61,18,36,"#e4eefb"],["신사업·법규팀",62,61,18,36,"#f1e6f7"],
- ["완성 보관함",82,61,16,36,"#e6f0ff"]];
-const DESK={younghwan:[10,22],naru:[28,22],giho:[48,22],harin:[60,22],jisu:[78,22],daon:[90,22],siyeon:[11,82],yujin:[31,82],mina:[51,82],bizsetup:[71,82]};
-const LOUNGE=[[14,50],[30,52],[50,49],[66,52],[84,50],[40,47],[58,53]];
+/* 사무실 배치: 4층 건물. 팀 구역은 [이름, 왼쪽%, 오른쪽%, 색] */
+const FLOORS=[
+ {f:4,zones:[["기획총괄팀",0,64,"#ffdce6"],["경영지원팀",64,100,"#d9e8fb"]],items:[["plant",61,22],["plant",96,80]]},
+ {f:3,zones:[["콘텐츠팀",0,50,"#ffeccb"],["마케팅팀",50,100,"#e2daff"]],items:[["plant",3,22],["plant",97,22]]},
+ {f:2,zones:[["수익사업팀",0,50,"#fddcc8"],["신사업·법규팀",50,100,"#ecdcf5"]],items:[["plant",5,24],["plant",46,24],["plant",95,24]]},
+ {f:1,zones:[["고객응대팀",0,42,"#d3f0e2"],["라운지",42,76,"#efeade"],["완성 보관함",76,100,"#dbe8ff"]],items:[["plant",4,24],["sofa",59,26],["coffee",70,40],["box",88,34]]}];
+/* 직원 자리: [층, 가로%] */
+const DESK={younghwan:[4,16],naru:[4,46],mina:[4,82],giho:[3,14],harin:[3,38],jisu:[3,63],daon:[3,87],yujin:[2,25],bizsetup:[2,75],siyeon:[1,22]};
+const deskOf=a=>DESK[a.agent]||[1,58];
 const SKIN=["#f2c9a5","#e8b48f","#f6d5b8","#d9a07c"],HAIR=["#3b2a20","#1f1a2e","#5a3a28","#2b2b2b","#7a4b2a"],
  CLO={younghwan:"#c8553d",naru:"#5856d6",giho:"#ff9500",harin:"#e8a46a",jisu:"#af52de",daon:"#8e7cf0",siyeon:"#34c759",yujin:"#e5762f",mina:"#3b82c4",bizsetup:"#a05cc0"};
 const TGT={}; /* 직원별 목표 자리 */
@@ -66,8 +68,8 @@ body:has(#aih){--bg:#f5f6f8;--tx:#1f2430;--mut:#7a8190;--card:#fff;--mat:#fff;--
 body:has(#aih) #bgph{display:none}
 body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid rgba(0,0,0,.08)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 /* 사무실 */
-#aih .office{position:relative;width:100%;aspect-ratio:16/11;min-height:0;background:#fafaf8;border-radius:18px;border:1px solid var(--line);overflow:hidden}
-#aih .o3 #aih3d{position:absolute;inset:0}
+#aih .office{position:relative;width:100%;aspect-ratio:16/13;min-height:0;background:#fafaf8;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+#aih .o3 #aih3d{position:absolute;inset:56px 0 0 0}#aih .flr{position:absolute;left:10px;right:10px;top:8px;height:42px;display:flex;gap:4px;background:rgba(0,0,0,.045);border-radius:13px;padding:3px;box-sizing:border-box;z-index:5}#aih .flr button{flex:1;min-width:0;border:0;background:none;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}#aih .flr button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
 #aih .hint3{position:absolute;left:12px;bottom:10px;z-index:5;font-size:11px;color:#8a8f9c;pointer-events:none}
 #aih .no3{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:13px;color:var(--mut)}
 /* 스튜디오: 사무실+보드 왼쪽, 채팅 오른쪽 */
@@ -88,9 +90,9 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .tl0{padding:22px 0 8px;font-size:13px;color:var(--mut)}#aih .tlm{width:100%;border:0;background:var(--fill2);border-radius:12px;padding:12px;margin-top:10px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 #aih .cht{position:sticky;top:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:max(440px,min(780px,calc(100vh - 150px)));height:max(440px,min(780px,calc(100dvh - 150px)));min-width:0;box-sizing:border-box}
 #aih .cps{display:flex;gap:2px;overflow-x:auto;padding:10px 10px 8px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none;position:relative}#aih .cps::-webkit-scrollbar{display:none}
-#aih .cp{flex:0 0 58px;border:0;background:none;padding:4px 0;border-radius:12px;font:inherit;color:var(--mut);cursor:pointer;text-align:center}#aih .cp.on{background:var(--fill)}#aih .cp.on small{color:var(--ink);font-weight:700}
+#aih .cp{flex:0 0 58px;min-width:0;border:0;background:none;padding:4px 0;border-radius:12px;font:inherit;color:var(--mut);cursor:pointer;text-align:center}#aih .cp.on{background:var(--fill)}#aih .cp.on small{color:var(--ink);font-weight:700}
 #aih .cp .pc{position:relative;display:block;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#f0ede6}#aih .cp .pc svg{width:42px;height:42px;display:block;border-radius:50%}#aih .cp .pc>b{line-height:42px;color:var(--ink)}
-#aih .cp small{display:block;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+#aih .cp small{display:block;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}#aih .cp.gr{flex-basis:78px}#aih .cp.gr small{white-space:normal;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 #aih .cp .dt{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-sizing:content-box;background:#c3c7cf}#aih .dt.work{background:var(--brand)}#aih .dt.wait{background:#6b4cf0}#aih .dt.check{background:#ff9500}
 #aih .cp em{position:absolute;right:-6px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;padding:0 4px;box-sizing:border-box}
 #aih .chd{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}#aih .chd>div{min-width:0}#aih .chd small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -106,7 +108,7 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .tag.done{text-decoration:none;color:#fff}
 #aih .log{grid-column:1/-1}#aih .log div{font-size:12px;color:var(--mut);padding:3px 0}#aih .log b{color:var(--tx)}
 @media(max-width:1000px){#aih,#aih.stu{grid-template-columns:minmax(0,1fr);}#aih.stu>.lft{display:contents}#aih.stu>*,#aih.stu .r{grid-column:1;margin-top:0}#aih.stu .hdr{order:0}#aih.stu .office{order:1}#aih.stu .cht{order:2}#aih.stu .r{order:3}#aih .cht{position:static;height:min(680px,82vh);height:min(680px,82dvh);scroll-margin-top:12px}}
-@media(max-width:620px){#aih .office{aspect-ratio:1/1}}
+@media(max-width:620px){#aih .office{aspect-ratio:5/6}}
 `;
   document.head.appendChild(s);
 }
@@ -145,16 +147,19 @@ function face(a,i){
   return `<svg viewBox="0 0 64 76"><ellipse cx="32" cy="73" rx="17" ry="3" fill="rgba(0,0,0,.08)"/><path d="M11 74q0-24 21-24t21 24z" fill="${cl}"/><path d="M26 50l6 7 6-7" fill="#fff" opacity=".9"/><circle cx="32" cy="30" r="20" fill="${L[2]}"/><g fill="${L[1]}" stroke="${L[1]}" stroke-width="1">${HAIRP[L[0]]}</g><circle cx="20" cy="37" r="3" fill="#ff9aa2" opacity=".45"/><circle cx="44" cy="37" r="3" fill="#ff9aa2" opacity=".45"/>${eye}${glasses}${mouth}${PROP[id]||""}</svg>`;
 }
 /* 직원이 갈 곳 정하기 */
-function target(a,idx){
-  const s=state(a)[0],d=DESK[a.agent]||[50,50];
-  if(s==="work"||s==="wait")return d;
-  if(s==="check"){const b=DESK.younghwan;return [b[0]+8+(idx%4)*5,b[1]+18+(idx>3?6:0)]}
-  const cur=TGT[a.agent],stay=cur&&LOUNGE.some(p=>p[0]===cur[0]&&p[1]===cur[1])&&Math.random()<.45;
-  return stay?cur:LOUNGE[Math.floor(Math.random()*LOUNGE.length)];
+function target(a){ /* [가로%, 깊이%, 층]. 직원은 자기 층에서만 움직여요 */
+  const s=state(a)[0],[f,x]=deskOf(a);
+  if(s==="work"||s==="wait")return [x,20,f];
+  if(s==="check")return [x,84,f]; /* 결과를 들고 맨 앞으로 */
+  const cur=TGT[a.agent];if(cur&&cur[1]>=60&&cur[1]<84&&Math.random()<.5)return cur;
+  return [x-7+Math.random()*14,64+Math.random()*16,f];
 }
+let FLR=0; /* 0=전체, 1~4=그 층만 */
+const flName=f=>f?FLOORS.find(x=>x.f===f).zones.map(z=>z[0]).join(" · "):"",flHint=f=>f?"직원을 누르면 채팅이 열려요":"";
+window.aihFloor=f=>{FLR=f;document.querySelectorAll("#aih .flr button").forEach(b=>{const on=+b.dataset.f===f;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const h=$("#aih .hint3");if(h)h.textContent=flHint(f);if(window.AIH3D)window.AIH3D.focus(f);sync3d()};
 const use3d=()=>!!window.AIH3D;
 function office(){
-  return `<section class="office o3" id="aihOffice">${use3d()?'<div id="aih3d"></div><div class="hint3">드래그: 회전 · 직원을 누르면 채팅이 열려요</div>':`<div class="no3">${window.AIH3D_OFF?"이 기기에서는 3D 사무실을 띄울 수 없어요. 채팅 지시는 그대로 쓸 수 있어요.":"3D 사무실을 불러오는 중이에요"}</div>`}</section>`;
+  return `<section class="office o3" id="aihOffice">${use3d()?'<div class="flr" role="group" aria-label="층 고르기">'+[0,4,3,2,1].map(f=>`<button data-f="${f}" class="${FLR===f?"on":""}" aria-pressed="${FLR===f}" ${f?`title="${flName(f)}"`:""} onclick="aihFloor(${f})">${f?f+"층":"전체"}</button>`).join("")+'</div><div id="aih3d"></div><div class="hint3">'+flHint(FLR)+'</div>':`<div class="no3">${window.AIH3D_OFF?"이 기기에서는 3D 사무실을 띄울 수 없어요. 채팅 지시는 그대로 쓸 수 있어요.":"3D 사무실을 불러오는 중이에요"}</div>`}</section>`;
 }
 
 /* ── 직원 채팅: 메신저와 같은 대화방을 써요. 직원마다 1:1 방 하나(없으면 첫 글을 보낼 때 만들어요) ── */
@@ -168,7 +173,7 @@ function chatNow(){ /* 지금 열린 대화: {id,name,ai[],a} */
 function chatPanel(){
   const c=chatNow();mRoom=c.id;if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
   const solo=!!c.a||(c.ai.length===1&&!(c.room.members||[]).length),direct=!!CFG.aiKey&&MS.direct!==0,box=!!(CFG.repoWToken&&instrRepo());
-  const chip=(id,label,pic,room,st)=>{const n=room===mRoom?0:mUnread(room);return `<button class="cp ${room===mRoom?"on":""}" onclick="aihPick('${id}')" aria-pressed="${room===mRoom}"><span class="pc">${pic}${st?`<i class="dt ${st[0]}" title="${st[1]}"></i>`:""}${n?`<em>${n>99?"99+":n}</em>`:""}</span><small>${esc(label)}</small></button>`};
+  const chip=(id,label,pic,room,st)=>{const n=room===mRoom?0:mUnread(room);return `<button class="cp ${room===mRoom?"on":""} ${st?"":"gr"}" onclick="aihPick('${id}')" aria-pressed="${room===mRoom}"><span class="pc">${pic}${st?`<i class="dt ${st[0]}" title="${st[1]}"></i>`:""}${n?`<em>${n>99?"99+":n}</em>`:""}</span><small>${esc(label)}</small></button>`};
   const st=c.a?state(c.a):null,has=D.msgs.some(m=>m.room===mRoom);
   const how=direct?"보내면 앱에서 바로 답해요":box?"보내면 지시함으로 전달돼요":"지시함 연결 전이라 업무로 저장만 돼요 (설정 > 연결·동기화)";
   return `<section class="pn cht" id="aihChat"><div class="cps" id="aihCps">${A().map((a,i)=>chip(a.agent,a.name,face(a,i),roomIdOf(a),state(a))).join("")}${teamRooms().map(r=>chip(r.id,r.name,"<b>"+esc([...r.name][0]||"방")+"</b>",r.id)).join("")}</div>
@@ -462,10 +467,10 @@ function studioHome(){
 /* 렌더 뒤: 직원 이동 시작 + 주기적으로 다시 배치 */
 function sync3d(){
   if(!use3d()||!window.AIH3D||!$("#aih3d"))return;
-  const agents=A().map((a,i)=>{const t=target(a,i),L=LOOK[a.agent]||["short","#333","#f2c9a5",0];TGT[a.agent]=t;
-    return {agent:a.agent,name:a.name,color:CLO[a.agent]||"#888",skin:L[2],hair:L[1],long:["bob","wavy","pony"].includes(L[0]),style:L[0],glasses:L[3],x:t[0],y:t[1],state:state(a)[0],label:state(a)[1],task:curTitle(a)}});
-  const desks=A().map(a=>{const d=DESK[a.agent];return d?{x:d[0],y:d[1],on:["work","wait","check"].includes(state(a)[0])}:null}).filter(Boolean);
-  window.AIH3D.sync({zones:ZONES,desks,agents,onPick:id=>aihPick(id)});
+  const agents=A().map((a,i)=>{const t=target(a),L=LOOK[a.agent]||["short","#333","#f2c9a5",0];TGT[a.agent]=t;
+    return {agent:a.agent,name:a.name,color:CLO[a.agent]||"#888",skin:L[2],hair:L[1],long:["bob","wavy","pony"].includes(L[0]),style:L[0],glasses:L[3],x:t[0],y:t[1],f:t[2],state:state(a)[0],label:state(a)[1],task:curTitle(a)}});
+  const desks=A().map(a=>{const d=DESK[a.agent];return d?{f:d[0],x:d[1],y:20,on:["work","wait","check"].includes(state(a)[0])}:null}).filter(Boolean);
+  window.AIH3D.sync({floors:FLOORS,floor:FLR,desks,agents,onPick:id=>aihPick(id)});
   window.AIH3D.mount($("#aih3d"));
 }
 function after(){
@@ -481,7 +486,7 @@ window.aihSheet=()=>`<div style="display:flex;flex-wrap:wrap;gap:14px;padding:20
 /* 전역 핸들러 */
 /* 3D 직원·업무 보드·직원 줄을 누르면 그 직원과의 채팅이 열려요. 쓰던 글은 그대로 남아요 */
 window.aihPick=id=>{
-  const t=$("#mmsg");if(t)mDraft=t.value;SEL=id;mForce=true;render();
+  const t=$("#mmsg");if(t)mDraft=t.value;SEL=id;mForce=true;const pa=byId(id);if(FLR&&pa&&deskOf(pa)[0]!==FLR)aihFloor(deskOf(pa)[0]);render();
   const p=$("#aihChat"),r=p&&p.getBoundingClientRect();if(r&&(r.top>innerHeight*.6||r.top<-40))p.scrollIntoView({block:"start",behavior:"smooth"});
 };
 window.addEventListener("aih3d-ready",()=>{if(!window.AIH3D)window.AIH3D_OFF=1;if(page==="office")render()});
