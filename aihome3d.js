@@ -1,9 +1,9 @@
 /* ════════ AI 스튜디오 3D 사무실 (Three.js) ════════
    aihome.js 가 aihome3d-sync 로 직원 상태·목표를 넘기면, 3D 캐릭터가 걸어가고 앉아서 일해요.
    · 드래그: 회전 · 휠/핀치: 확대 · 직원 클릭: 그 직원 지시 화면
-   WebGL 이 안 되면 window.AIH3D 가 만들어지지 않아 2D 사무실이 그대로 나와요. */
+   WebGL 이 안 되면 window.AIH3D 가 만들어지지 않아 안내 문구가 나오고, 채팅은 그대로 쓸 수 있어요. */
 import * as THREE from "./three.module.min.js";
-let R,S,CAM,host=null,raf=0,key="",yaw=-.35,pitch=.72,dist=58,drag=0,moved=0,onPick=null;
+let RO=null,R,S,CAM,host=null,raf=0,key="",yaw=-.35,pitch=.72,dist=58,drag=0,moved=0,onPick=null;
 const chars={},clock=new THREE.Clock(),ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 const W=(x,y)=>[(x-50)*.4,(y-50)*.3];
 try{
@@ -161,14 +161,14 @@ function size(){if(!host)return;const w=host.clientWidth,h=host.clientHeight||w/
 function mount(el){
   if(!R||!el)return;host=el;if(R.domElement.parentNode!==el){el.innerHTML="";el.appendChild(R.domElement)}
   size();if(!raf)frame();
-  if(!el._b){el._b=1;
+  if(!el._b){el._b=1;if(RO)RO.disconnect();RO=new ResizeObserver(size);RO.observe(el)}
+  if(!R.domElement._b){R.domElement._b=1; /* 캔버스는 하나를 계속 쓰니 누르기·끌기는 한 번만 달아요 */
     const cv=R.domElement;let lx=0,ly=0,pinch=0;
     cv.addEventListener("pointerdown",e=>{drag=1;moved=0;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
     cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;pitch=Math.max(.35,Math.min(1.35,pitch+dy*.005))});
     cv.addEventListener("pointerup",e=>{drag=0;if(moved<6&&onPick){const r=cv.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,CAM);const h=ray.intersectObjects(Object.values(chars),true).find(x=>x.object.userData.agent);if(h)onPick(h.object.userData.agent)}});
     cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(24,Math.min(90,dist+e.deltaY*.03))},{passive:false});
-    cv.style.touchAction="none";cv.style.cursor="grab";cv.style.borderRadius="inherit";
-    new ResizeObserver(size).observe(el);
+    cv.addEventListener("pointercancel",()=>{drag=0});cv.style.touchAction="pan-y";cv.style.cursor="grab";cv.style.borderRadius="inherit";
   }
 }
 if(R)window.AIH3D={sync,mount,reset(){dist=58;yaw=-.35;pitch=.72}};
