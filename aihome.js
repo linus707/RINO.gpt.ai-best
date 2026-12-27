@@ -71,9 +71,17 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .hint3{position:absolute;left:12px;bottom:10px;z-index:5;font-size:11px;color:#8a8f9c;pointer-events:none}
 #aih .no3{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:13px;color:var(--mut)}
 /* 스튜디오: 사무실+보드 왼쪽, 채팅 오른쪽 */
-#aih.stu{grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-rows:auto auto 1fr}#aih .bubble.me a,#aih .bubble.me .mtime a{color:#fff}body:has(#aih.stu) #fab,body:has(#aih.stu) #chatfab{display:none!important}#aih.stu>.office{grid-column:1;grid-row:2}#aih.stu>.r{grid-column:1;grid-row:3}#aih.stu>.cht{grid-column:2;grid-row:2/4}
-#aih.stu>.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}#aih.stu>.r h2{grid-column:1/-1;margin:0}
-#aih .cht{position:sticky;top:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:min(780px,calc(100vh - 24px));min-width:0;box-sizing:border-box}
+#aih.stu{grid-template-columns:minmax(0,1fr) minmax(330px,400px)}#aih.stu>.lft{grid-column:1;min-width:0}#aih.stu .r{margin-top:14px}#aih .bubble.me a,#aih .bubble.me .mtime a{color:#fff}body:has(#aih.stu) #fab,body:has(#aih.stu) #chatfab{display:none!important}
+#aih .tlf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#aih .tlf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}#aih .tlf button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#aih .tl{list-style:none;margin:0;padding:0}#aih .tld{font-size:13px;font-weight:700;color:var(--ink);padding:16px 0 4px}#aih .tld small{font-weight:400;color:var(--mut);margin-left:4px;font-size:12px}
+#aih .tli{display:grid;grid-template-columns:42px 11px minmax(0,1fr);column-gap:12px;position:relative;padding:9px 0}
+#aih .tli time{font-size:12px;color:var(--mut);line-height:22px;font-variant-numeric:tabular-nums;text-align:right}
+#aih .tli>i{width:11px;height:11px;border-radius:50%;margin-top:6px;background:#8a8f9c;position:relative;z-index:1;box-shadow:0 0 0 3px #fff}#aih .tli.check>i{background:#ff9500}#aih .tli.work>i{background:var(--brand)}#aih .tli.wait>i{background:#6b4cf0}#aih .tli.done>i{background:#34c759}
+#aih .tli:before{content:"";position:absolute;left:58.5px;top:0;bottom:0;width:2px;background:#e6e7ea}#aih .tld+.tli:before{top:14px}#aih .tli:last-child:before{bottom:auto;height:16px}
+#aih .tlb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}#aih .tlt{flex:1 1 200px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}#aih .tlt b{display:block;font-size:14px;line-height:22px;font-weight:600;overflow-wrap:anywhere}#aih .tlt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}#aih .tlt em{font-style:normal;margin-right:7px;text-decoration:none}
+#aih .tli.done{text-decoration:none}#aih .tli.done .tlt b{color:var(--mut);font-weight:500}#aih .tlx{display:flex;gap:6px;flex:none}#aih .st{border:0;border-radius:99px;padding:8px 13px;font:inherit;font-size:12px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}#aih .st.ck{background:#ff9500}#aih .st.ok{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#aih .tl0{padding:22px 0 8px;font-size:13px;color:var(--mut)}#aih .tlm{width:100%;border:0;background:var(--fill2);border-radius:12px;padding:12px;margin-top:10px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+#aih .cht{position:sticky;top:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:max(440px,min(780px,calc(100vh - 150px)));height:max(440px,min(780px,calc(100dvh - 150px)));min-width:0;box-sizing:border-box}
 #aih .cps{display:flex;gap:2px;overflow-x:auto;padding:10px 10px 8px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none;position:relative}#aih .cps::-webkit-scrollbar{display:none}
 #aih .cp{flex:0 0 58px;border:0;background:none;padding:4px 0;border-radius:12px;font:inherit;color:var(--mut);cursor:pointer;text-align:center}#aih .cp.on{background:var(--fill)}#aih .cp.on small{color:var(--ink);font-weight:700}
 #aih .cp .pc{position:relative;display:block;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#f0ede6}#aih .cp .pc svg{width:42px;height:42px;display:block;border-radius:50%}#aih .cp .pc>b{line-height:42px;color:var(--ink)}
@@ -88,15 +96,11 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .cmp{border-top:1px solid var(--line);padding:10px 14px 12px;flex:none;display:grid;gap:8px}#aih .cmp textarea{margin:0;font-size:16px;line-height:1.45;min-height:54px;max-height:160px}
 #aih .how{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12px;color:var(--mut)}
 /* 보드 */
-#aih .col{margin-top:10px}#aih .col h3{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
 #aih .tag{font-size:10px;padding:2px 8px;border-radius:99px;color:#fff}
 #aih .tag.work{background:var(--brand)}#aih .tag.wait{background:#6b4cf0}#aih .tag.check{background:#ff9500}#aih .tag.done{background:#34c759}
-#aih .tk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;cursor:pointer;background:#fff;font-size:13px}
-#aih .tk b{display:block}#aih .tk .m2{font-size:11px;color:var(--mut);margin-top:2px}
-#aih .tk .st{margin-top:5px;border:0;border-radius:99px;padding:3px 10px;font:inherit;font-size:11px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}
-#aih .tk .st.ok{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}#aih .tag.done{text-decoration:none;color:#fff}
+#aih .tag.done{text-decoration:none;color:#fff}
 #aih .log{grid-column:1/-1}#aih .log div{font-size:12px;color:var(--mut);padding:3px 0}#aih .log b{color:var(--tx)}
-@media(max-width:1000px){#aih,#aih.stu{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#aih.stu>.office,#aih.stu>.cht,#aih.stu>.r{grid-column:1;grid-row:auto}#aih .cht{position:static;height:min(680px,82vh);height:min(680px,82dvh);scroll-margin-top:12px}}
+@media(max-width:1000px){#aih,#aih.stu{grid-template-columns:minmax(0,1fr);}#aih.stu>.lft{display:contents}#aih.stu>*,#aih.stu .r{grid-column:1;margin-top:0}#aih.stu .hdr{order:0}#aih.stu .office{order:1}#aih.stu .cht{order:2}#aih.stu .r{order:3}#aih .cht{position:static;height:min(680px,82vh);height:min(680px,82dvh);scroll-margin-top:12px}}
 @media(max-width:620px){#aih .office{aspect-ratio:1/1}}
 `;
   document.head.appendChild(s);
@@ -186,14 +190,23 @@ function header(){
    <div class="kpi"><div><b>${on}/${A().length}</b><span>근무 중</span></div><div><b>${c.wait+c.work}</b><span>진행</span></div><div class="${c.check?"hot":""}"><b>${c.check}</b><span>확인 필요</span></div><div><b>${c.done}</b><span>완료</span></div></div></div>`;
 }
 
+/* 할 일 타임라인: 날짜별로 묶고 최근 것부터. 위 버튼으로 상태만 골라 볼 수 있어요 */
+let TLF="",TLN=8;
+const tlAt=t=>t.u||t.at||Date.now();
 function board(){
-  const all=stTasks().filter(t=>byName(t.who)),can=!!(CFG.repoWToken&&instrRepo());
-  const cols=[["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]];
-  return `<aside class="pn r"><h2>업무 보드</h2>`+cols.map(([k,l])=>{
-    const L=all.filter(t=>tState(t)[0]===k).slice(0,k==="done"?3:6);
-    return `<div class="col"><h3><span>${l}</span><span class="tag ${k}">${all.filter(t=>tState(t)[0]===k).length}</span></h3>`+(L.map(t=>`<div class="tk" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc((t.title||"").slice(0,26))}</b><div class="m2">${esc(t.who)} · ${ago(t.u||t.at||Date.now())}</div>${k==="wait"&&can?`<button class="st" onclick="event.stopPropagation();aihStart('${t.id}')">▶ 지금 시작</button>`:""}${t.res&&!t.done?`<button class="st" style="background:#ff9500" onclick="event.stopPropagation();openDoc('${sid(t.res)}')">결과 보기</button> <button class="st ok" onclick="event.stopPropagation();toggleTask('${t.id}')">확인 완료</button>`:""}</div>`).join("")||'<div class="m sub" style="margin:4px 0 0">없음</div>')+`</div>`;
-  }).join("")+`</aside>`;
+  const can=!!(CFG.repoWToken&&instrRepo()),all=stTasks().filter(t=>byName(t.who)).sort((a,b)=>tlAt(b)-tlAt(a));
+  const cnt=k=>k?all.filter(t=>tState(t)[0]===k).length:all.length,L=TLF?all.filter(t=>tState(t)[0]===TLF):all;
+  const d0=x=>{const d=new Date(x);d.setHours(0,0,0,0);return +d},day=x=>{const n=Math.round((d0(Date.now())-d0(x))/864e5);return(n<=0?"오늘":n===1?"어제":new Date(x).toLocaleDateString("ko-KR",{month:"long",day:"numeric"}))+(n>1?` <small>${n}일 전</small>`:"")};
+  let last=null;
+  const rows=L.slice(0,TLN).map(t=>{
+    const s=tState(t),at=tlAt(t),d=d0(at),head=d!==last?`<li class="tld">${day(at)}</li>`:"";last=d;
+    const btn=(s[0]==="wait"&&can?`<button class="st" onclick="aihStart('${t.id}')">지금 시작</button>`:"")+(t.res&&!t.done?`<button class="st ck" onclick="openDoc('${sid(t.res)}')">결과 보기</button><button class="st ok" onclick="toggleTask('${t.id}')">확인 완료</button>`:"");
+    return head+`<li class="tli ${s[0]}"><time>${new Date(at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false})}</time><i></i><div class="tlb"><button class="tlt" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}</span></button>${btn?`<div class="tlx">${btn}</div>`:""}</div></li>`}).join("");
+  return `<section class="pn r"><h2>할 일 타임라인</h2><div class="tlf" role="group" aria-label="상태로 보기">${[["","전체"],["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]].map(([k,n])=>`<button class="${TLF===k?"on":""}" aria-pressed="${TLF===k}" onclick="aihTl('${k}')">${n} <b>${cnt(k)}</b></button>`).join("")}</div>
+  ${rows?`<ol class="tl">${rows}</ol>`:`<div class="tl0">${TLF?"이 상태의 할 일이 없어요":"아직 할 일이 없어요. 채팅으로 첫 지시를 보내 보세요."}</div>`}${L.length>TLN?`<button class="tlm" onclick="aihTlMore()">${L.length-TLN}건 더 보기</button>`:""}</section>`;
 }
+window.aihTl=k=>{const t=$("#mmsg");if(t)mDraft=t.value;TLF=k;TLN=8;render()};
+window.aihTlMore=()=>{const t=$("#mmsg");if(t)mDraft=t.value;TLN+=12;render()};
 
 function logbox(){
   const logs=vtasks().filter(t=>byName(t.who)).slice().sort((a,b)=>(b.u||b.at||0)-(a.u||a.at||0)).slice(0,6);
@@ -389,7 +402,7 @@ window.erpOfficeToggle=()=>{CFG.erpOffice=CFG.erpOffice===0?1:0;saveCfg();render
 
 function studioHome(){
   css();
-  return `<div id="aih" class="stu">${header()}${office()}${chatPanel()}${board()}</div>`;
+  return `<div id="aih" class="stu">${header()}<div class="lft">${office()}${board()}</div>${chatPanel()}</div>`;
 }
 
 /* 렌더 뒤: 직원 이동 시작 + 주기적으로 다시 배치 */
