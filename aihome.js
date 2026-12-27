@@ -256,7 +256,7 @@ function erpData(){
 }
 function erpDash(){
   css();erpCss();
-  const d=erpData(),kc=(pg,l,v,sub,cls="")=>`<div class="kc ${cls}" onclick="${pg==='erp'?"erpTab('pnl')":`go('${pg}')`}"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
+  const d=erpData(),kc=(pg,l,v,sub,cls="")=>`<div class="kc ${cls}" onclick="${pg==='erp'?"erpTab('pnl')":pg==='schedule'?"erpTab('cal')":`go('${pg}')`}"><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
   const mx=Math.max(1,...d.months.map(x=>x[1]));
   const kpi=`<div class="erpk">
    ${kc("revenue","이번 달 매출",_man(d.m)+"원",d.diff===null?"지난달 기록 없음":`<span class="${d.diff>=0?"up":"dn"}">${d.diff>=0?"▲":"▼"} ${Math.abs(d.diff)}%</span> 지난달 대비`)}
@@ -269,7 +269,7 @@ function erpDash(){
   const mods=[["pos","영업·판매","매장 POS"],["inventory","재고·구매","품목 "+(D.inv||[]).length],["revenue","회계·수익","장부 "+(D.ledger||[]).length+"건"],["todo","프로젝트·업무","진행 "+d.prog],["schedule","일정","오늘 "+d.evs.length],["contents","컨텐츠","자료 "+(D.contents||[]).length],["chat","인사(AI 직원)",A().length+"명"],["messenger","소통","메신저"]];
   const left=`<div>
    <div class="pn"><h2>📈 월별 매출 (최근 6개월)</h2><div class="chart">${d.months.map(x=>`<div class="${x[2]?"cur":""}"><u>${x[1]?_man(x[1]):""}</u><i style="height:${Math.max(3,Math.round(x[1]/mx*88))}%"></i><span>${x[0]}</span></div>`).join("")}</div></div>
-   <div class="pn" style="margin-top:14px"><h2>🧭 모듈 바로가기</h2><div class="mods">${mods.map(m=>`<div class="md" onclick="go('${m[0]}')"><b>${m[1]}</b><span>${m[2]}</span></div>`).join("")}</div></div>
+   <div class="pn" style="margin-top:14px"><h2>🧭 모듈 바로가기</h2><div class="mods">${mods.map(m=>`<div class="md" onclick="${m[0]==='schedule'?"erpTab('cal')":`go('${m[0]}')`}"><b>${m[1]}</b><span>${m[2]}</span></div>`).join("")}</div></div>
    <div class="pn" style="margin-top:14px"><h2>🧾 최근 판매</h2><div class="lst">${d.led.map(e=>`<div><b style="font-weight:600">${esc((e.item||"판매").slice(0,24))}</b><span>${esc((e.date||"").slice(5))} · ${_w(e.total||e.price||0)}</span></div>`).join("")||'<div class="none">장부에 기록이 없어요</div>'}</div></div>
 
   </div>`;
@@ -282,7 +282,7 @@ function erpDash(){
 
 /* ── 2단계: 영업·재고 표 화면 (공통 틀: 요약 카드 → 필터 → 표 → 상세 서랍) ── */
 let ERPTAB="dash",ERPQ="",ERPM="",ERPCAT="",ERPLOW=false;
-const ERPTABS=[["dash","대시보드"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["pnl","월 손익"],["stock","재고·구매"]];
+const ERPTABS=[["dash","대시보드"],["cal","일정"],["pos","매장 POS"],["sales","영업·판매"],["rev","수익"],["pnl","월 손익"],["stock","재고·구매"]];
 const ledAmt=e=>+e.total||+e.price||0;
 function erpTable(cols,rows,onrow){
   return `<div class="tbw"><table class="tb"><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr onclick="${onrow(r)}">${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="none">조건에 맞는 기록이 없어요</td></tr>`}</tbody></table></div>`;
@@ -364,13 +364,14 @@ function erpHome(){
   css();erpCss();erpCss2();
   const tabs=`<div class="erptabs">${ERPTABS.map(([k,n])=>`<button class="${ERPTAB===k?"on":""}" onclick="erpTab('${k}')">${n}</button>`).join("")}</div>`;
   if(ERPTAB==="pos")return `<div id="aih" style="display:block"><div id="posbar">${tabs}</div></div>`;
+  if(ERPTAB==="cal")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.schedule()}</div>`;
   if(ERPTAB==="rev")return `<div id="aih" style="display:block">${tabs}</div><div style="margin-top:14px">${views.revenue()}</div>`;
   const body=ERPTAB==="pnl"?erpPnl():ERPTAB==="sales"?erpSales():ERPTAB==="stock"?erpStock():erpDash();
   return `<div id="aih"><div class="hdr"><div><h1>LINUS COMPANY · ERP</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})} · 마지막 갱신 ${stampHM(Date.now())}</div></div></div>${tabs}${body}</div>`;
 }
 function erpCss2(){
   if($("#erpCss2"))return;const e=document.createElement("style");e.id="erpCss2";
-  e.textContent=`#aih .erptabs{grid-column:1/-1;display:flex;gap:6px}#aih .erptabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer;color:var(--mut)}#aih .erptabs .on{background:#1f2430;color:#fff;border-color:#1f2430}
+  e.textContent=`#aih .erptabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}#aih .erptabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer;color:var(--mut)}#aih .erptabs .on{background:#1f2430;color:#fff;border-color:#1f2430}
 #aih .flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}#aih .flt input[type=search],#aih .flt select{width:auto;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:#1f2430}#aih .flt .tg{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:12px;cursor:pointer;color:var(--brand)}
 #aih .flt input[type=search]::placeholder{color:#a0a6b3;opacity:1}#aih .flt input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;padding:0;margin:0 4px 0 0;accent-color:#c8553d;vertical-align:middle}#aih .flt label{display:flex;align-items:center;color:#4a5060}html:has(#aih){background:#f5f6f8}body:has(#aih) .stat:not(.hl){background:#fff!important;border:1px solid rgba(0,0,0,.08);box-shadow:none!important;color:#1f2430}body:has(#aih) .stat small{color:#7a8190!important}body:has(#aih) .tabs.setTabs{background:rgba(0,0,0,.05)!important;border:0}body:has(#aih) .tabs.setTabs button{color:#4a5060!important;background:transparent}body:has(#aih) .tabs.setTabs button.on{background:#fff!important;color:#1f2430!important;box-shadow:0 1px 3px rgba(0,0,0,.1)}#aih .flt .chp{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:#4a5060}#aih .flt .chp.on{background:#d63a3a;border-color:#d63a3a;color:#fff}
 #aih .tbw{overflow-x:auto}#aih .tb{width:100%;border-collapse:collapse;font-size:13px}#aih .tb th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -379,7 +380,7 @@ function erpCss2(){
 #erpDr h3{margin:0 0 4px;font-size:18px}#erpDr .r2{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}#erpDr .r2 span{color:#7b8190}#erpDr button{margin-top:14px;width:100%;border:0;border-radius:12px;padding:11px;background:#c8553d;color:#fff;font:inherit;font-weight:700;cursor:pointer}#erpDr button.g{background:#f0f1f4;color:#1f2430;margin-top:8px}`;
   document.head.appendChild(e);
 }
-window.erpTab=k=>{ERPTAB=k;ERPQ="";render()};
+window.erpTab=k=>{ERPTAB=k;ERPQ="";render();if(k==="cal"&&typeof calAuto==="function")calAuto()};
 window.erpTabNow=()=>ERPTAB;
 window.erpGo=k=>{ERPTAB=k;ERPQ="";go("erp")};
 window.erpQset=v=>{ERPQ=v;render();setTimeout(()=>{const i=$("#erpq");if(i){i.focus();try{i.setSelectionRange(v.length,v.length)}catch{}}},0)};
