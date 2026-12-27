@@ -80,6 +80,11 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .tli:before{content:"";position:absolute;left:58.5px;top:0;bottom:0;width:2px;background:#e6e7ea}#aih .tld+.tli:before{top:14px}#aih .tli:last-child:before{bottom:auto;height:16px}
 #aih .tlb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}#aih .tlt{flex:1 1 200px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}#aih .tlt b{display:block;font-size:14px;line-height:22px;font-weight:600;overflow-wrap:anywhere}#aih .tlt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}#aih .tlt em{font-style:normal;margin-right:7px;text-decoration:none}
 #aih .tli.done{text-decoration:none}#aih .tli.done .tlt b{color:var(--mut);font-weight:500}#aih .tlx{display:flex;gap:6px;flex:none}#aih .st{border:0;border-radius:99px;padding:8px 13px;font:inherit;font-size:12px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}#aih .st.ck{background:#ff9500}#aih .st.ok{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#aih .tlh{display:flex;align-items:center;justify-content:space-between;gap:10px}#aih .tlh h2{margin:0}#aih .tle{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+#aih .tlk{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px 12px;margin:12px 0 6px;box-shadow:0 6px 18px rgba(31,36,48,.08)}#aih .tlg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink);margin-top:8px}#aih .tlk .st{flex:none;padding:10px 16px;font-size:13px}#aih .tlk button:disabled{opacity:.4;cursor:default}
+#aih .tlc{flex-wrap:nowrap;align-items:flex-start;cursor:pointer;padding-right:2px}#aih .tlc .tlt{order:1}#aih .tlc input{order:2;flex:none;width:26px!important;height:26px!important;min-width:26px;box-sizing:border-box;padding:0;margin:4px 0;border-radius:50%}#aih .tlc input:not(:checked){border:2px solid #a9adb7!important;background:#fff!important}
+#aih .tlg{flex-wrap:wrap}#aih .tl0.sm{padding:8px 0 4px;font-size:12px}#aih .bn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}#aih .bn>div:first-child{flex:1 1 200px;min-width:0}#aih .bn b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere;color:var(--ink)}#aih .bn small{font-size:12px;color:var(--mut)}
+#aih .tlu{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill2);border-radius:12px;padding:8px 8px 8px 14px;margin-top:12px;font-size:13px;color:var(--ink)}#aih .tlu button{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 #aih .tl0{padding:22px 0 8px;font-size:13px;color:var(--mut)}#aih .tlm{width:100%;border:0;background:var(--fill2);border-radius:12px;padding:12px;margin-top:10px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 #aih .cht{position:sticky;top:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:max(440px,min(780px,calc(100vh - 150px)));height:max(440px,min(780px,calc(100dvh - 150px)));min-width:0;box-sizing:border-box}
 #aih .cps{display:flex;gap:2px;overflow-x:auto;padding:10px 10px 8px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none;position:relative}#aih .cps::-webkit-scrollbar{display:none}
@@ -191,21 +196,70 @@ function header(){
 }
 
 /* 할 일 타임라인: 날짜별로 묶고 최근 것부터. 위 버튼으로 상태만 골라 볼 수 있어요 */
-let TLF="",TLN=8;
-const tlAt=t=>t.u||t.at||Date.now();
+let TLF="",TLN=8,TLE=0,TLS=new Set(),TLU=[],TLB=0;
+const tlAt=t=>t.at||t.u||Date.now(); /* 지시한 날. 앱을 고칠 때 바뀌는 u 는 at 이 없을 때만 써요 */
+/* 정리: 골라 주는 것은 '시작 대기'와 '완료'뿐이에요. 진행 중·확인 필요는 직접 체크할 때만 지워요 */
+const tlOld=(L,d)=>L.filter(t=>["wait","done"].includes(tState(t)[0])&&Date.now()-tlAt(t)>d*864e5);
+const tlKey=t=>(t.title||"").toLowerCase().replace(/^\s*\[[^\]]*\]/,"").replace(/[^0-9a-z가-힣]/g,"");
+function tlSame(a,b){ /* 담당이 같고 제목이 같거나 거의 같으면 중복(숫자가 다르면 다른 일) */
+  if(a.who!==b.who)return false;const x=tlKey(a),y=tlKey(b);if(!x||!y)return false;if(x===y)return true;
+  if(x.replace(/\D/g,"")!==y.replace(/\D/g,"")||Math.min(x.length,y.length)<6)return false;
+  const g=s=>{const m={};for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m[k]=(m[k]||0)+1}return m},p=g(x),q=g(y);let c=0;Object.keys(p).forEach(k=>c+=Math.min(p[k],q[k]||0));
+  return 2*c/(x.length+y.length-2)>=.88;
+}
+function tlDup(L){ /* 묶음마다 가장 많이 진행된(같으면 최근) 하나만 남기고 나머지 */
+  const w={check:3,work:2,done:1,wait:0},keep=[],dup=[];
+  [...L].sort((a,b)=>w[tState(b)[0]]-w[tState(a)[0]]||tlAt(b)-tlAt(a)).forEach(t=>{if(!keep.some(k=>tlSame(k,t)))keep.push(t);else if(["wait","done"].includes(tState(t)[0]))dup.push(t)});
+  return dup;
+}
 function board(){
   const can=!!(CFG.repoWToken&&instrRepo()),all=stTasks().filter(t=>byName(t.who)).sort((a,b)=>tlAt(b)-tlAt(a));
   const cnt=k=>k?all.filter(t=>tState(t)[0]===k).length:all.length,L=TLF?all.filter(t=>tState(t)[0]===TLF):all;
   const d0=x=>{const d=new Date(x);d.setHours(0,0,0,0);return +d},day=x=>{const n=Math.round((d0(Date.now())-d0(x))/864e5);return(n<=0?"오늘":n===1?"어제":new Date(x).toLocaleDateString("ko-KR",{month:"long",day:"numeric"}))+(n>1?` <small>${n}일 전</small>`:"")};
+  if(TLB)return binView();
   let last=null;
-  const rows=L.slice(0,TLN).map(t=>{
+  const dup=TLE?tlDup(all):[],max=TLE?L.length:TLN;
+  const rows=L.slice(0,max).map(t=>{
     const s=tState(t),at=tlAt(t),d=d0(at),head=d!==last?`<li class="tld">${day(at)}</li>`:"";last=d;
+    const tm=new Date(at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false});
     const btn=(s[0]==="wait"&&can?`<button class="st" onclick="aihStart('${t.id}')">지금 시작</button>`:"")+(t.res&&!t.done?`<button class="st ck" onclick="openDoc('${sid(t.res)}')">결과 보기</button><button class="st ok" onclick="toggleTask('${t.id}')">확인 완료</button>`:"");
-    return head+`<li class="tli ${s[0]}"><time>${new Date(at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false})}</time><i></i><div class="tlb"><button class="tlt" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}</span></button>${btn?`<div class="tlx">${btn}</div>`:""}</div></li>`}).join("");
-  return `<section class="pn r"><h2>할 일 타임라인</h2><div class="tlf" role="group" aria-label="상태로 보기">${[["","전체"],["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]].map(([k,n])=>`<button class="${TLF===k?"on":""}" aria-pressed="${TLF===k}" onclick="aihTl('${k}')">${n} <b>${cnt(k)}</b></button>`).join("")}</div>
-  ${rows?`<ol class="tl">${rows}</ol>`:`<div class="tl0">${TLF?"이 상태의 할 일이 없어요":"아직 할 일이 없어요. 채팅으로 첫 지시를 보내 보세요."}</div>`}${L.length>TLN?`<button class="tlm" onclick="aihTlMore()">${L.length-TLN}건 더 보기</button>`:""}</section>`;
+    if(TLE)return head+`<li class="tli ${s[0]}"><time>${tm}</time><i></i><label class="tlb tlc"><input type="checkbox" value="${esc(t.id)}" ${TLS.has(t.id)?"checked":""} onchange="aihCk(this)"><span class="tlt"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}${dup.includes(t)?" · 중복":""}</span></span></label></li>`;
+    return head+`<li class="tli ${s[0]}"><time>${tm}</time><i></i><div class="tlb"><button class="tlt" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}</span></button>${btn?`<div class="tlx">${btn}</div>`:""}</div></li>`}).join("");
+  return `<section class="pn r"><div class="tlh"><h2>할 일 타임라인</h2><div class="tlx">${!TLE&&tlBin().length?`<button class="tle" onclick="aihBin()">휴지통 ${tlBin().length}</button>`:""}${all.length?`<button class="tle" onclick="aihEdit()">${TLE?"닫기":"정리"}</button>`:""}</div></div>${TLE?tlBar(all,dup):""}${TLU.length&&!TLE?`<div class="tlu"><span>${TLU.length}건을 휴지통으로 옮겼어요</span><button onclick="aihUndo()">되돌리기</button></div>`:""}<div class="tlf" role="group" aria-label="상태로 보기">${[["","전체"],["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]].map(([k,n])=>`<button class="${TLF===k?"on":""}" aria-pressed="${TLF===k}" onclick="aihTl('${k}')">${n} <b>${cnt(k)}</b></button>`).join("")}</div>
+  ${rows?`<ol class="tl">${rows}</ol>`:`<div class="tl0">${TLF?"이 상태의 할 일이 없어요":"아직 할 일이 없어요. 채팅으로 첫 지시를 보내 보세요."}</div>`}${L.length>max?`<button class="tlm" onclick="aihTlMore()">${L.length-TLN}건 더 보기</button>`:""}</section>`;
 }
-window.aihTl=k=>{const t=$("#mmsg");if(t)mDraft=t.value;TLF=k;TLN=8;render()};
+const tlBar=(all,dup)=>{const o7=tlOld(all,7).length,o30=tlOld(all,30).length,dn=all.filter(t=>t.done).length,b=(k,n,c)=>`<button onclick="aihPre('${k}')" ${c?"":"disabled"}>${n} <b>${c}</b></button>`;
+  return `<div class="tlk"><div class="tlf">${b("7","7일 지난 것",o7)}${b("30","30일 지난 것",o30)}${b("dup","중복",dup.length)}${b("done","완료",dn)}${b("none","선택 해제",TLS.size)}</div><div class="tlg"><span id="tlc">${tlCnt()}</span><div class="tlx"><button id="tldel2" class="st ok" onclick="aihPurge()" ${TLS.size?"":"disabled"}>완전 삭제</button><button id="tldel" class="st" onclick="aihDel()" ${TLS.size?"":"disabled"}>휴지통으로</button></div></div></div>`};
+const tlCnt=()=>TLS.size?`${TLS.size}건 선택`:"지울 할 일을 체크하거나 위 버튼으로 한 번에 고르세요";
+const tlKeep=()=>{const t=$("#mmsg");if(t)mDraft=t.value};
+window.aihEdit=()=>{tlKeep();TLE=TLE?0:1;TLS.clear();TLU=[];TLN=8;render()};
+window.aihCk=e=>{TLS[e.checked?"add":"delete"](e.value);$("#tlc").textContent=tlCnt();$("#tldel").disabled=$("#tldel2").disabled=!TLS.size;const n=document.querySelector(".tlk .tlf button:last-child");n.disabled=!TLS.size;n.querySelector("b").textContent=TLS.size};
+window.aihPre=k=>{tlKeep();const all=stTasks().filter(t=>byName(t.who));TLS=new Set((k==="none"?[]:k==="dup"?tlDup(all):k==="done"?all.filter(t=>t.done):tlOld(all,+k)).map(t=>t.id));TLF="";render()};
+window.aihDel=()=>{
+  const all=stTasks().filter(t=>TLS.has(t.id)),n=all.length;if(!n)return;const run=all.filter(t=>["work","check"].includes(tState(t)[0])).length;
+  if(!confirm(`할 일 ${n}건을 삭제할까요?${run?`\n이 중 ${run}건은 진행 중이거나 결과 확인 전이에요.`:""}\n휴지통에 30일 보관돼서 되살릴 수 있어요.`))return;
+  tlKeep();const ids=tasksToTrash(all.map(t=>t.id));if(!ids.length)return;TLU=ids;TLS.clear();TLE=0;TLN=8;render();
+};
+/* 완전 삭제: 휴지통을 거치지 않아요 */
+const tlGone="되살릴 수 없어요. 정말 완전히 삭제할까요?";
+window.aihPurge=()=>{
+  const all=stTasks().filter(t=>TLS.has(t.id)),n=all.length;if(!n)return;const run=all.filter(t=>["work","check"].includes(tState(t)[0])).length;
+  if(!confirm(`할 일 ${n}건을 완전히 삭제해요.${run?`\n이 중 ${run}건은 진행 중이거나 결과 확인 전이에요.`:""}\n${tlGone}`))return;
+  tlKeep();const k=tasksPurge(all.map(t=>t.id));if(!k)return;TLS.clear();TLE=0;TLN=8;render();toast(k+"건을 완전히 삭제했어요");
+};
+/* 휴지통 보기 */
+const tlBin=()=>D.ledtrash.filter(x=>x.kind==="tasks"&&x.at>Date.now()-trashDays("tasks")*864e5).sort((a,b)=>b.at-a.at);
+function binView(){
+  const L=tlBin();
+  return `<section class="pn r"><div class="tlh"><h2>할 일 휴지통</h2><div class="tlx">${L.length?`<button class="tle" onclick="aihBinAll()">모두 완전 삭제</button>`:""}<button class="tle" onclick="aihBin()">닫기</button></div></div><div class="tl0 sm">30일이 지나면 자동으로 사라져요.</div>
+  ${L.map(x=>`<div class="bn"><div><b>${esc(x.rec.title||"(제목 없음)")}</b><small>${esc(x.rec.who||"")} · ${Math.max(1,Math.ceil((x.at+trashDays("tasks")*864e5-Date.now())/864e5))}일 남음</small></div><div class="tlx"><button class="st ok" onclick="aihBack('${sid(x.id)}')">되살리기</button><button class="st" onclick="aihGone('${sid(x.id)}')">완전 삭제</button></div></div>`).join("")||'<div class="tl0">비어 있어요</div>'}</section>`;
+}
+window.aihBin=()=>{tlKeep();TLB=TLB?0:1;TLU=[];if(TLB&&trashPrune())save();render()};
+window.aihBack=id=>{tlKeep();const n=tasksFromTrash([id]);render();toast(n?"할 일을 되살렸어요":"이미 있어요")};
+window.aihGone=id=>{const x=D.ledtrash.find(t=>t.id===id);if(!x||!confirm(`"${x.rec.title||"할 일"}"\n${tlGone}`))return;tlKeep();tasksPurge([],[id]);render()};
+window.aihBinAll=()=>{const L=tlBin();if(!L.length||!confirm(`휴지통의 할 일 ${L.length}건을 모두 비워요.\n${tlGone}`))return;tlKeep();const n=tasksPurge([],L.map(x=>x.id));if(n)TLB=0;render();if(n)toast(n+"건을 완전히 삭제했어요")};
+window.aihUndo=()=>{tlKeep();const n=tasksFromTrash(TLU);TLU=[];render();toast(n?n+"건을 되돌렸어요":"되돌릴 할 일이 없어요")};
+window.aihTl=k=>{TLS.clear();const t=$("#mmsg");if(t)mDraft=t.value;TLF=k;TLN=8;render()};
 window.aihTlMore=()=>{const t=$("#mmsg");if(t)mDraft=t.value;TLN+=12;render()};
 
 function logbox(){

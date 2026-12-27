@@ -778,7 +778,7 @@ function merge(a,b){
 /* ---------- 데이터 안전장치 (장부·일정·컨텐츠·수익 기록) ----------
    ① 이 기기 보조 저장소(IndexedDB "rino-safe")에 자동 복사(최신본 + 날짜별 30일 + 지우기·불러오기 직전본), ② 지운 기록은 휴지통(D.ledtrash, 동기화)에 90일 보관,
    ③ 시작할 때 해당 목록이 비어 있는데 보조 저장소에 있으면 되살림, ④ 백업 파일(JSON) 받기·합쳐 불러오기, ⑤ 설정의 「데이터 잠금」으로 삭제·전체 불러오기를 막아요. */
-const SAFE_LISTS=["ledger","events","contents","revenue"],SAFE_NAME={ledger:"장부",events:"일정",contents:"컨텐츠",revenue:"수익 기록"};
+const SAFE_LISTS=["ledger","events","contents","revenue"],SAFE_NAME={ledger:"장부",events:"일정",contents:"컨텐츠",revenue:"수익 기록",tasks:"할 일"};
 let LS_INFO=null,LS_ASKED=0,_lsT=0,LS_PERSIST=0;
 const lsDb=()=>new Promise(ok=>{try{const r=indexedDB.open("rino-safe",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const lsReq=(mode,f)=>lsDb().then(db=>!db?null:new Promise(ok=>{try{const t=db.transaction("k",mode),r=f(t.objectStore("k"));t.oncomplete=()=>ok(r&&"result"in r?r.result:true);t.onerror=t.onabort=()=>ok(null)}catch{ok(null)}}));
@@ -786,7 +786,7 @@ const lsPut=(k,v)=>lsReq("readwrite",o=>o.put(v,k));
 const lsGet=k=>lsReq("readonly",o=>o.get(k));
 const lsKeys=()=>lsReq("readonly",o=>o.getAllKeys()).then(r=>Array.isArray(r)?r:[]);
 const lsDel=k=>lsReq("readwrite",o=>o.delete(k));
-const lsPayload=()=>({at:Date.now(),ledger:D.ledger,events:D.events,contents:D.contents,revenue:D.revenue,prices:D.prices,goals:{ledGoals:D.set.ledGoals,ledGoalsM:D.set.ledGoalsM,ledGoalBy:D.set.ledGoalBy},trash:D.ledtrash});
+const lsPayload=()=>({at:Date.now(),ledger:D.ledger,events:D.events,contents:D.contents,revenue:D.revenue,prices:D.prices,goals:{ledGoals:D.set.ledGoals,ledGoalsM:D.set.ledGoalsM,ledGoalBy:D.set.ledGoalBy},trash:D.ledtrash.filter(x=>x.kind!=="tasks")});
 const lsCount=sn=>SAFE_LISTS.reduce((a,l)=>a+((sn&&sn[l])||[]).length,0);
 async function lsPrune(){
   const ks=await lsKeys(),keep=(pre,n)=>ks.filter(k=>String(k).startsWith(pre)).sort().slice(0,-n);
@@ -852,12 +852,39 @@ function lsImport(f){
     await lsSnapNow("import-before");const r=lsMergeIn(o);save();LS_INFO=null;render();toast(r.total?"합쳤어요: "+lsSumm(r):"합칠 기록이 없었어요 (모두 이미 있어요)")}catch{alert("백업 파일이 아니에요. ‘백업 파일 받기’로 만든 파일을 골라 주세요")}});
 }
 /* 휴지통: 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요(kind로 구분). 동기화돼서 다른 기기에서도 보여요 */
-const TRASH_LIST={ledger:"ledger",events:"events",contents:"contents",revenue:"revenue"};
+const TRASH_LIST={ledger:"ledger",events:"events",contents:"contents",revenue:"revenue",tasks:"tasks"};
 function trashPut(kind,e){
   const{u,...rec}=e;D.ledtrash.push({id:uid(),at:Date.now(),kind,rec});
-  const cut=Date.now()-90*864e5;D.ledtrash=D.ledtrash.filter(x=>x.at>cut);
+  trashPrune();
+}
+/* 보관 기간: 할 일 30일, 장부·일정·컨텐츠·수익 90일. 지난 것은 자동으로 사라져요 */
+const trashDays=k=>k==="tasks"?30:90;
+function trashPrune(){const n=D.ledtrash.length;D.ledtrash=D.ledtrash.filter(x=>x.at>Date.now()-trashDays(x.kind)*864e5);return n-D.ledtrash.length}
+/* 할 일 완전 삭제: 휴지통에 남기지 않아요(되살릴 수 없음). ids=업무 id, tids=휴지통 id */
+function tasksPurge(ids,tids){
+  if(dataGuard()||!isAdmin())return 0;
+  const S=new Set(ids||[]),T=new Set(tids||[]),go=D.tasks.filter(t=>S.has(t.id)),tr=D.ledtrash.filter(x=>x.kind==="tasks"&&T.has(x.id)),now=Date.now();
+  go.forEach(t=>{if(t.ct)D.contents=D.contents.filter(c=>!(c.id===t.ct&&c.ph))});
+  D.tasks=D.tasks.filter(t=>!S.has(t.id));D.ledtrash=D.ledtrash.filter(x=>!tr.includes(x));
+  tr.forEach(x=>{D.del[x.rec.id]=Math.max(D.del[x.rec.id]||0,now)}); /* 지시함에서 다시 불러오지 않게 */
+  save();return go.length+tr.length;
+}
+/* 할 일 여러 개를 휴지통으로(내용이 아직 없는 '착수 자리' 컨텐츠도 함께 묶어 둬요). 돌려줄 때 쓰는 휴지통 id 목록을 돌려줘요 */
+function tasksToTrash(ids){
+  if(dataGuard()||!isAdmin())return [];
+  const S=new Set(ids),out=[];
+  D.tasks.filter(t=>S.has(t.id)).forEach(t=>{const ph=t.ct&&D.contents.find(c=>c.id===t.ct&&c.ph);trashPut("tasks",ph?{...t,_ph:ph}:t);out.push(D.ledtrash[D.ledtrash.length-1].id);if(ph)D.contents=D.contents.filter(c=>c!==ph)});
+  D.tasks=D.tasks.filter(t=>!S.has(t.id));save();return out;
+}
+function tasksFromTrash(tids){
+  if(!isAdmin())return 0;let n=0;
+  tids.forEach(id=>{const t=D.ledtrash.find(x=>x.id===id&&x.kind==="tasks");if(!t)return;const{_ph,...r}=t.rec,now=Date.now();
+    if(!D.tasks.some(x=>x.id===r.id)){delete D.del[r.id];D.tasks.push({...r,u:now});n++;if(_ph&&!D.contents.some(c=>c.id===_ph.id)){delete D.del[_ph.id];D.contents.push({..._ph,u:now})}}
+    D.ledtrash=D.ledtrash.filter(x=>x.id!==id)});
+  if(n)save();return n;
 }
 function ledRestoreTrash(id){
+  if((D.ledtrash.find(x=>x.id===id)||{}).kind==="tasks"){const n=tasksFromTrash([id]);render();toast(n?"할 일을 되살렸어요":"이미 있어요");return}
   if(!isAdmin())return;const t=D.ledtrash.find(x=>x.id===id);if(!t)return;const kind=t.kind||"ledger",l=TRASH_LIST[kind]||"ledger",r={...t.rec};
   if(D[l].some(x=>x.id===r.id)){toast("이미 있어요");return}
   delete D.del[r.id];if(kind==="ledger"){delete D.del["led-"+r.id];delete D.del["ship-"+r.id]}if(kind==="events"){delete r.nid;delete r.nh}
@@ -866,7 +893,7 @@ function ledRestoreTrash(id){
   save();render();toast(SAFE_NAME[kind]+" 기록을 되살렸어요")
 }
 function ledPurgeTrash(id){if(dataGuard())return;if(!isAdmin()||!confirm("휴지통에서 완전히 지울까요? (되살릴 수 없어요)"))return;D.ledtrash=D.ledtrash.filter(x=>x.id!==id);save();render()}
-const trashLabel=t=>{const r=t.rec||{},k=t.kind||"ledger";return k==="ledger"?(r.item||"(제품 미입력)")+(r.seller?" · "+r.seller:"")+" · 판매가 "+won(+r.price||0):k==="events"?(r.title||"(제목 없음)")+" · "+(r.date||""):k==="contents"?(r.title||"(제목 없음)"):(r.memo||"수익 기록")+" · "+won(+r.amount||0)};
+const trashLabel=t=>{const r=t.rec||{},k=t.kind||"ledger";return k==="ledger"?(r.item||"(제품 미입력)")+(r.seller?" · "+r.seller:"")+" · 판매가 "+won(+r.price||0):k==="events"?(r.title||"(제목 없음)")+" · "+(r.date||""):k==="contents"||k==="tasks"?(r.title||"(제목 없음)")+(k==="tasks"?" · "+(r.who||""):""):(r.memo||"수익 기록")+" · "+won(+r.amount||0)};
 /* 데이터 잠금: 켜면 장부·일정·컨텐츠·수익 기록 등의 삭제와 전체 불러오기를 막아요. 풀 때 관리자 비밀번호가 필요해요 */
 const dataLocked=()=>!!CFG.dataLock;
 function dataGuard(){if(!dataLocked())return false;toast("데이터가 잠겨 있어요. 설정 > 데이터·스킬에서 잠금을 풀어 주세요");return true}
@@ -904,7 +931,7 @@ function dataProtectCard(){
   <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" onclick="lsExport()">백업 파일 받기</button><label class="btn ghost" style="cursor:pointer">백업 파일 합치기<input type="file" accept=".json,application/json" hidden onchange="lsImport(this.files[0]);this.value=''"></label></div>
   <div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body"><b>🔒 데이터 잠금</b><div class="m sub" style="margin:4px 0 8px">잠그면 장부·일정·컨텐츠·수익 기록·단가표 삭제와 ‘전체 불러오기’가 막혀요. 입력·수정과 동기화는 그대로 돼요. 풀려면 관리자 비밀번호가 필요해요.</div>${lk?`<div class="m" style="margin-bottom:6px">잠근 시각: ${new Date(CFG.dataLock).toLocaleString("ko-KR")}</div><button class="btn ghost" onclick="dataUnlockOpen()">잠금 풀기</button>`:`<button class="btn" ${isAdmin()?"":"disabled"} onclick="dataLockOn()">지금 잠그기</button>`}</div></div>
   ${I&&I.snaps.length?`<details style="margin-top:6px"><summary class="m" style="cursor:pointer">자동 백업에서 되살리기 (${I.snaps.length}개)</summary>${I.snaps.map(x=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><span class="grow m">${fmt(x.at)} · ${x.n}건 ${String(x.k).startsWith("pre-")?"· "+(String(x.k).includes("delete")?"지우기 직전":String(x.k).includes("import")?"불러오기 직전":String(x.k).includes("lock")?"잠그기 직전":"복원 직전"):""}</span><button class="pill" style="background:var(--g)" onclick="lsRestore('${esc(String(x.k))}')">되살리기</button></div>`).join("")}</details>`:""}
-  <details style="margin-top:6px" ${tr.length?"open":""}><summary class="m" style="cursor:pointer">🗑 휴지통 (${tr.length}건 · 90일 보관)</summary>${tr.map(t=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t" style="font-size:14px"><span class="pill" style="background:var(--g);font-size:11px">${SAFE_NAME[t.kind||"ledger"]}</span> ${esc(trashLabel(t))}</div><div class="m">지운 날 ${fmt(t.at)}</div></div><button class="pill" style="background:var(--g)" onclick="ledRestoreTrash('${t.id}')">되살리기</button><button class="icon del" style="width:28px;height:28px" onclick="ledPurgeTrash('${t.id}')" aria-label="완전 삭제">✕</button></div>`).join("")||'<div class="m" style="padding:6px 0">비어 있어요. 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요.</div>'}</details>
+  <details style="margin-top:6px" ${tr.length?"open":""}><summary class="m" style="cursor:pointer">🗑 휴지통 (${tr.length}건 · 90일 보관, 할 일은 30일)</summary>${tr.map(t=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t" style="font-size:14px"><span class="pill" style="background:var(--g);font-size:11px">${SAFE_NAME[t.kind||"ledger"]}</span> ${esc(trashLabel(t))}</div><div class="m">지운 날 ${fmt(t.at)}</div></div><button class="pill" style="background:var(--g)" onclick="ledRestoreTrash('${t.id}')">되살리기</button><button class="icon del" style="width:28px;height:28px" onclick="ledPurgeTrash('${t.id}')" aria-label="완전 삭제">✕</button></div>`).join("")||'<div class="m" style="padding:6px 0">비어 있어요. 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요.</div>'}</details>
   </div></div>`;
 }
 const persist=()=>{try{localStorage.setItem("rino-ws",JSON.stringify(D))}catch{}try{lsSchedule()}catch{}};
