@@ -1,15 +1,15 @@
 /* ════════ AI 스튜디오 홈 v2 (기업형 사무실) ════════
    설계: docs/AI스튜디오_기획서.md
    · 위: 회사 헤더 + 현황 지표(가동 직원·진행·확인 필요·완료)
-   · 왼쪽: 팀장 영환 지시창(받는 사람 선택 → 편지 전달 → ▶ 시작)
-   · 가운데: 한 층짜리 사무실 — 팀 구역·책상·라운지·결재 줄. 직원은 상태에 따라 걸어 다녀요
+   · 오른쪽: 직원 채팅 — 메신저와 같은 대화방. 직원을 고르고 글을 보내면 지시가 돼요
+   · 왼쪽: 3D 사무실(aihome3d.js) — 팀 구역·책상·라운지·결재 줄. 직원은 상태에 따라 걸어 다녀요
        쉬는 중=라운지 산책 / 지시 도착=자리 대기 / 일하는 중=책상 타이핑 / 확인 필요=팀장 결재 줄
-   · 오른쪽: 업무 보드(확인 필요 → 진행 → 시작 대기 → 완료)  · 아래: 활동 기록
+   · 사무실 아래: 업무 보드(확인 필요 → 진행 → 시작 대기 → 완료)
    index.html 의 전역(D, save, render, esc, go, vtasks, dispatchTask, startNow, mCan, isAdmin, CFG …)을 그대로 써요. */
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
-let SEL="younghwan",DRAFT="",DUE="",BUSY=0;
+let SEL="younghwan"; /* 지금 채팅 중인 직원(호출 ID) 또는 대화방 id */
 
 /* 사무실 배치 (가로·세로 %) */
 const ZONES=[
@@ -20,13 +20,16 @@ const DESK={younghwan:[10,22],naru:[28,22],giho:[48,22],harin:[60,22],jisu:[78,2
 const LOUNGE=[[14,50],[30,52],[50,49],[66,52],[84,50],[40,47],[58,53]];
 const SKIN=["#f2c9a5","#e8b48f","#f6d5b8","#d9a07c"],HAIR=["#3b2a20","#1f1a2e","#5a3a28","#2b2b2b","#7a4b2a"],
  CLO={younghwan:"#c8553d",naru:"#5856d6",giho:"#ff9500",harin:"#e8a46a",jisu:"#af52de",daon:"#8e7cf0",siyeon:"#34c759",yujin:"#e5762f",mina:"#3b82c4",bizsetup:"#a05cc0"};
-const POS={},TGT={},LASTMOVE={};  /* 직원별 현재 위치·목표 (다시 그려도 유지) */
+const TGT={}; /* 직원별 목표 자리 */
 
 const A=()=>D.set.agents||[];
 const byId=id=>A().find(a=>a.agent===id);
 const byName=n=>A().find(a=>a.name===n);
-const myTasks=n=>vtasks().filter(t=>t.who===n);
+/* 채팅으로 보낸 지시는 업무 목록(vtasks)에서는 숨기지만, 스튜디오에서는 최근 7일치를 함께 보여 줘요 */
+const stTasks=()=>D.tasks.filter(t=>!tkHid(t)||(t.room&&t.doneBy!=="자동 정리"&&(t.at||0)>Date.now()-6048e5));
+const myTasks=n=>stTasks().filter(t=>t.who===n);
 function state(a){
+  if(typeof aiRun==="object"&&Object.keys(aiRun).some(k=>k.startsWith(a.name+"|")))return ["work","답변 쓰는 중"];
   const open=myTasks(a.name).filter(t=>!t.done);
   if(open.some(t=>t.res))return ["check","확인 필요"];
   if(open.some(t=>t.startAt))return ["work","일하는 중"];
@@ -64,32 +67,26 @@ body:has(#aih) #bgph{display:none}
 body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid rgba(0,0,0,.08)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 /* 사무실 */
 #aih .office{position:relative;width:100%;aspect-ratio:16/11;min-height:0;background:#fafaf8;border-radius:18px;border:1px solid var(--line);overflow:hidden}
-#aih .zone{position:absolute;border-radius:14px;border:0;color:#2b2230;opacity:.92}
-#aih .zone span{position:absolute;top:6px;left:10px;font-size:12px;font-weight:800;opacity:.8}
-#aih .lounge{position:absolute;left:2%;right:2%;top:43%;height:15%;border-radius:14px;background:#f0ede6;color:#9a8f7b;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box}
-#aih .prop{position:absolute;transform:translate(-50%,-50%);font-size:22px;line-height:1;pointer-events:none}
-#aih .prop.img svg{width:100%;height:auto;display:block}#aih .vaultbox{cursor:pointer}
-#aih .vaultbox big{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:36px}
-#aih .vaultbox em{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:700}
-#aih .ch{position:absolute;width:62px;margin:-52px 0 0 -31px;text-align:center;cursor:pointer;transition:left var(--dur,2.5s) linear,top var(--dur,2.5s) linear;z-index:3}
-#aih .ch svg{width:50px;height:59px;display:block;margin:0 auto;transition:transform .3s}
-#aih .ch.face-l svg{transform:scaleX(-1)}
-#aih .ch.walk svg{animation:aihwk .34s ease-in-out infinite}
-#aih .ch .nn{font-size:11px;font-weight:800;color:#2b2230;background:rgba(255,255,255,.85);border-radius:99px;display:inline-block;padding:0 7px;margin-top:-2px}
-#aih .ch.sel .nn{background:var(--ink);color:#fff}
-#aih .ch .bub{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff;border:1px solid var(--line);color:#8a8f9c}
-#aih .ch.work .bub{color:var(--brand)}#aih .ch.wait .bub{color:#6b4cf0}
-#aih .ch.check .bub{background:#ff9500;border-color:#ff9500;color:#fff;animation:aihp 1s ease-in-out infinite}
-#aih .ch.work svg:not(.x){animation:aihtp .3s steps(2) infinite}
-#aih .ch.walk.work svg{animation:aihwk .34s ease-in-out infinite}
-#aih .ch .task{font-size:9px;color:#5b5163;max-width:84px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#aih .ch .zz{position:absolute;right:-2px;top:2px;font-size:10px;font-weight:800;color:#8a7a9a;animation:aihz 2.4s ease-in infinite}
-#aih .env{position:absolute;z-index:9;font-size:22px;pointer-events:none;animation:aihf 1.1s ease-in forwards}
 #aih .o3 #aih3d{position:absolute;inset:0}
-#aih .mtg{position:absolute;right:10px;top:10px;z-index:5;display:flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px}
-#aih .mtg button{border:0;background:none;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer}
-#aih .mtg button.on{background:var(--ink);color:#fff}
 #aih .hint3{position:absolute;left:12px;bottom:10px;z-index:5;font-size:11px;color:#8a8f9c;pointer-events:none}
+#aih .no3{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:13px;color:var(--mut)}
+/* 스튜디오: 사무실+보드 왼쪽, 채팅 오른쪽 */
+#aih.stu{grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-rows:auto auto 1fr}#aih .bubble.me a,#aih .bubble.me .mtime a{color:#fff}body:has(#aih.stu) #fab,body:has(#aih.stu) #chatfab{display:none!important}#aih.stu>.office{grid-column:1;grid-row:2}#aih.stu>.r{grid-column:1;grid-row:3}#aih.stu>.cht{grid-column:2;grid-row:2/4}
+#aih.stu>.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}#aih.stu>.r h2{grid-column:1/-1;margin:0}
+#aih .cht{position:sticky;top:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;height:min(780px,calc(100vh - 24px));min-width:0;box-sizing:border-box}
+#aih .cps{display:flex;gap:2px;overflow-x:auto;padding:10px 10px 8px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none;position:relative}#aih .cps::-webkit-scrollbar{display:none}
+#aih .cp{flex:0 0 58px;border:0;background:none;padding:4px 0;border-radius:12px;font:inherit;color:var(--mut);cursor:pointer;text-align:center}#aih .cp.on{background:var(--fill)}#aih .cp.on small{color:var(--ink);font-weight:700}
+#aih .cp .pc{position:relative;display:block;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#f0ede6}#aih .cp .pc svg{width:42px;height:42px;display:block;border-radius:50%}#aih .cp .pc>b{line-height:42px;color:var(--ink)}
+#aih .cp small{display:block;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+#aih .cp .dt{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-sizing:content-box;background:#c3c7cf}#aih .dt.work{background:var(--brand)}#aih .dt.wait{background:#6b4cf0}#aih .dt.check{background:#ff9500}
+#aih .cp em{position:absolute;right:-6px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;padding:0 4px;box-sizing:border-box}
+#aih .chd{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}#aih .chd>div{min-width:0}#aih .chd small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aih .tag.rest{background:#8a8f9c}
+#aih .dsw{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}#aih .dsw.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#aih .cht .chatlog{flex:1;min-height:0;max-height:none;overflow:auto;padding:12px 14px;margin:0}#aih .cht .chatlog .none{margin:auto;text-align:center;font-size:13px;line-height:1.7;color:var(--mut)}
+#aih .cht .bubble{max-width:88%;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+#aih .cmp{border-top:1px solid var(--line);padding:10px 14px 12px;flex:none;display:grid;gap:8px}#aih .cmp textarea{margin:0;font-size:16px;line-height:1.45;min-height:54px;max-height:160px}
+#aih .how{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12px;color:var(--mut)}
 /* 보드 */
 #aih .col{margin-top:10px}#aih .col h3{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
 #aih .tag{font-size:10px;padding:2px 8px;border-radius:99px;color:#fff}
@@ -97,14 +94,10 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .tk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;cursor:pointer;background:#fff;font-size:13px}
 #aih .tk b{display:block}#aih .tk .m2{font-size:11px;color:var(--mut);margin-top:2px}
 #aih .tk .st{margin-top:5px;border:0;border-radius:99px;padding:3px 10px;font:inherit;font-size:11px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}
+#aih .tk .st.ok{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}#aih .tag.done{text-decoration:none;color:#fff}
 #aih .log{grid-column:1/-1}#aih .log div{font-size:12px;color:var(--mut);padding:3px 0}#aih .log b{color:var(--tx)}
-@keyframes aihwk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
-@keyframes aihtp{0%{transform:translateY(0)}100%{transform:translateY(-2px)}}
-@keyframes aihp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
-@keyframes aihz{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-@keyframes aihf{0%{transform:translate(0,0) scale(.8);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
-@media(max-width:1000px){#aih{grid-template-columns:1fr}}
-@media(max-width:620px){#aih .office{aspect-ratio:4/5}#aih .ch{width:50px;margin-left:-25px}#aih .ch svg{width:36px;height:42px}#aih .ch .task{display:none}}
+@media(max-width:1000px){#aih,#aih.stu{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#aih.stu>.office,#aih.stu>.cht,#aih.stu>.r{grid-column:1;grid-row:auto}#aih .cht{position:static;height:min(680px,82vh);height:min(680px,82dvh);scroll-margin-top:12px}}
+@media(max-width:620px){#aih .office{aspect-ratio:1/1}}
 `;
   document.head.appendChild(s);
 }
@@ -142,12 +135,6 @@ function face(a,i){
   const head=id==="siyeon"?"":"";
   return `<svg viewBox="0 0 64 76"><ellipse cx="32" cy="73" rx="17" ry="3" fill="rgba(0,0,0,.08)"/><path d="M11 74q0-24 21-24t21 24z" fill="${cl}"/><path d="M26 50l6 7 6-7" fill="#fff" opacity=".9"/><circle cx="32" cy="30" r="20" fill="${L[2]}"/><g fill="${L[1]}" stroke="${L[1]}" stroke-width="1">${HAIRP[L[0]]}</g><circle cx="20" cy="37" r="3" fill="#ff9aa2" opacity=".45"/><circle cx="44" cy="37" r="3" fill="#ff9aa2" opacity=".45"/>${eye}${glasses}${mouth}${PROP[id]||""}</svg>`;
 }
-/* 소품 이미지 (책상·소파·화분·커피) */
-const DESKSVG=on=>`<svg viewBox="0 0 80 54"><rect x="6" y="30" width="68" height="8" rx="3" fill="#cdb48a"/><rect x="12" y="38" width="5" height="14" fill="#b39a70"/><rect x="63" y="38" width="5" height="14" fill="#b39a70"/><rect x="26" y="6" width="28" height="20" rx="3" fill="#2b2f3a"/><rect x="29" y="9" width="22" height="14" rx="1.5" fill="${on?"#7fd6ff":"#4a5060"}"/>${on?'<path d="M32 13h12M32 17h8" stroke="#fff" stroke-width="1.6" opacity=".8"/>':""}<rect x="37" y="26" width="6" height="4" fill="#2b2f3a"/></svg>`;
-const SOFASVG='<svg viewBox="0 0 80 44"><rect x="6" y="10" width="68" height="22" rx="10" fill="#e8805f"/><rect x="2" y="18" width="14" height="22" rx="6" fill="#d96e4d"/><rect x="64" y="18" width="14" height="22" rx="6" fill="#d96e4d"/><rect x="14" y="22" width="52" height="16" rx="6" fill="#f2987a"/></svg>';
-const PLANTSVG='<svg viewBox="0 0 40 56"><path d="M20 38C8 34 6 18 12 8c8 4 10 14 8 30zM20 38c12-4 14-20 8-30-8 4-10 14-8 30z" fill="#4caf6e"/><path d="M12 38h16l-3 16H15z" fill="#c8553d"/></svg>';
-const COFFEESVG='<svg viewBox="0 0 40 44"><rect x="6" y="12" width="24" height="28" rx="5" fill="#fff" stroke="#c9c4b8" stroke-width="2"/><path d="M30 18h5a4 4 0 0 1 0 12h-5" fill="none" stroke="#c9c4b8" stroke-width="2.4"/><path d="M12 6q2-4 0-6M20 6q2-4 0-6" stroke="#b9b2a2" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="9" y="18" width="18" height="6" rx="2" fill="#7a4b2a"/></svg>';
-
 /* 직원이 갈 곳 정하기 */
 function target(a,idx){
   const s=state(a)[0],d=DESK[a.agent]||[50,50];
@@ -156,40 +143,43 @@ function target(a,idx){
   const cur=TGT[a.agent],stay=cur&&LOUNGE.some(p=>p[0]===cur[0]&&p[1]===cur[1])&&Math.random()<.45;
   return stay?cur:LOUNGE[Math.floor(Math.random()*LOUNGE.length)];
 }
-function place(el,a,idx,instant){
-  const s=state(a)[0],t=target(a,idx),p=POS[a.agent]||(POS[a.agent]=[...(DESK[a.agent]||[50,50])]);
-  TGT[a.agent]=t;
-  const dist=Math.hypot(t[0]-p[0],t[1]-p[1]);
-  if(dist<.5){el.classList.remove("walk");return}
-  const dur=instant?0:Math.max(.6,dist*.085);
-  el.style.setProperty("--dur",dur+"s");
-  el.classList.toggle("face-l",t[0]<p[0]);
-  el.classList.add("walk");el.style.left=t[0]+"%";el.style.top=t[1]+"%";
-  POS[a.agent]=[...t];
-  clearTimeout(LASTMOVE[a.agent]);LASTMOVE[a.agent]=setTimeout(()=>{el.classList.remove("walk")},dur*1000+80);
-}
-function chHtml(a,i){
-  const s=state(a),p=POS[a.agent]||(POS[a.agent]=[...(DESK[a.agent]||[50,50])]),ct=s[0]!=="rest"?curTitle(a):"";
-  return `<div class="ch ${s[0]} ${a.agent===SEL?"sel":""}" id="ch-${a.agent}" style="left:${p[0]}%;top:${p[1]}%" onclick="aihPick('${a.agent}')"><span class="bub">${s[1]}</span>${s[0]==="rest"?'<span class="zz">z z</span>':""}${face(a,i)}<div class="nn">${esc(a.name)}</div>${ct?`<div class="task">${esc(ct)}</div>`:""}</div>`;
+const use3d=()=>!!window.AIH3D;
+function office(){
+  return `<section class="office o3" id="aihOffice">${use3d()?'<div id="aih3d"></div><div class="hint3">드래그: 회전 · 직원을 누르면 채팅이 열려요</div>':`<div class="no3">${window.AIH3D_OFF?"이 기기에서는 3D 사무실을 띄울 수 없어요. 채팅 지시는 그대로 쓸 수 있어요.":"3D 사무실을 불러오는 중이에요"}</div>`}</section>`;
 }
 
-const use3d=()=>!!window.AIH3D&&CFG.aih3d!==0;
-const modeBtn=()=>window.AIH3D?`<div class="mtg"><button class="${use3d()?"on":""}" onclick="aih3dSet(1)">3D</button><button class="${use3d()?"":"on"}" onclick="aih3dSet(0)">2D</button></div>`:"";
-function office3(){
-  return `<section class="office o3" id="aihOffice"><div id="aih3d"></div>${modeBtn()}<div class="hint3">드래그: 회전 · 휠: 확대 · 직원 클릭: 지시</div></section>`;
+/* ── 직원 채팅: 메신저와 같은 대화방을 써요. 직원마다 1:1 방 하나(없으면 첫 글을 보낼 때 만들어요) ── */
+const soloRoom=a=>mrooms().find(r=>r.ai.length===1&&r.ai[0]===a.name&&Array.isArray(r.members)&&!r.members.length);
+const roomIdOf=a=>(soloRoom(a)||{id:"ai-"+a.agent}).id;
+const teamRooms=()=>mrooms().filter(r=>r.ai.length&&!A().some(a=>roomIdOf(a)===r.id));
+function chatNow(){ /* 지금 열린 대화: {id,name,ai[],a} */
+  const g=teamRooms().find(r=>r.id===SEL);if(g)return{id:g.id,name:g.name,ai:g.ai.filter(byName),room:g};
+  const a=byId(SEL)||A()[0];return{id:roomIdOf(a),name:a.name,ai:[a.name],a};
 }
-function office(){
-  if(use3d())return office3();
-  const zones=ZONES.map(z=>z[0]==="완성 보관함"
-   ?`<div class="zone vaultbox" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}" onclick="go('contents')"><span>${z[0]}</span><big>🗂️</big><em>${(D.contents||[]).length}개 · 누르면 컨텐츠</em></div>`
-   :`<div class="zone" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%;background:${z[5]}"><span>${z[0]}</span></div>`).join("");
-  const desks=A().map(a=>{const d=DESK[a.agent];if(!d)return "";const on=["work","wait","check"].includes(state(a)[0]);return `<div class="prop img" style="left:${d[0]}%;top:${d[1]+3}%;width:9%">${DESKSVG(on)}</div>`}).join("");
-  const props=[[SOFASVG,10,51,8],[COFFEESVG,50,50,3.2],[PLANTSVG,90,51,3.4],[PLANTSVG,3.5,38,3.4]].map(p=>`<div class="prop img" style="left:${p[1]}%;top:${p[2]}%;width:${p[3]}%">${p[0]}</div>`).join("");
-  return `<section class="office" id="aihOffice">${modeBtn()}${zones}<div class="lounge"><span>🛋️ 라운지 · 휴게</span><span>결재 줄은 영환 책상 앞</span></div>${desks}${props}${A().map((a,i)=>chHtml(a,i)).join("")}</section>`;
+function chatPanel(){
+  const c=chatNow();mRoom=c.id;if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
+  const solo=!!c.a||(c.ai.length===1&&!(c.room.members||[]).length),direct=!!CFG.aiKey&&MS.direct!==0,box=!!(CFG.repoWToken&&instrRepo());
+  const chip=(id,label,pic,room,st)=>{const n=room===mRoom?0:mUnread(room);return `<button class="cp ${room===mRoom?"on":""}" onclick="aihPick('${id}')" aria-pressed="${room===mRoom}"><span class="pc">${pic}${st?`<i class="dt ${st[0]}" title="${st[1]}"></i>`:""}${n?`<em>${n>99?"99+":n}</em>`:""}</span><small>${esc(label)}</small></button>`};
+  const st=c.a?state(c.a):null,has=D.msgs.some(m=>m.room===mRoom);
+  const how=direct?"보내면 앱에서 바로 답해요":box?"보내면 지시함으로 전달돼요":"지시함 연결 전이라 업무로 저장만 돼요 (설정 > 연결·동기화)";
+  return `<section class="pn cht" id="aihChat"><div class="cps" id="aihCps">${A().map((a,i)=>chip(a.agent,a.name,face(a,i),roomIdOf(a),state(a))).join("")}${teamRooms().map(r=>chip(r.id,r.name,"<b>"+esc([...r.name][0]||"방")+"</b>",r.id)).join("")}</div>
+  <div class="chd"><div><b>${esc(c.name)}</b>${st?` <span class="tag ${st[0]}">${st[1]}</span>`:""}<small>${esc(c.a?[...new Set([c.a.dept,c.a.title])].filter(Boolean).join(" · "):c.ai.map(n=>"@"+n).join(" "))}</small></div><button class="dsw ${direct?"on":""}" onclick="aihDirect()" aria-pressed="${direct}">바로 처리 ${CFG.aiKey?(direct?"켜짐":"꺼짐"):"설정 필요"}</button></div>
+  <div class="chatlog" id="mlog">${has?mLogHtml():`<div class="none">${esc(c.name)}에게 첫 지시를 보내 보세요.<br>첫 줄이 업무 제목이 돼요.</div>`}</div>
+  <div class="cmp">${mComposeHtml(c.ai,solo,"aihSay()","aihKey(event)")}
+  <div class="how"><span>${how}</span>${c.a?`<a href="#" onclick="aihMore();return false">마감·브랜드까지 자세히 지시 ›</a>`:""}</div></div></section>`;
 }
+/* 고른 직원의 1:1 방이 아직 없으면 만들고, 메신저와 똑같이 보내요 */
+window.aihSay=()=>{
+  if(mBusy)return;const c=chatNow(),t=$("#mmsg");if(!((t?t.value:mDraft).trim()||mFiles.length))return;
+  if(c.a&&!mrooms().some(r=>r.id===c.id)){D.set.rooms=[...(D.set.rooms||[]),{id:c.id,name:c.a.name,members:[],ai:[c.a.name]}];D.set.u=Date.now()}
+  mRoom=c.id;return mSend();
+};
+window.aihKey=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aihSay()}};
+window.aihDirect=()=>{if(!CFG.aiKey){toast("설정에서 AI 키를 넣으면 앱에서 바로 답을 받을 수 있어요");return}mDirectToggle()};
+window.aihMore=()=>{const c=chatNow(),t=$("#mmsg");chatWho=c.name;if(t&&t.value.trim()){chatDraft=t.value;mDraft=""}go("chat")};
 
 function header(){
-  const all=vtasks().filter(t=>byName(t.who)),c={work:0,wait:0,check:0,done:0};
+  const all=stTasks().filter(t=>byName(t.who)),c={work:0,wait:0,check:0,done:0};
   all.forEach(t=>c[tState(t)[0]]++);
   const on=A().filter(a=>state(a)[0]!=="rest").length;
   return `<div class="hdr"><div><h1>LINUS COMPANY · AI 스튜디오</h1><div class="sb">${new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"})} · 직원 ${A().length}명 · 마지막 갱신 ${stampHM(Date.now())}</div></div>
@@ -197,11 +187,11 @@ function header(){
 }
 
 function board(){
-  const all=vtasks().filter(t=>byName(t.who)),can=!!(CFG.repoWToken&&instrRepo());
+  const all=stTasks().filter(t=>byName(t.who)),can=!!(CFG.repoWToken&&instrRepo());
   const cols=[["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]];
   return `<aside class="pn r"><h2>업무 보드</h2>`+cols.map(([k,l])=>{
     const L=all.filter(t=>tState(t)[0]===k).slice(0,k==="done"?3:6);
-    return `<div class="col"><h3><span>${l}</span><span class="tag ${k}">${all.filter(t=>tState(t)[0]===k).length}</span></h3>`+(L.map(t=>`<div class="tk" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc((t.title||"").slice(0,26))}</b><div class="m2">${esc(t.who)} · ${ago(t.u||t.at||Date.now())}</div>${k==="wait"&&can?`<button class="st" onclick="event.stopPropagation();aihStart('${t.id}')">▶ 지금 시작</button>`:""}${t.res&&!t.done?`<button class="st" style="background:#ff9500" onclick="event.stopPropagation();openDoc('${sid(t.res)}')">📄 결과 보기</button>`:""}</div>`).join("")||'<div class="m sub" style="margin:4px 0 0">없음</div>')+`</div>`;
+    return `<div class="col"><h3><span>${l}</span><span class="tag ${k}">${all.filter(t=>tState(t)[0]===k).length}</span></h3>`+(L.map(t=>`<div class="tk" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc((t.title||"").slice(0,26))}</b><div class="m2">${esc(t.who)} · ${ago(t.u||t.at||Date.now())}</div>${k==="wait"&&can?`<button class="st" onclick="event.stopPropagation();aihStart('${t.id}')">▶ 지금 시작</button>`:""}${t.res&&!t.done?`<button class="st" style="background:#ff9500" onclick="event.stopPropagation();openDoc('${sid(t.res)}')">결과 보기</button> <button class="st ok" onclick="event.stopPropagation();toggleTask('${t.id}')">확인 완료</button>`:""}</div>`).join("")||'<div class="m sub" style="margin:4px 0 0">없음</div>')+`</div>`;
   }).join("")+`</aside>`;
 }
 
@@ -399,7 +389,7 @@ window.erpOfficeToggle=()=>{CFG.erpOffice=CFG.erpOffice===0?1:0;saveCfg();render
 
 function studioHome(){
   css();
-  return `<div id="aih">${header()}<div>${office()}</div>${board()}</div>`;
+  return `<div id="aih" class="stu">${header()}${office()}${chatPanel()}${board()}</div>`;
 }
 
 /* 렌더 뒤: 직원 이동 시작 + 주기적으로 다시 배치 */
@@ -412,53 +402,24 @@ function sync3d(){
   window.AIH3D.mount($("#aih3d"));
 }
 function after(){
-  if(use3d()){sync3d();return}
-  if(!$("#aihOffice"))return;
-  A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(el)requestAnimationFrame(()=>place(el,a,i,false))});
+  sync3d();
+  const w=$("#aihCps"),on=w&&w.querySelector(".cp.on");if(on)w.scrollLeft=Math.max(0,on.offsetLeft-w.clientWidth/2+on.offsetWidth/2);
 }
 const _render=window.render;
 window.render=function(k){_render.call(this,k);if(page==="office")after()};
-setInterval(()=>{
-  if(document.hidden||page!=="office"||!$("#aihOffice"))return;
-  if(use3d()){sync3d();return}
-  A().forEach((a,i)=>{const el=$("#ch-"+a.agent);if(!el)return;
-    const s=state(a)[0];if(s==="rest")place(el,a,i,false); else if((POS[a.agent]||[])[0]!==(target(a,i))[0])place(el,a,i,false)});
-},4000);
+setInterval(()=>{if(!document.hidden&&page==="office")sync3d()},4000);
 
 /* 캐릭터 시트(전체 직원 한눈에) — 개발자 도구에서 aihSheet() 로 확인 */
 window.aihSheet=()=>`<div style="display:flex;flex-wrap:wrap;gap:14px;padding:20px;background:#fff;font:600 13px sans-serif">${A().map((a,i)=>`<div style="width:110px;text-align:center"><div style="width:96px;margin:auto">${face(a,i)}</div>${esc(a.name)}<div style="color:#888;font-weight:400;font-size:11px">${esc(a.dept)}</div></div>`).join("")}</div>`;
 /* 전역 핸들러 */
-window.aihPick=id=>{const a=byId(id);if(a){chatWho=a.name;go("chat")}};
-window.aih3dSet=v=>{CFG.aih3d=v;saveCfg();render()};
-window.addEventListener("aih3d-ready",()=>{if(page==="office")render()});
-window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a){chatWho=a.name;go("chat")}};
-window.aihDraft=v=>{DRAFT=v};
-window.aihDueSet=v=>{DUE=v};
-window.aihChip=el=>{DRAFT=el.textContent;render();const t=$("#aihMsg");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}};
-window.aihClassic=()=>{CFG.aiHome=0;saveCfg();render()};
-window.aihOn=()=>{CFG.aiHome=1;saveCfg();render()};
-window.aihChatPage=()=>{const a=byId(SEL);if(a)chatWho=a.name;if(DRAFT)chatDraft=DRAFT;go("chat")};
-function fly(id){
-  const h=$("#aihOffice"),a=$("#ch-younghwan"),b=$("#ch-"+id);if(!h||!a||!b)return;
-  const hr=h.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
-  const e=document.createElement("div");e.className="env";e.textContent="📨";
-  e.style.left=(ar.left-hr.left+ar.width/2-10)+"px";e.style.top=(ar.top-hr.top)+"px";
-  e.style.setProperty("--dx",(br.left-ar.left)+"px");e.style.setProperty("--dy",(br.top-ar.top)+"px");
-  h.appendChild(e);setTimeout(()=>e.remove(),1200);
-}
-window.aihStart=async id=>{await startNow(id);render()};
-window.aihSend=async go=>{
-  if(BUSY)return;
-  const a=byId(SEL),txt=(($("#aihMsg")||{}).value||"").trim();
-  if(!a)return;if(!txt){alert("지시 내용을 써 주세요");return}
-  fly(a.agent);BUSY=1;
-  try{
-    await dispatchTask(a.name,txt,DUE||"","",1,1,[]);DRAFT="";DUE="";
-    const nt=D.tasks[0];if(go&&mCan()&&nt&&nt.who===a.name&&!nt.startAt)await startNow(nt.id);
-  }catch(e){alert("보내지 못했어요: "+(e&&e.message||e))}
-  BUSY=0;render();
+/* 3D 직원·업무 보드·직원 줄을 누르면 그 직원과의 채팅이 열려요. 쓰던 글은 그대로 남아요 */
+window.aihPick=id=>{
+  const t=$("#mmsg");if(t)mDraft=t.value;SEL=id;mForce=true;render();
+  const p=$("#aihChat"),r=p&&p.getBoundingClientRect();if(r&&(r.top>innerHeight*.6||r.top<-40))p.scrollIntoView({block:"start",behavior:"smooth"});
 };
-
+window.addEventListener("aih3d-ready",()=>{if(!window.AIH3D)window.AIH3D_OFF=1;if(page==="office")render()});
+window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a)aihPick(a.agent)};
+window.aihStart=async id=>{await startNow(id);render()};
 /* AI 스튜디오 페이지(사이드 메뉴): 사무실 + 업무 보드. 홈 화면은 homemap.js 가 그려요 */
 window.aihCss=css;
 views.office=function(){return A().length?studioHome():'<h1>AI 스튜디오</h1><div class="card"><div class="body">아직 등록된 AI 직원이 없어요.</div></div>'};
