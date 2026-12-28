@@ -1081,7 +1081,7 @@ function nav(){
   $("#who").innerHTML=m?`<div class="brandbox"><b>${esc(m.name)}</b><div class="m sub" style="margin:0">${m.role==="admin"?"관리자":"직원"}${m.open?" · PIN 미설정":""}</div>${m.open?"":'<button class="btn ghost" style="margin-top:8px;padding:8px 12px" onclick="logout()">로그아웃</button>'}</div>`:"";
   /* 6개 묶음: 묶음을 누르면 펼쳐지고(하위가 하나면 바로 이동), 고른 메뉴로 하이라이트가 미끄러져 가요 */
   const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")&&!(k==="pos"&&m.role==="admin"&&PAGES.some(x=>x[0]==="erp"))};
-  const LINKS={travel:["travel/","여행 숙소·날씨","travelmap"]};
+  const LINKS={travel:["travel/","ellttoong.trip","travelmap"]};
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
     const p=PAGES.find(x=>x[0]===k),tk=k==="messenger",b=(navBadge(k)||0)+(tk?navBadge("todo")||0:0);return `<button class="navbtn ${k===page||tk&&page==="todo"?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
@@ -4978,7 +4978,7 @@ let GQ="";
 function gSearchIndex(){
   const R=[],add=(icon,kind,title,sub,act,text)=>R.push({icon,kind,title:String(title||""),sub:String(sub||""),act,text:(String(title||"")+" "+String(sub||"")+" "+String(text||"")).toLowerCase()});
   PAGES.filter(p=>!p[4]&&(!p[3]||isAdmin())).forEach(p=>add("☰","메뉴",p[2],"메뉴로 이동",`go('${p[0]}')`));
-  [["travel/","여행 숙소·날씨"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
+  [["travel/","ellttoong.trip"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
   if(isAdmin()){
     D.ledger.forEach(r=>add("📒","장부",(r.cname||"고객")+" · "+(r.item||"제품"),(r.date||"")+(r.seller?" · "+r.seller:"")+" · "+won(ledTotalOf(r)),`gGoLed(${JSON.stringify(r.cname||r.item||"")})`,(r.cphone||"")+" "+(r.memo||"")+" "+(r.code||"")+" "+(r.lines||[]).map(l=>(l.item||"")+" "+(l.code||"")).join(" ")));
     D.prices.forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));

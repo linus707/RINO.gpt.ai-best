@@ -1,8 +1,8 @@
-// 여행 홈 — 레퍼런스(여행 일정 앱) 구성: ① 여행지(사진 + 도시 탭 + 지도 카드 + 날씨 타임라인) ② 지도(서울 출발 경로) ③ 여행 카드(탑승권 모양 날씨 카드)
+// 여행 홈(ellttoong.trip) 구성: ① 홈(빨간 배너 + 검색 + 여행지 + 숙소 + 날씨 + 지도) ② 지도(서울 출발 경로) ③ 여행 카드(탑승권 모양 날씨 카드)
 // 그대로 남긴 기능: 치는 대로 도시가 뜨는 검색(없으면 숙소 지도 검색으로), 숙소 지도·순위 링크, 월별 날씨, 사진 출처, (선택) 애드센스
 (function () {
   'use strict';
-  const CFG = Object.assign({ title: '여행 숙소 지도', subtitle: '', adsenseClient: '', adsenseSlot: '', cities: [], origin: { name: '서울', code: 'SEL', lat: 37.57, lon: 126.98 } }, window.TRAVEL_HOME_CONFIG || {});
+  const CFG = Object.assign({ title: 'ellttoong.trip', subtitle: '', adsenseClient: '', adsenseSlot: '', cities: [], origin: { name: '서울', code: 'SEL', lat: 37.57, lon: 126.98 } }, window.TRAVEL_HOME_CONFIG || {});
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => { if (!u) return ''; try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
@@ -27,6 +27,8 @@
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
     return Math.round(2 * R * Math.asin(Math.sqrt(h)));
   }
+  // 받침이 있으면 '은', 없으면 '는'
+  const josa = (n) => { const k = n.charCodeAt(n.length - 1) - 0xac00; return k >= 0 && k < 11172 && k % 28 ? '은' : '는'; };
   const fmt = (n) => Number(n).toLocaleString('ko-KR');
   let sel = cities.find((c) => c.id === (new URLSearchParams(location.search).get('city') || '')) || cities[0];
 
@@ -43,7 +45,7 @@
     const hits = matches(q);
     if (hits.length) {
       const h = document.createElement('div'); h.className = 'opt-group'; h.textContent = '도시'; box.appendChild(h);
-      hits.forEach((c) => { const w = monthData(c.id, mAdd(0)); add(() => { closeList(); input.value = ''; pick(c.id); }, `<b>${esc(c.flag)} ${esc(c.name)}</b> <small>${esc(c.en)} · ${esc(c.country)}</small><span class="opt-meta">${c.map ? '숙소 지도 있음' : '지도 준비 중'}${w ? ` · ${mAdd(0)}월 ${w.hi}°/${w.lo}°` : ''}</span>`); });
+      hits.forEach((c) => { const w = monthData(c.id, mAdd(0)); add(() => { closeList(); input.value = c.name; input.blur(); pick(c.id); toStay(); }, `<b>${esc(c.flag)} ${esc(c.name)}</b> <small>${esc(c.en)} · ${esc(c.country)}</small><span class="opt-meta">${c.map ? '숙소 지도 있음' : '지도 준비 중'}${w ? ` · ${mAdd(0)}월 ${w.hi}°/${w.lo}°` : ''}</span>`); });
     }
     add(MAP_PAGE + '?q=' + encodeURIComponent(q), `🔍 <b>"${esc(q)}"</b> 지도에서 찾기 <small>호텔·동네·장소</small>`, 'opt-more');
     box.hidden = false; input.setAttribute('aria-expanded', 'true');
@@ -72,8 +74,8 @@
     const svg = $('rc-map'), r = svg.getBoundingClientRect(), asp = (r.width || 340) / (r.height || 164);
     const [x, y] = P(sel), [ox, oy] = P(O);
     svg.setAttribute('viewBox', viewFor([O, sel], 60, asp)); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#1f4d4a" stroke-width="3" fill="none" class="rc-path"/>
-      <circle cx="${ox}" cy="${oy}" r="6" fill="#f5f0e7" stroke="#1f4d4a" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#1f4d4a" stroke="#f5f0e7" stroke-width="2"/>`;
+    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#1d8bff" stroke-width="3" fill="none" class="rc-path"/>
+      <circle cx="${ox}" cy="${oy}" r="6" fill="#ffffff" stroke="#1d8bff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#1d8bff" stroke="#ffffff" stroke-width="2"/>`;
     draw(svg.querySelector('.rc-path'), 900);
   }
   function draw(path, ms) { if (!path || reduce) return; const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L; path.getBoundingClientRect(); path.style.transition = `stroke-dashoffset ${ms}ms cubic-bezier(.3,.7,.2,1)`; path.style.strokeDashoffset = 0; }
@@ -87,9 +89,9 @@
     svg.setAttribute('viewBox', vb); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     /* 화면 1px이 지도에서 몇 칸인지(slice라 더 많이 확대된 쪽 기준) — 글자·점 크기를 화면 기준으로 맞춰요 */
     const V = vb.split(' ').map(Number), s = 1 / Math.max((r.width || 400) / V[2], (r.height || 800) / V[3]);
-    const pin = (c, n, on) => { const [x, y] = P(c); return `<g class="ct${on ? ' on' : ''}" data-id="${c.id || ''}" style="cursor:${c.id ? 'pointer' : 'default'}">${on ? `<circle cx="${x}" cy="${y}" r="${34 * s}" fill="#1f4d4a" opacity=".14"/>` : ''}<circle cx="${x}" cy="${y}" r="${(on ? 11 : 8) * s}" fill="${on ? '#1f4d4a' : '#f5f0e7'}" stroke="#1f4d4a" stroke-width="${2.5 * s}"/>${n ? `<text x="${x}" y="${y + 3.5 * s}" text-anchor="middle" style="font-size:${9 * s}px;fill:${on ? '#fff' : '#1f4d4a'};font-family:inherit;font-weight:700">${n}</text>` : ''}${on || !c.id ? `<text x="${x + 16 * s}" y="${y - 4 * s}" style="font-size:${17 * s}px">${esc(c.name)}</text><text class="sub" x="${x + 16 * s}" y="${y + 12 * s}" style="font-size:${10 * s}px">${esc(c.code || '')}${c.id ? ' · ' + fmt(km(O, c)) + 'KM' : ' · 출발'}</text>` : ''}</g>`; };
-    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#1f4d4a" stroke-width="${3.2 * s}" fill="none" class="big-path"/>
-      ${cities.filter((c) => c !== sel).map((c) => `<path d="${curve(O, c)}" stroke="#a9a395" stroke-width="${1.4 * s}" stroke-dasharray="${2 * s} ${6 * s}" fill="none"/>`).join('')}
+    const pin = (c, n, on) => { const [x, y] = P(c); return `<g class="ct${on ? ' on' : ''}" data-id="${c.id || ''}" style="cursor:${c.id ? 'pointer' : 'default'}">${on ? `<circle cx="${x}" cy="${y}" r="${34 * s}" fill="#1d8bff" opacity=".14"/>` : ''}<circle cx="${x}" cy="${y}" r="${(on ? 11 : 8) * s}" fill="${on ? '#1d8bff' : '#ffffff'}" stroke="#1d8bff" stroke-width="${2.5 * s}"/>${n ? `<text x="${x}" y="${y + 3.5 * s}" text-anchor="middle" style="font-size:${9 * s}px;fill:${on ? '#fff' : '#1d8bff'};font-family:inherit;font-weight:700">${n}</text>` : ''}${on || !c.id ? `<text x="${x + 16 * s}" y="${y - 4 * s}" style="font-size:${17 * s}px">${esc(c.name)}</text><text class="sub" x="${x + 16 * s}" y="${y + 12 * s}" style="font-size:${10 * s}px">${esc(c.code || '')}${c.id ? ' · ' + fmt(km(O, c)) + 'KM' : ' · 출발'}</text>` : ''}</g>`; };
+    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#1d8bff" stroke-width="${3.2 * s}" fill="none" class="big-path"/>
+      ${cities.filter((c) => c !== sel).map((c) => `<path d="${curve(O, c)}" stroke="#8b8b8b" stroke-width="${1.4 * s}" stroke-dasharray="${2 * s} ${6 * s}" fill="none"/>`).join('')}
       ${pin(O, '', false)}${cities.map((c, i) => (c === sel ? '' : pin(c, i + 1, false))).join('')}${pin(sel, cities.indexOf(sel) + 1, true)}`;
     draw(svg.querySelector('.big-path'), 1300);
     countKm(km(O, sel));
@@ -99,34 +101,34 @@
 
   // ───────── 화면 1: 여행지 ─────────
   function renderDays() {
-    $('days').innerHTML = cities.map((c, i) => `<button class="day${c === sel ? ' on' : ''}" type="button" data-id="${c.id}" aria-pressed="${c === sel}"><b>${i + 1}</b><small>${esc(c.name)}</small></button>`).join('');
-    const on = $('days').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    const m = mAdd(0);
+    $('days').innerHTML = cities.map((c) => { const w = monthData(c.id, m); return `<button class="day${c === sel ? ' on' : ''}" type="button" data-id="${c.id}" aria-pressed="${c === sel}" style="${c.photo ? `background-image:url('${esc(c.photo)}')` : `background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})`}"><b>${esc(c.name)}</b><small>${w ? `${m}월 ${w.hi}°/${w.lo}°` : esc(c.country)}</small></button>`; }).join('');
+    // 고른 도시가 보이게 가로로만 밀어요 (화면이 위아래로 튀지 않게)
+    const box = $('days'), on = box.querySelector('.on'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   }
-  $('days').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (b) pick(b.dataset.id); });
+  function toStay() { const y = $('stay').getBoundingClientRect().top + scrollY - 12; scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
+  $('days').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (b) { const x = $('days').scrollLeft; input.value = ''; pick(b.dataset.id); $('days').scrollLeft = x; } });
   function renderTrip() {
-    const c = sel, m = mAdd(0), w = monthData(c.id, m), idx = cities.indexOf(c) + 1;
-    const img = $('hero-img'); img.style.opacity = 0;
-    setTimeout(() => { img.style.background = c.photo ? `#556 url("${c.photo}") center/cover no-repeat` : `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})`; img.style.opacity = 1; }, reduce ? 0 : 180);
-    $('t-city').textContent = c.name; $('t-tail').textContent = c.en;
-    $('t-sub').textContent = `${c.flag} ${c.country} · 서울에서 ${fmt(km(O, c))}km` + (w ? ` · ${m}월 ${w.hi}°/${w.lo}°` : '');
+    const c = sel, m = mAdd(0), w = monthData(c.id, m);
     document.title = `${c.name} · ${CFG.title}`;
     $('rc-sub').textContent = `서울 → ${c.name} · ${fmt(km(O, c))} km`;
-    $('d-title').textContent = `${idx}. ${c.name}`;
-    $('d-wx').textContent = w ? `${wxIcon(w)} ${w.hi}° · ${w.rain}mm` : '날씨 준비 중';
-    // 타임라인: 이번 달·다음 달·그다음 달 날씨 + 숙소 지도·순위·여행 카드
-    const rows = [0, 1, 2].map((k) => { const mm = mAdd(k), x = monthData(c.id, mm); return x ? { tm: mm + '월', ic: wxIcon(x), t: `${x.hi}° / ${x.lo}° · 💧${x.rain}mm`, s: outfit(x.hi, x.rain), now: k === 0, act: 'pass' } : null; }).filter(Boolean);
-    if (c.map) rows.push({ tm: '숙소', ic: c.photo ? `<img src="${esc(c.photo)}" alt="">` : '🏨', t: `${c.name} 숙소 지도`, s: '동네별 추천 숙소 · 가격', href: c.map }, { tm: '순위', ic: '🏆', t: '숙소 순위', s: '평점·후기로 고른 순위', href: rankUrl(c) });
-    else rows.push({ tm: '숙소', ic: c.photo ? `<img src="${esc(c.photo)}" alt="">` : '🏨', t: '숙소 지도 준비 중', s: '지도에서 호텔·동네로 직접 찾아볼 수 있어요', href: MAP_PAGE + '?q=' + encodeURIComponent(c.name) });
-    if (!climate[c.id]) rows.unshift({ tm: m + '월', ic: '·', t: '날씨 자료 준비 중', s: '관측 자료가 부족해 비워 뒀어요', now: true });
-    $('timeline').innerHTML = rows.map((r, i) => `<li><${r.href ? `a href="${esc(r.href)}"` : `div ${r.act ? `data-act="${r.act}" role="button" tabindex="0" style="cursor:pointer"` : ''}`} class="tl${r.now ? ' now' : ''}" style="animation-delay:${reduce ? 0 : i * 70}ms"><span class="tm">${r.tm}</span><span class="dot"></span><span class="ic">${r.ic}</span><span class="tx"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></${r.href ? 'a' : 'div'}></li>`).join('');
+    $('wx-img').style.background = c.photo ? `#556 url("${c.photo}") center/cover no-repeat` : `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})`;
+    $('wx-img').setAttribute('aria-label', c.name);
+    $('d-wx').textContent = '월별 평균 날씨';
+    $('d-title').innerHTML = w ? `${m}월의 ${esc(c.name)}${josa(c.name)}<br>${esc(outfit(w.hi, w.rain).split(' · ')[0])} 날씨예요` : `${esc(c.name)} 날씨는<br>준비 중이에요`;
+    // 이번 달·다음 달·그다음 달 날씨
+    const rows = [0, 1, 2].map((k) => { const mm = mAdd(k), x = monthData(c.id, mm); return x ? { tm: mm + '월', ic: wxIcon(x), t: `${x.hi}° / ${x.lo}°`, s: `${outfit(x.hi, x.rain)} · 비 ${x.rain}mm`, now: k === 0 } : null; }).filter(Boolean);
+    $('timeline').innerHTML = rows.map((r) => `<li class="tl${r.now ? ' now' : ''}"><span class="tm">${r.tm}</span><span class="ic" aria-hidden="true">${r.ic}</span><b>${esc(r.t)}</b><small>${esc(r.s)}</small></li>`).join('') || '<li class="tl none">관측 자료가 부족해 비워 뒀어요.</li>';
     const cta = $('cta');
-    if (c.map) { cta.href = c.map; cta.classList.remove('soft'); $('cta-t').textContent = `${c.name} 숙소 지도 열기`; }
-    else { cta.href = '#pass'; cta.classList.add('soft'); $('cta-t').textContent = `${c.name} 여행 카드 보기`; }
+    if (c.map) { cta.href = c.map; $('cta-t').textContent = `${c.name} 숙소 지도 열기`; }
+    else { cta.href = MAP_PAGE + '?q=' + encodeURIComponent(c.name); $('cta-t').textContent = `${c.name} 지도에서 찾기`; }
     drawMini();
     if (window.TravelStay) window.TravelStay.city(c);
   }
-  $('timeline').addEventListener('click', (e) => { if (e.target.closest('[data-act=pass]')) show('pass'); });
-  $('cta').addEventListener('click', (e) => { if ($('cta').getAttribute('href') === '#pass') { e.preventDefault(); show('pass'); } });
+  // 아래 파란 버튼은 배너(검색)를 지나 내려왔을 때만 보여요
+  if (window.IntersectionObserver) new IntersectionObserver((es) => $('cta').classList.toggle('off', es[0].isIntersecting)).observe($('hero'));
+  $('wx-more').addEventListener('click', () => show('pass'));
+  $('route-link').addEventListener('click', () => show('map'));
   $('route-card').addEventListener('click', () => show('map'));
   $('share').addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?city=' + sel.id;

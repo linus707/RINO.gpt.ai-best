@@ -1,6 +1,6 @@
 // ===== 여행 홈 설정 (리노님이 고치는 파일) =====
 window.TRAVEL_HOME_CONFIG = {
-  title: '여행 숙소 지도',
+  title: 'ellttoong.trip',
   subtitle: '도시별 추천 숙소 지도와 이달의 날씨',
 
   // ── 구글 애드센스 (선택) ──
