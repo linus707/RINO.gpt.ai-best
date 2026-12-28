@@ -146,7 +146,7 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .ddrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ddrow:last-child{border-bottom:0}
 .ddrow .bar{width:5px;align-self:stretch;border-radius:3px}.ddrow .dn{font-size:20px;font-weight:800;min-width:78px;text-align:right}
 #lockov{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px}
-#lockov .lockbox{width:100%;max-width:340px;text-align:center}#lockov .btn{width:100%}
+#lockov .lockbox{width:100%;max-width:340px;text-align:center}#lockov .btn{width:100%}#lockov input,.lksh input{box-sizing:border-box;width:100%;height:50px;padding:0 14px;font:inherit;font-size:16px;color:#1b2130!important;background:#fff!important;border:1.5px solid #8b93a3!important;border-radius:12px;box-shadow:none!important}#lockov input::placeholder,.lksh input::placeholder{color:#667085!important;opacity:1}#lockov input:focus,.lksh input:focus{outline:3px solid #f2b36a;outline-offset:1px}#lockov .btn.ghost,.lksh .btn.ghost{border:1.5px solid #c3c9d4}.lksh{display:grid;gap:12px;margin-top:8px}.lksh .btn{width:100%;min-height:50px}.lksh .low:empty{display:none}#lockov .lkout{margin-top:8px;padding:12px;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .lock{max-width:400px;margin:56px auto;border-radius:24px;padding:22px;box-shadow:var(--shadow)}
 .logo{font-size:22px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.logo i{color:var(--accent);font-style:normal}
 /* 입력 */
@@ -2954,9 +2954,9 @@ async function acctLogin(){
     if(!r.ok||!r.j.token){authFail(r,"로그인하지 못했어요");return}
     CFG.token=r.j.token;CFG.gistId=r.j.gist;CFG.invited=true;saveCfg();
     ME={acct:1,email:em,name:r.j.name||em,role:r.j.role==="admin"?"admin":"staff"};
-    const store=$("#alk")&&$("#alk").checked?localStorage:sessionStorage;
+    const store=bioOn()||($("#alk")&&$("#alk").checked)?localStorage:sessionStorage;
     try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY);store.setItem(ME_KEY,JSON.stringify(ME))}catch{}
-    page="home";LOCK_MODE="login";render();syncNow();
+    page="home";LOCK_MODE="login";lkTouch();render();syncNow();setTimeout(lkOffer,1200);
   }catch(e){alert(e.message==="noworker"?"로그인 서버 주소가 아직 설정되지 않았어요. 관리자에게 알려 주세요":"인터넷 연결을 확인해 주세요")}
   finally{_authBusy=false;const b2=$("#abtn");if(b2){b2.disabled=false;b2.textContent="로그인"}}
 }
@@ -3052,9 +3052,9 @@ async function login(){
   }
   try{localStorage.removeItem(LF_KEY);localStorage.setItem("rino-lr",role)}catch{}
   ME={role,name,h};
-  const store=$("#lk").checked?localStorage:sessionStorage;
+  const store=bioOn()||$("#lk").checked?localStorage:sessionStorage;
   try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY);store.setItem(ME_KEY,JSON.stringify(ME))}catch{}
-  page="home";render();
+  page="home";lkTouch();render();setTimeout(lkOffer,1200);
 }
 function logout(){ME=null;LOCK_MODE="login";try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY)}catch{}$("#drawer").classList.remove("open");render()}
 function lockRole(v){
@@ -3142,64 +3142,154 @@ async function setPins(){
     if(!old||sp)np.s=await hashPin(sp,salt);
   }catch{alert("이 브라우저에서는 비밀번호를 안전하게 저장할 수 없어요. https 주소에서 최신 브라우저로 열어 주세요");return}
   D.set.pins=np;D.set.u=Date.now();save();
-  ME={role:"admin",name:"관리자",h:np.a};try{sessionStorage.setItem(ME_KEY,JSON.stringify(ME))}catch{}
+  ME={role:"admin",name:"관리자",h:np.a};try{sessionStorage.setItem(ME_KEY,JSON.stringify(ME));if(bioOn())lkKeepLogin()}catch{}
   alert("저장했어요");render();
 }
 
-/* ---------- Face ID(생체 인증) 잠금: 이 기기에서만 쓰는 화면 잠금 ----------
-   기기의 패스키(WebAuthn) 기능으로 Face ID·지문·얼굴 인식을 불러와요. 인증 정보는 기기 안에만 있고 서버로 가지 않아요.
-   앱을 열 때와 일정 시간 뒤 다시 돌아올 때 잠기고, 인식이 안 되면 비밀번호로 다시 로그인할 수 있어요. */
-const bioOn=()=>!!(CFG.bio&&CFG.bio.id);
-let BIO_SUP=null,LOCKED=false,hiddenAt=0;
+/* ---------- 앱 잠금(Face ID · Touch ID → 비밀번호): 이 기기에서만 쓰는 화면 잠금 ----------
+   기기의 패스키(WebAuthn) 기능으로 Face ID·Touch ID·지문을 불러와요. 인증 정보는 기기 안에만 있고 서버로 가지 않아요.
+   앱을 열 때와 일정 시간 뒤 다시 돌아올 때 잠기고, 생체 인식이 안 되면 로그인 비밀번호로 그 자리에서 열어요.
+   CFG.bio={id:생체 인증 번호(없으면 비밀번호로만), v:{w,s,h}:인터넷이 없을 때 쓸 비밀번호 확인값(원문 아님), secs:다시 잠그는 시간}
+   아이폰·아이패드에서는 아직 안 켰으면 앱을 열 때 켜도록 안내해요. 비밀번호를 한 번 맞게 넣어야 켜져서, 잊은 채로 잠기는 일이 없어요. */
+const bioOn=()=>!!(CFG.bio&&(CFG.bio.id||CFG.bio.v));
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const BIO_NM=isIOS?(/iPhone/.test(navigator.userAgent)?"Face ID":"Face ID · Touch ID"):"생체 인증";
+const UNL_KEY="rino-unl";
+let BIO_SUP=null,LOCKED=false,hiddenAt=0,_bioAc=null,_lkV=null,_lkBusy=false;
+const lkWho=m=>m?(m.acct?m.email:m.role):"";
+const lkTouch=()=>{try{sessionStorage.setItem(UNL_KEY,String(Date.now()))}catch{}};
+/* 새로고침하거나 여행·POS 화면에 다녀온 정도면 다시 묻지 않아요. 앱을 닫았다 열면 기록이 사라져서 다시 잠겨요 */
+function lkFresh(){let t=0;try{t=+sessionStorage.getItem(UNL_KEY)||0}catch{}const sec=CFG.bio.secs;return !!t&&(sec===-1||(sec>0&&Date.now()-t<sec*1000))}
+function lkKeepLogin(){try{if(ME){localStorage.setItem(ME_KEY,JSON.stringify(ME));sessionStorage.removeItem(ME_KEY)}}catch{}}
 async function bioCheck(){
   try{BIO_SUP=!!(window.PublicKeyCredential&&navigator.credentials&&(location.protocol==="https:"||location.hostname==="localhost")&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{BIO_SUP=false}
-  if(page==="settings")render();
+  if(page==="settings"&&!_editing())render();
 }
-async function bioEnable(){
-  const m=me();if(!m||m.open||!D.set.pins){alert("먼저 로그인 설정(직원 관리)에서 비밀번호를 만들고 로그인해 주세요");return}
+/* 로그인 비밀번호가 맞는지: ok · bad · net(확인할 수 없음) · slow(시도가 너무 많음) */
+async function lkVerify(pw){
+  const m=me(),p=D.set.pins;if(!m||m.open)return "net";
+  if(!m.acct){const h=m.role==="admin"?await hashAdmin(pw,p):await hashPin(pw.trim(),p.salt);return h===(m.role==="admin"?p.a:p.s)?"ok":"bad"}
+  try{
+    const r=await authPost("/login",{email:m.email,ph:await preHash(m.email,pw)});
+    if(r.ok&&r.j.token)return "ok";
+    if(r.j.error==="invalid")return "bad";
+    if(r.j.error==="slow down")return "slow";
+  }catch{}
+  const v=CFG.bio&&CFG.bio.v;
+  if(v&&v.w===lkWho(m))return await hashPw(pw,v.s)===v.h?"ok":"bad";
+  return "net";
+}
+const LK_MSG={bad:"비밀번호가 맞지 않아요",net:"지금은 비밀번호를 확인할 수 없어요. 인터넷 연결을 확인해 주세요",slow:"시도가 너무 많아요. 15분쯤 뒤에 다시 해 주세요"};
+/* 비밀번호 칸 하나를 확인해요. 5번 틀리면 30초 쉬어요 */
+async function lkTry(inp,msg,btn){
+  const pw=inp.value,say=t=>{msg.textContent=t};
+  if(_lkBusy)return false;if(!pw){say("비밀번호를 입력해 주세요");return false}
+  const f=loginFails(),w=f.n>=5?Math.ceil((f.t+30000-Date.now())/1000):0;
+  if(w>0){say("실패가 많아서 잠시 막혀 있어요. "+w+"초 뒤에 다시 시도해 주세요");return false}
+  _lkBusy=true;say("");const bt=btn.textContent;btn.disabled=true;btn.textContent="확인 중…";
+  let r="net";try{r=await lkVerify(pw)}catch{}
+  _lkBusy=false;btn.disabled=false;btn.textContent=bt;
+  if(r==="ok"){try{localStorage.removeItem(LF_KEY)}catch{}return true}
+  if(r==="bad"){inp.value="";try{localStorage.setItem(LF_KEY,JSON.stringify({n:f.n>=5?1:f.n+1,t:Date.now()}))}catch{}}
+  say(LK_MSG[r]);return false;
+}
+/* 켜기: ① 비밀번호 확인 → ② 생체 인증 등록(안 되면 비밀번호만으로) */
+function lkSheet(body){$("#modal").innerHTML=`<div class="shade2" onclick="lkLater()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="앱 잠금 켜기"><div class="row"><b class="grow" style="font-size:18px">앱 잠금 켜기</b><button class="icon" aria-label="닫기" onclick="lkLater()">✕</button></div>
+  <div class="lksh">${body}</div></div>`;$("#modal").classList.add("open")}
+function lkLater(){_lkV=null;try{sessionStorage.setItem("rino-lklater","1")}catch{}closeModal()}
+function lkNever(){CFG.bioOff=1;saveCfg();lkLater();toast("설정 > 계정·보안에서 언제든 켤 수 있어요")}
+function bioEnable(auto){
+  const m=me();if(!m)return;
+  const never=auto?'<button class="btn ghost" onclick="lkNever()">이 기기에서는 쓰지 않기</button>':"";
+  if(m.open){lkSheet(`<div class="m sub">${BIO_NM}가 안 될 때 쓸 비밀번호가 먼저 필요해요. 로그인 설정에서 관리자 비밀번호를 만든 뒤 다시 켜 주세요.</div><button class="btn" onclick="closeModal();setTabK='account';go('settings')">비밀번호 만들러 가기</button>${never}`);return}
+  lkSheet(`<div class="m sub">앱을 열 때 ${BIO_NM}로 확인하고, 안 되면 비밀번호로 열어요. 먼저 지금 쓰는 <b>로그인 ${m.role==="staff"&&!m.acct?"PIN":"비밀번호"}</b>를 한 번 확인할게요.</div>
+  <form onsubmit="lkStep1();return false" style="display:contents"><input type="text" value="${esc(lkWho(m))}" autocomplete="username" style="display:none" readonly><input id="lks" type="password" placeholder="로그인 비밀번호" autocomplete="current-password" aria-label="로그인 비밀번호">
+  <div class="m low" id="lksm" role="alert"></div><button class="btn" id="lksb" type="submit">다음</button></form>${never}`);
+}
+async function lkStep1(){
+  const e=$("#lks"),pw=e.value;if(!await lkTry(e,$("#lksm"),$("#lksb")))return;
+  const s=uid()+uid();_lkV={w:lkWho(me()),s,h:await hashPw(pw,s)};
+  if(BIO_SUP===null)await bioCheck();
+  if(!$("#lksb"))return;
+  if(BIO_SUP)lkSheet(`<div class="m sub">비밀번호를 확인했어요. 이제 ${BIO_NM}를 등록해 주세요.</div><div class="m low" id="lksm" role="alert"></div><button class="btn" onclick="lkRegister()">${BIO_NM} 등록하기</button><button class="btn ghost" onclick="lkDone('')">비밀번호로만 잠그기</button>`);
+  else lkSheet(`<div class="m sub">비밀번호를 확인했어요. 이 기기에서는 생체 인증을 쓸 수 없어서 비밀번호로 잠가요. (아이폰 설정에서 Face ID와 iCloud 키체인을 켜면 나중에 등록할 수 있어요)</div><button class="btn" onclick="lkDone('')">비밀번호로 잠그기</button>`);
+}
+async function lkRegister(){
+  const m=me();if(!m||!_lkV)return;
   try{
     const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Linus Company",id:location.hostname},
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:m.name||"linus",displayName:m.name||"Linus Company"},
       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
-    CFG.bio={id:b64url(cred.rawId),secs:CFG.bio&&CFG.bio.secs!=null?CFG.bio.secs:60,t:Date.now()};saveCfg();render();toast("이 기기에서 Face ID 잠금을 켰어요");
-  }catch(e){if(e&&e.name==="NotAllowedError")toast("인증을 취소했거나 허용되지 않았어요");else alert("Face ID 잠금을 켜지 못했어요: "+((e&&e.message)||e))}
+    lkDone(b64url(cred.rawId));
+  }catch(e){const x=$("#lksm");if(x)x.textContent=e&&e.name==="NotAllowedError"?"등록을 취소했거나 허용되지 않았어요. 다시 누르거나 비밀번호로만 잠글 수 있어요":"등록하지 못했어요: "+((e&&e.message)||e)}
 }
-function bioDisable(){if(!confirm("이 기기의 Face ID 잠금을 끌까요?"))return;delete CFG.bio;saveCfg();lockHide();render()}
+function lkDone(id){
+  if(!_lkV)return;
+  CFG.bio={id,v:_lkV,secs:CFG.bio&&CFG.bio.secs!=null?CFG.bio.secs:60,t:Date.now()};delete CFG.bioOff;_lkV=null;saveCfg();
+  lkKeepLogin();lkTouch();closeModal();render();toast(id?"이제 "+BIO_NM+"로 열려요":"이제 비밀번호로 열려요");
+}
+/* 아이폰·아이패드: 로그인했는데 아직 안 켰으면 앱을 열 때 안내해요 */
+function lkOffer(){
+  if(!isIOS||CFG.bioOff||bioOn()||LOCKED)return;
+  try{if(sessionStorage.getItem("rino-lklater"))return}catch{}
+  if(!me()||_editing())return;
+  bioEnable(true);
+}
+function bioDisable(){if(!confirm("이 기기의 앱 잠금을 끌까요?"))return;delete CFG.bio;CFG.bioOff=1;saveCfg();lockHide();render()}
 function bioSecs(v){CFG.bio={...CFG.bio,secs:+v};saveCfg()}
 async function bioUnlock(silent){
+  if(!CFG.bio||!CFG.bio.id)return false;
+  if(_bioAc)_bioAc.abort();const ac=_bioAc=new AbortController();
   try{
-    const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,
+    const c=await navigator.credentials.get({signal:ac.signal,publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,
       allowCredentials:[{type:"public-key",id:fromB64url(CFG.bio.id),transports:["internal"]}],userVerification:"required",timeout:60000}});
-    if(c){lockHide();return true}
-  }catch(e){if(!silent)toast("인식하지 못했어요. 다시 시도하거나 비밀번호로 로그인해 주세요")}
+    if(c&&_bioAc===ac){lockHide();return true}
+  }catch(e){if(_bioAc===ac&&LOCKED){lockPwShow();if(!silent)$("#lkm").textContent="인식하지 못했어요. 다시 시도하거나 비밀번호로 열어 주세요"}}
   return false;
 }
-function lockShow(){
-  LOCKED=true;let el=$("#lockov");
-  if(!el){el=document.createElement("div");el.id="lockov";document.body.appendChild(el)}
-  el.innerHTML=`<div class="lockbox"><div class="logo" style="font-size:26px">Linus Company</div><div class="m sub" style="margin:6px 0 22px">잠겨 있어요</div>
-  <button class="btn" onclick="bioUnlock()">Face ID · 생체 인증으로 열기</button>
-  <button class="btn ghost" style="margin-top:10px" onclick="lockOut()">비밀번호로 로그인</button></div>`;
-  el.style.display="flex";document.body.style.overflow="hidden";
-  bioUnlock(true);
+function lockPwShow(){const f=$("#lkf");if(f)f.style.display="grid";const b=$("#lkpb");if(b)b.style.display="none"}
+async function lockPw(){
+  if(!me()){lockHide();render();return}/* 비밀번호가 바뀌었거나 계정이 정지되면 로그인 화면으로 */
+  const e=$("#lkp");if(!await lkTry(e,$("#lkm"),$("#lkgo")))return;
+  lockHide();
 }
-function lockHide(){LOCKED=false;const el=$("#lockov");if(el)el.style.display="none";document.body.style.overflow=""}
-function lockOut(){lockHide();logout()}
+function lockShow(){
+  if(LOCKED)return;
+  LOCKED=true;closeModal();const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
+  let el=$("#lockov");
+  if(!el){el=document.createElement("div");el.id="lockov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","앱 잠금");document.body.appendChild(el)}
+  const m=me(),id=!!CFG.bio.id;
+  el.innerHTML=`<div class="lockbox"><div class="logo" style="font-size:26px">Linus Company</div><div class="m sub" style="margin:6px 0 22px">잠겨 있어요</div>
+  ${id?`<button class="btn" type="button" onclick="bioUnlock()">${BIO_NM}로 열기</button><button class="btn ghost" id="lkpb" type="button" style="margin-top:10px" onclick="lockPwShow();$('#lkp').focus()">비밀번호로 열기</button>`:""}
+  <form id="lkf" onsubmit="lockPw();return false" style="display:${id?"none":"grid"};gap:10px;margin-top:${id?18:0}px"><input type="text" value="${esc(lkWho(m))}" autocomplete="username" style="display:none" readonly>
+  <input id="lkp" type="password" placeholder="로그인 비밀번호" aria-label="로그인 비밀번호" autocomplete="current-password"><button class="btn${id?" ghost":""}" id="lkgo" type="submit">비밀번호로 열기</button></form>
+  <div class="m low" id="lkm" role="alert" style="min-height:22px;margin-top:10px"></div>
+  <button type="button" class="lkout" onclick="lockOut()">다른 계정으로 로그인</button></div>`;
+  el.style.display="flex";document.body.style.overflow="hidden";
+  [...document.body.children].forEach(x=>{if(x!==el&&x.tagName!=="SCRIPT")x.inert=true});
+  if(id)bioUnlock(true);
+}
+function lockHide(){
+  LOCKED=false;if(_bioAc){const a=_bioAc;_bioAc=null;a.abort()}
+  const el=$("#lockov");if(el){el.style.display="none";el.innerHTML=""}document.body.style.overflow="";
+  [...document.body.children].forEach(x=>{x.inert=false});lkTouch();
+}
+function lockOut(){if(!confirm("로그아웃하고 로그인 화면으로 갈까요? 저장된 내용은 그대로 있어요"))return;lockHide();logout()}
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
+  if(document.hidden){hiddenAt=Date.now();if(bioOn()&&!LOCKED&&me())lkTouch();return}
   const m=me();if(!bioOn()||LOCKED||!m||m.open)return;
   const sec=CFG.bio.secs;if(sec>=0&&hiddenAt&&Date.now()-hiddenAt>=sec*1000)lockShow();
 });
 const bioCard=()=>{
-  const on=bioOn(),sec=on?CFG.bio.secs:60;
-  return `<div class="card"><h3>🔐 Face ID 잠금 (이 기기) ${on?'<span class="m sub" style="margin:0">켜짐</span>':""}</h3><div class="body">
-  <div class="m sub">스마트폰에서 앱을 열 때 Face ID(안드로이드는 지문·얼굴)로 잠금을 풀어요. 이 기기에서만 적용되고, 인식 정보는 기기 밖으로 나가지 않아요.</div>
-  ${BIO_SUP===false?'<div class="m low" style="margin:8px 0">이 기기·브라우저는 생체 인증을 지원하지 않아요. https 주소(linuscompany.co.kr)에서 최신 브라우저로 열어 주세요. 아이폰은 iOS 16 이상이에요.</div>':""}
-  ${on?`<div class="m" style="margin:8px 0 4px">다시 잠그는 시점</div><select onchange="bioSecs(this.value)">${[[0,"앱을 벗어나면 바로"],[60,"1분 뒤"],[300,"5분 뒤"],[-1,"앱을 새로 열 때만"]].map(([v,n])=>`<option value="${v}" ${sec===v?"selected":""}>${n}</option>`).join("")}</select>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="lockShow()">지금 잠그기</button><button class="btn ghost" onclick="bioDisable()">잠금 끄기</button></div>`
-  :`<button class="btn" style="margin-top:8px" onclick="bioEnable()" ${BIO_SUP===false?"disabled":""}>Face ID 잠금 켜기</button>`}
-  <div class="m sub" style="margin-top:8px">※ 이 기기의 화면 잠금이에요. 인식이 안 될 때는 "비밀번호로 로그인"으로 들어올 수 있어요.</div></div></div>`;
+  const on=bioOn(),sec=on?CFG.bio.secs:60,id=on&&CFG.bio.id;
+  return `<div class="card"><h3>🔐 앱 잠금 (이 기기) ${on?`<span class="m sub" style="margin:0">켜짐 · ${id?BIO_NM+" + 비밀번호":"비밀번호"}</span>`:""}</h3><div class="body">
+  <div class="m sub">앱을 열 때 ${BIO_NM}로 확인하고, 안 되면 로그인 비밀번호로 열어요. 이 기기에서만 적용되고, 얼굴·지문 정보는 기기 밖으로 나가지 않아요.</div>
+  ${BIO_SUP===false?'<div class="m low" style="margin:8px 0">이 기기·브라우저는 지금 생체 인증을 쓸 수 없어서 비밀번호로만 잠글 수 있어요. 아이폰·아이패드는 iOS 16 이상에서 Face ID와 iCloud 키체인을 켜 주세요.</div>':""}
+  ${on?`<div class="m" style="margin:8px 0 4px">다시 잠그는 시점</div><select aria-label="다시 잠그는 시점" onchange="bioSecs(this.value)">${[[0,"앱을 벗어나면 바로"],[60,"1분 뒤"],[300,"5분 뒤"],[-1,"앱을 새로 열 때만"]].map(([v,n])=>`<option value="${v}" ${sec===v?"selected":""}>${n}</option>`).join("")}</select>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="lockShow()">지금 잠그기</button>${id?"":`<button class="btn ghost" onclick="bioEnable()">${BIO_NM} 등록</button>`}<button class="btn ghost" onclick="bioDisable()">잠금 끄기</button></div>`
+  :`<button class="btn" style="margin-top:8px" onclick="bioEnable()">앱 잠금 켜기</button>`}
+  <div class="m sub" style="margin-top:8px">※ 화면을 가리는 잠금이에요. 따로 여는 매장 POS·여행 페이지에는 적용되지 않아요.</div></div></div>`;
 };
 
 /* ---------- 설정 (동기화·백업·AI 키) ---------- */
@@ -5220,7 +5310,8 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&s
 })();
 (function boot(){
   cfgRestore();setTimeout(lsBootRestore,1500);setTimeout(lsBootRestore,6000);
-  try{const m0=me();if(CFG.bio&&CFG.bio.id&&m0&&!m0.open)lockShow()}catch{}
+  try{const m0=me();if(bioOn()&&m0&&!m0.open&&!lkFresh())lockShow()}catch{}
+  setTimeout(()=>{try{lkOffer()}catch{}},1200);
   bioCheck();
   /* 초대 링크(#invite=...)로 들어오면 연결 정보를 저장하고 주소창에서 지워요 */
   /* 새 기기 연결 링크(#auth=워커주소): 로그인 서버 주소만 이 기기에 저장해요. 토큰은 들어 있지 않아요 */
