@@ -11,8 +11,7 @@
 | `index.html` | 메인 앱. 로그인, 홈, 장부, 일정(Celender), 업무 대화방, 컨텐츠·물품·재고, 설정 |
 | `pos.html` | 매장 POS (제품 목록·장바구니·견적 비교·상담/판매 기록). `buy.html`은 여기로 넘어가요 |
 | `price.html` + `prices.json`, `store-prices.json` | 제품 가격표(전체 정상가 / 매장 가격표). POS용 엑셀 양식은 `pos-price-*.xlsx` |
-| `translate.html`, `ios/RinoTranslate/` | 키보드 번역 페이지와 아이폰 키보드 앱 |
-| `japanese.html` | 일본어 회화 연습 앱 |
+| `ios/RinoTranslate/` | 아이폰 키보드 번역 앱 |
 | `offline.html`, `sw.js`, `manifest.webmanifest`, `icon*` | 설치형 앱(PWA), 오프라인 안내, 웹 푸시 수신 |
 | `scripts/` | 푸시 알림 발송, 배포 때 로그인 서버 주소 주입, 가격표 엑셀 생성 |
 | `tests/` | 방화벽 보안 테스트 ([`tests/README.md`](tests/README.md)) |
@@ -80,18 +79,11 @@
 - 알림을 누르면 `/?ledger=pay`로 열려 장부의 결제·회계 탭이 보여요.
 
 ## 키보드 번역
-- `translate.html`: 한글은 고른 언어로, 외국어는 한국어로 바꿔 주는 번역 페이지예요(`/translate.html`). 번역할 글은 MyMemory 번역 서비스로 전송돼요.
-- `ios/RinoTranslate/`: 같은 기능의 아이폰 키보드 앱(Swift) 프로젝트예요. 설치 방법은 그 폴더의 README를 보세요.
-
-## 일본어 회화
-- `japanese.html`: 리노 전용 일본어 회화 연습 앱이에요(`/japanese.html`). 홈·AI 회화·상황별 코스·발음 쉐도잉·단어장·마이페이지(학습 리포트) 6개 화면이고, 휴대폰 홈 화면에 추가하면 따로 앱처럼 열려요(`japanese.webmanifest`).
-- 코스 6개(카페·편의점·길 묻기·호텔·친구 약속·비즈니스)의 대화와 쉐도잉 문장, 단어 20개는 파일 안 `COURSES`·`VOCAB`에 들어 있어요. 문장을 추가하려면 거기에 원문·가나 읽기·뜻을 넣으면 한글 발음은 자동으로 만들어져요.
-- 듣기·말하기는 브라우저의 음성 합성·음성 인식을 써요. 발음 점수는 "인식된 문장이 목표 문장과 얼마나 같은지"로 계산해요.
-- 'AI 자유 회화'만 Anthropic API 키가 필요해요(마이페이지 → 설정). 키와 학습 기록은 그 기기의 브라우저에만 저장돼요.
+- `ios/RinoTranslate/`: 한글은 고른 언어로, 외국어는 한국어로 바꿔 주는 아이폰 키보드 앱(Swift) 프로젝트예요. 설치 방법은 그 폴더의 README를 보세요.
 
 ## 보안 방화벽
 사이트는 두 겹으로 지켜요.
-- **페이지 방화벽(콘텐츠 보안 정책)**: 모든 페이지(`index.html`·`pos.html`·`buy.html`·`price.html`·`translate.html`·`japanese.html`·`offline.html`) 맨 위 `Content-Security-Policy`에 적힌 주소로만 연결·불러오기가 돼요. 누군가 악성 코드를 끼워 넣어도 다른 서버에서 스크립트를 불러오거나 허용되지 않은 서버로 자료를 보내는 길이 막혀요. 다른 사이트가 우리 화면을 몰래 끼워 넣는 것(클릭재킹)도 막아요.
+- **페이지 방화벽(콘텐츠 보안 정책)**: 모든 페이지(`index.html`·`pos.html`·`buy.html`·`price.html`·`offline.html`) 맨 위 `Content-Security-Policy`에 적힌 주소로만 연결·불러오기가 돼요. 누군가 악성 코드를 끼워 넣어도 다른 서버에서 스크립트를 불러오거나 허용되지 않은 서버로 자료를 보내는 길이 막혀요. 다른 사이트가 우리 화면을 몰래 끼워 넣는 것(클릭재킹)도 막아요.
 - **서버 방화벽(워커)**: 로그인·푸시·일정 서버로 오는 모든 요청을 먼저 걸러요. 자세한 규칙은 `worker/README.md`의 '방화벽'을 보세요.
 - **새 외부 서비스를 붙일 때**: 그 페이지의 `connect-src`(연결), 글꼴·스타일이면 `font-src`·`style-src`에 주소를 추가해야 해요. 빠뜨리면 그 기능만 동작하지 않고, 메인 앱은 "보안 방화벽이 … 연결을 막았어요" 안내를 띄워요.
 - 로그인 서버(워커)는 `*.workers.dev` 주소면 그대로 되고, 자체 도메인이면 배포할 때 `scripts/inject-auth.mjs`가 허용 목록에 자동으로 넣어요. Notion 연동 워커를 자체 도메인에 따로 둔다면 `index.html`의 `connect-src`에 직접 추가해 주세요.
