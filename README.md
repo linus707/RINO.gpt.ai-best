@@ -16,7 +16,7 @@
 | `tests/` | 방화벽 보안 테스트 ([`tests/README.md`](tests/README.md)) |
 | `worker/` | 즉시 푸시·로그인·Notion 일정 연동용 Cloudflare Worker (선택) |
 | `extension/` | AMS 제품 표를 앱 단가표로 보내는 크롬 확장 프로그램 |
-| `.github/workflows/` | `pages.yml`(배포), `push.yml`(5분마다 알림 발송), `security-tests.yml`(보안 테스트), `ios-build.yml`(아이폰 앱 빌드) |
+| `.github/workflows/` | `pages.yml`(배포), `push.yml`(5분마다 알림 발송), `security-tests.yml`(보안 테스트) |
 
 ## 주요 기능
 
