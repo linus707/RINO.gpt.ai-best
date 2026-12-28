@@ -1,0 +1,4 @@
+/* Bagel Fat One (SIL Open Font License 1.1) — 여행 홈의 큰 제목과 이름에 쓰는 글자만 담았어요.
+   제목 문구를 바꾸면 새 글자는 기본 글꼴로 나와요. 출처: @fontsource/bagel-fat-one 6.0.0 */
+@font-face{font-family:'Bagel Fat One';font-weight:400;font-display:swap;src:url(./title.woff2) format('woff2');unicode-range:U+0020,U+AE4C,U+B0A0,U+B4DC,U+B514,U+B5A0,U+B85C,U+B9D0,U+BC88,U+C18C,U+C219,U+C528,U+C5B4,U+C5EC,U+C774,U+C8FC,U+CE74,U+D589}
+@font-face{font-family:'Bagel Fat One';font-weight:400;font-display:swap;src:url(./title-latin.woff2) format('woff2');unicode-range:U+002C,U+002E,U+003F,U+0065,U+0067,U+0069,U+006C,U+006E,U+006F,U+0070,U+0072,U+0074}
