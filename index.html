@@ -638,7 +638,6 @@ body>.gpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-
 <script>
 /* 아이콘 (SF Symbols 느낌의 선 아이콘) */
 const IC={travelmap:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-translate:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
 
  home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
  contents:'<path d="M7 4h10M5.5 7.5h13"/><rect x="4" y="10.5" width="16" height="9.5" rx="2.5"/>',
@@ -665,7 +664,7 @@ const ST=[["idea","착수","--idea"],["report","보고","--ready"],["make","제�
 const stKey=k=>k==="ready"?"review":k;
 const PAGES=[["home","🏠","홈"],["erp","📊","ERP",1],["office","🧑‍💻","AI 스튜디오",1],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
 const NAV_GROUPS=[["",["home","erp","office","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
-const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"office",t:"AI 스튜디오",i:"office",ks:["office"]},{k:"talk",t:"메신저",i:"messenger",ks:["messenger"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
+const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"office",t:"AI 스튜디오",i:"office",ks:["office"]},{k:"talk",t:"메신저",i:"messenger",ks:["messenger"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
 const NAVOPEN=new Set();
 let NAVANIM="";
 function navTog(k,isOpen){NAVANIM=k;if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
@@ -1082,13 +1081,14 @@ function nav(){
   $("#who").innerHTML=m?`<div class="brandbox"><b>${esc(m.name)}</b><div class="m sub" style="margin:0">${m.role==="admin"?"관리자":"직원"}${m.open?" · PIN 미설정":""}</div>${m.open?"":'<button class="btn ghost" style="margin-top:8px;padding:8px 12px" onclick="logout()">로그아웃</button>'}</div>`:"";
   /* 6개 묶음: 묶음을 누르면 펼쳐지고(하위가 하나면 바로 이동), 고른 메뉴로 하이라이트가 미끄러져 가요 */
   const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")&&!(k==="pos"&&m.role==="admin"&&PAGES.some(x=>x[0]==="erp"))};
-  const LINKS={translate:["translate.html","키보드 번역","translate"],japanese:["japanese.html","일본어 회화","translate"],travel:["travel/","여행 숙소·날씨","travelmap"]};
+  const LINKS={travel:["travel/","여행 숙소·날씨","travelmap"]};
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
     const p=PAGES.find(x=>x[0]===k),tk=k==="messenger",b=(navBadge(k)||0)+(tk?navBadge("todo")||0:0);return `<button class="navbtn ${k===page||tk&&page==="todo"?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
     if((g.k==="store"||g.k==="cal"||g.k==="talk")&&m.role==="admin")return ""; /* 메신저: 관리자는 AI 스튜디오 채팅과 홈 바로가기로 열어요 */ /* 관리자는 POS·재고·일정을 ERP 안에서 써요(디데이는 메뉴에서 뺐고 검색으로만 열려요). 직원은 ERP가 없어서 남겨 둬요 */
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
-    if(ks.length===1&&!LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
+    if(ks.length===1&&LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0])}</div>`; /* 바깥 화면 하나뿐이면 펼치지 않고 바로 열어요 */
+    if(ks.length===1)return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
     const cur=ks.includes(page),open=NAVOPEN.has(g.k)||cur&&!NAVOPEN.has("-"+g.k),tot=ks.reduce((a,k)=>a+(LINKS[k]?0:navBadge(k)||0),0);
     return `<div class="ngrp ${open?"open":""}" data-k="${g.k}"><button class="navbtn ngh ${cur&&!open?"on":""}" onclick="navTog('${g.k}',${open?1:0})">${ic(g.i,21)}${tot&&!open?'<span class="ngdot"></span>':""}<span class="grow">${g.t}</span>${tot&&!open?`<span class="nbadge">${tot>99?"99+":tot}</span>`:""}<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngsub">${ks.map(btn).join("")}</div></div>`;
   }).join(""):"";
@@ -4978,7 +4978,7 @@ let GQ="";
 function gSearchIndex(){
   const R=[],add=(icon,kind,title,sub,act,text)=>R.push({icon,kind,title:String(title||""),sub:String(sub||""),act,text:(String(title||"")+" "+String(sub||"")+" "+String(text||"")).toLowerCase()});
   PAGES.filter(p=>!p[4]&&(!p[3]||isAdmin())).forEach(p=>add("☰","메뉴",p[2],"메뉴로 이동",`go('${p[0]}')`));
-  [["translate.html","키보드 번역"],["japanese.html","일본어 회화"],["travel/","여행 숙소·날씨"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
+  [["travel/","여행 숙소·날씨"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
   if(isAdmin()){
     D.ledger.forEach(r=>add("📒","장부",(r.cname||"고객")+" · "+(r.item||"제품"),(r.date||"")+(r.seller?" · "+r.seller:"")+" · "+won(ledTotalOf(r)),`gGoLed(${JSON.stringify(r.cname||r.item||"")})`,(r.cphone||"")+" "+(r.memo||"")+" "+(r.code||"")+" "+(r.lines||[]).map(l=>(l.item||"")+" "+(l.code||"")).join(" ")));
     D.prices.forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));

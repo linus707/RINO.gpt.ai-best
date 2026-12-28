@@ -277,6 +277,8 @@ function css(){
 }
 const _h=views.home;
 views.home=function(){return isAdmin()?home():_h.apply(this,arguments)};
+/* 이 파일은 첫 화면이 그려진 뒤에 붙어요. 이미 홈이 떠 있으면 바로 지도 홈으로 바꿔 그려요 */
+if(page==="home"&&me()&&isAdmin())setTimeout(()=>{if(page==="home")render()},0);
 /* 날씨는 홈을 보고 있을 때만 30분마다 새로 받아요 */
 setInterval(()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())},120000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())});
