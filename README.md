@@ -11,7 +11,6 @@
 | `index.html` | 메인 앱. 로그인, 홈, 장부, 일정(Celender), 업무 대화방, 컨텐츠·물품·재고, 설정 |
 | `pos.html` | 매장 POS (제품 목록·장바구니·견적 비교·상담/판매 기록). `buy.html`은 여기로 넘어가요 |
 | `price.html` + `prices.json`, `store-prices.json` | 제품 가격표(전체 정상가 / 매장 가격표). POS용 엑셀 양식은 `pos-price-*.xlsx` |
-| `ios/RinoTranslate/` | 아이폰 키보드 번역 앱 |
 | `offline.html`, `sw.js`, `manifest.webmanifest`, `icon*` | 설치형 앱(PWA), 오프라인 안내, 웹 푸시 수신 |
 | `scripts/` | 푸시 알림 발송, 배포 때 로그인 서버 주소 주입, 가격표 엑셀 생성 |
 | `tests/` | 방화벽 보안 테스트 ([`tests/README.md`](tests/README.md)) |
@@ -77,9 +76,6 @@
 - `scripts/due-notify.mjs`가 `.github/workflows/push.yml`(5분마다)에서 함께 실행돼요. 동기화 Gist의 장부에서 잔금이 남은 주문 중 예정일이 지났거나 3일 이내인 건을 찾아, 정해 둔 시각(기본 한국 시간 9시) 뒤 첫 실행 때 하루 한 번 관리자 기기로 웹 푸시를 보내요.
 - 기본 알림에는 건수와 잔금 합계만 담고, 고객 이름은 앱 설정(장부 > 결제·회계 > 미수금 푸시 알림)에서 켠 경우에만 넣어요. 필요한 비밀값은 기존 푸시와 같아요(`SYNC_GIST_TOKEN`, `SYNC_GIST_ID`, `VAPID_PRIVATE_KEY`).
 - 알림을 누르면 `/?ledger=pay`로 열려 장부의 결제·회계 탭이 보여요.
-
-## 키보드 번역
-- `ios/RinoTranslate/`: 한글은 고른 언어로, 외국어는 한국어로 바꿔 주는 아이폰 키보드 앱(Swift) 프로젝트예요. 설치 방법은 그 폴더의 README를 보세요.
 
 ## 보안 방화벽
 사이트는 두 겹으로 지켜요.
