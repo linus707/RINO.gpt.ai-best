@@ -3,57 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ebe5da">
+<meta name="theme-color" content="#ffffff">
 <!-- 광고(애드센스)는 config.js 에 게시자 ID를 넣었을 때만 불러와요. 아래 구글 주소들은 그때 광고가 뜨도록 허용해 둔 거예요. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://www.googletagservices.com https://adservice.google.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://googleads.g.doubleclick.net https://api.github.com https://gist.githubusercontent.com; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>여행 숙소 지도</title>
-<meta name="description" content="도시별 추천 숙소 지도와 이달의 여행지 날씨">
-<link rel="stylesheet" href="../fonts/ibm-plex-sans-kr/font.css">
+<title>ellttoong.trip</title>
+<meta name="description" content="얼뚱트립의 도시별 추천 숙소, 숙소 지도, 이달의 여행지 날씨">
+<link rel="stylesheet" href="../fonts/pretendard/font.css">
+<link rel="stylesheet" href="../fonts/bagel-fat-one/font.css">
 <link rel="stylesheet" href="../travel-map/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<!-- 화면 1: 여행지 (레퍼런스의 "여행 일정" 화면) -->
-<section id="v-trip" class="view on" aria-label="여행지">
-  <header class="hero" id="hero">
-    <div class="hero-img" id="hero-img"></div>
-    <div class="hero-top">
-      <form id="find" class="find" role="search" autocomplete="off">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5 20 20m-3-9.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
-        <input id="q" type="search" placeholder="도시·동네 검색 (예: 후쿠오카, 하카타)" aria-label="도시 검색"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" enterkeyhint="search">
-        <div id="results" class="results" role="listbox" hidden></div>
-      </form>
-      <button class="circ" id="share" type="button" aria-label="공유"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
-    </div>
-    <div class="hero-txt">
-      <h1 id="title"><span id="t-city"></span> <em id="t-tail">여행</em></h1>
-      <p id="t-sub"></p>
+<!-- 화면 1: 여행 홈 — 흰 머리띠 → 빨간 배너(제목·가방·검색) → 여행지 → 숙소 → 날씨 → 지도 -->
+<section id="v-trip" class="view on" aria-label="여행 홈">
+  <header class="nav">
+    <a class="logo" href="./" aria-label="ellttoong.trip 처음으로">ellttoong.trip</a>
+    <div class="nav-r">
+      <button class="btn line sm" id="trip-add" type="button">여행 저장</button>
+      <button class="ico" id="share" type="button" aria-label="공유"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
     </div>
   </header>
 
-  <div class="sheet" id="sheet">
-    <div class="mytrips" id="mytrips" aria-label="내 여행"></div>
-    <nav class="days" id="days" aria-label="도시 고르기"></nav>
-
-    <button class="route-card" id="route-card" type="button" aria-label="지도 크게 보기">
-      <div class="rc-txt"><b>여행지 지도</b><small id="rc-sub"></small></div>
-      <svg class="rc-map" id="rc-map" aria-hidden="true"></svg>
-      <span class="pill-dark"><svg viewBox="0 0 24 24"><path d="M4 7h11m0 0-3-3m3 3-3 3M20 17H9m0 0 3-3m-3 3 3 3"/></svg>지도 보기</span>
-    </button>
-
-    <div class="day-head">
-      <h2 id="d-title"></h2>
-      <span class="wx-pill" id="d-wx"></span>
+  <div class="hero" id="hero">
+    <div class="hero-art" aria-hidden="true"><img src="img/suitcase.svg" alt="" width="350" height="425"></div>
+    <div class="hero-in">
+      <h1 id="title">이번 주말,<br>어디로 떠날까?</h1>
+      <p>숙소부터 날씨까지, 가볍게 둘러봐요.</p>
     </div>
-    <ol class="timeline" id="timeline"></ol>
+    <form id="find" class="search" role="search" autocomplete="off">
+      <label class="s-where">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+        <input id="q" type="search" placeholder="도시나 동네를 찾아보세요" aria-label="도시 검색"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" enterkeyhint="search">
+      </label>
+      <button class="s-date" id="s-date" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 2v6M17 2v6"/></svg>
+        <span id="s-date-t">날짜 정하기</span>
+      </button>
+      <button class="btn blue" type="submit">검색</button>
+      <div id="results" class="results" role="listbox" hidden></div>
+    </form>
+  </div>
 
-    <section class="stay" id="stay" aria-label="숙소"></section>
-    <section class="wishsec" aria-label="찜한 숙소"><div class="st-head"><h3>찜한 숙소 <small id="wish-n"></small></h3></div><div class="wish" id="wish"></div></section>
+  <main class="sheet" id="sheet">
+    <div class="mytrips" id="mytrips" aria-label="내 여행"></div>
+
+    <section class="sec" aria-labelledby="h-city">
+      <div class="st-head"><h2 id="h-city">인기 여행지</h2><button class="st-link" id="route-link" type="button">지도로 보기 →</button></div>
+      <nav class="days" id="days" aria-label="도시 고르기"></nav>
+    </section>
+
+    <section class="sec stay" id="stay" aria-label="숙소"></section>
+
+    <section class="sec">
+      <div class="wx" id="wx">
+        <div class="wx-img" id="wx-img" role="img"></div>
+        <div class="wx-copy">
+          <div class="wx-label" id="d-wx"></div>
+          <h2 id="d-title"></h2>
+          <ol class="timeline" id="timeline"></ol>
+          <button class="wx-more" id="wx-more" type="button">여행 카드 보기 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec stay-map" id="stay-map" aria-label="숙소 지도" hidden></section>
+
+    <section class="sec">
+      <button class="route-card" id="route-card" type="button" aria-label="여행지 지도 크게 보기">
+        <svg class="rc-map" id="rc-map" aria-hidden="true"></svg>
+        <span class="rc-txt"><b>서울에서 얼마나 멀까?</b><small id="rc-sub"></small><span class="btn blue sm">지도 보기</span></span>
+      </button>
+    </section>
+
+    <section class="sec wishsec" aria-labelledby="h-wish"><div class="st-head"><h2 id="h-wish">찜한 숙소 <small id="wish-n"></small></h2></div><div class="wish" id="wish"></div></section>
 
     <aside id="ad-top" class="ad" hidden aria-label="광고"><span class="ad-label">광고</span></aside>
     <footer class="foot">
+      <strong>어디든, 가볍게. ellttoong.trip</strong>
       <p class="source">기온·강수: 일본 도시는 일본 기상청(JMA) 평년값(1991~2020), 그 밖의 도시는 미국 NOAA NCEI 관측값(2015~2024 평균). 실제 날씨는 해마다 달라요. 지도: Natural Earth.</p>
       <p id="disclosure"></p>
       <details id="credits" class="credits" hidden>
@@ -62,8 +90,8 @@
         <p>사진은 원본을 4:3으로 자르고 크기를 줄였어요. 각 사진의 라이선스를 따라요.</p>
       </details>
     </footer>
-  </div>
-  <a class="cta" id="cta" href="#"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="cta-t">숙소 지도 열기</span></a>
+  </main>
+  <a class="cta btn blue off" id="cta" href="#"><span id="cta-t">숙소 지도 열기</span></a>
 </section>
 
 <!-- 화면 2: 지도 (레퍼런스의 "경로" 화면) -->
@@ -87,7 +115,7 @@
     <h2>여행 카드</h2>
   </div>
   <article class="pass" id="pass">
-    <div class="p-img" id="p-img"><i>얼뚱트립</i><span>여행 카드</span></div>
+    <div class="p-img" id="p-img"><i>ellttoong.trip</i><span>여행 카드</span></div>
     <div class="p-route">
       <div><b id="p-from">SEL</b><small id="p-from-n">서울</small></div>
       <div class="p-mid"><span>✈</span><small id="p-km"></small></div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 방화벽(콘텐츠 보안 정책): 아래에 적힌 주소로만 연결·불러오기를 허용해요. 새 외부 서비스를 붙이면 여기에 주소를 추가해야 해요 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://api.anthropic.com https://*.workers.dev; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://api.anthropic.com https://api.open-meteo.com https://*.workers.dev; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>/* 방화벽: 다른 사이트가 이 화면을 몰래 끼워 넣어 클릭을 가로채지 못하게 해요(클릭재킹 방지). 같은 사이트 안에서 끼우는 것은 괜찮아요 */
 (function(){try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display="none";try{top.location=self.location.href}catch(_){}}})();
@@ -102,6 +102,9 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
 .stat{border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .stat small{color:var(--mut);font-size:13px}.stat b{display:block;font-size:clamp(20px,5.2vw,28px);font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+/* 금액은 늘 한 줄: 칸 폭에 맞춰 글자가 줄어요(폰·아이패드) */
+.lagg>:nth-child(n+2){white-space:nowrap}@media(max-width:640px){.lagg{grid-template-columns:.8fr .5fr 1.5fr .75fr 1.5fr .75fr!important;font-size:clamp(10px,2.95vw,12px)!important;letter-spacing:-.03em}}
+.stats .stat{container-type:inline-size;min-width:0}.stats .stat b{white-space:nowrap;font-size:18px;font-size:clamp(14px,15cqi,28px)}
 .stat.hl{background:var(--accent);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.stat.hl small{color:rgba(255,255,255,.8)}
 .tile{display:block;border-radius:16px;padding:12px 14px;color:inherit;text-decoration:none;transition:transform .12s}.tile:active{transform:scale(.98)}
 .tile b{display:block;font-weight:600}.tile small{color:var(--mut);word-break:break-all}
@@ -143,7 +146,7 @@ body.photo-on .setsec{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .ddrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ddrow:last-child{border-bottom:0}
 .ddrow .bar{width:5px;align-self:stretch;border-radius:3px}.ddrow .dn{font-size:20px;font-weight:800;min-width:78px;text-align:right}
 #lockov{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px}
-#lockov .lockbox{width:100%;max-width:340px;text-align:center}#lockov .btn{width:100%}
+#lockov .lockbox{width:100%;max-width:340px;text-align:center}#lockov .btn{width:100%}#lockov input,.lksh input{box-sizing:border-box;width:100%;height:50px;padding:0 14px;font:inherit;font-size:16px;color:#1b2130!important;background:#fff!important;border:1.5px solid #8b93a3!important;border-radius:12px;box-shadow:none!important}#lockov input::placeholder,.lksh input::placeholder{color:#667085!important;opacity:1}#lockov input:focus,.lksh input:focus{outline:3px solid #f2b36a;outline-offset:1px}#lockov .btn.ghost,.lksh .btn.ghost{border:1.5px solid #c3c9d4}.lksh{display:grid;gap:12px;margin-top:8px}.lksh .btn{width:100%;min-height:50px}.lksh .low:empty{display:none}#lockov .lkout{margin-top:8px;padding:12px;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .lock{max-width:400px;margin:56px auto;border-radius:24px;padding:22px;box-shadow:var(--shadow)}
 .logo{font-size:22px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.logo i{color:var(--accent);font-style:normal}
 /* 입력 */
@@ -199,6 +202,7 @@ input[type=file]{padding:9px 10px}
 .chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .chips button{border:0;background:var(--fill);border-radius:999px;padding:6px 13px;font-size:14px}.chips button:active{opacity:.6}
 .chips button.on{background:var(--accent);color:#fff}
+.talktabs{margin:0 0 12px}.talktabs button{min-height:40px}
 /* 사이드바 / 더보기 */
 #drawer{position:fixed;inset:0;display:none;z-index:10}#drawer.open{display:flex}
 #drawer .shade{flex:1;background:rgba(0,0,0,.32)}
@@ -260,7 +264,7 @@ body.photo-on .dhead,body.photo-on .dhead .m{color:#fff;text-shadow:0 1px 12px r
 .bubble{border-radius:20px;padding:10px 14px;max-width:86%}
 h1,.logo,.idt{font-family:var(--hfont,inherit)}
 .hgrid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}.hgrid .card{margin:0}@media(min-width:760px){.hgrid{grid-template-columns:1fr 1fr}}
-.sgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#ff3b30}
+.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#ff3b30}
 .sday{min-height:58px;border-radius:12px;padding:5px 3px 4px;background:var(--fill);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:inherit;cursor:pointer;min-width:0}.sday.empty0{background:none;cursor:default}
 .sday.sel{border-color:var(--accent)}.sday .sn{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.sday.td .sn{background:var(--accent);color:#fff}
 .sdots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.sdots i{width:6px;height:6px;border-radius:50%;display:block}.schs{display:none;width:100%;gap:2px;flex-direction:column}
@@ -634,7 +638,6 @@ body>.gpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-
 <script>
 /* 아이콘 (SF Symbols 느낌의 선 아이콘) */
 const IC={travelmap:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-translate:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
 
  home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
  contents:'<path d="M7 4h10M5.5 7.5h13"/><rect x="4" y="10.5" width="16" height="9.5" rx="2.5"/>',
@@ -653,20 +656,26 @@ translate:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path
 const ic=(k,z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.more}</svg>`;
 IC.todo=IC.tasks;IC.messenger=IC.chat;IC.chat='<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/>';IC.schedule=IC.calendar;IC.dday='<path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5"/>';IC.proto='<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5h5V7h-5zM9 12h6M9 15.5h4"/>';IC.inventory='<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4Z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>';
 IC.cloud='<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6 4.2 4.2 0 0 1 17.5 18Z"/><path d="M12 11v6m0-6-2.2 2.2M12 11l2.2 2.2"/>';
+IC.office='<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="8.500" r="1.700"/><path d="M8.800 13a3.200 3.200 0 0 1 6.400 0"/>';
 IC.erp='<path d="M4 20V10m6 10V4m6 16v-7m4 7H3"/>';
 IC.biz='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>';
 const CH={blog:"세계여행 블로그",furn:"가구 브랜드",photo:"스트릿포토 인스타"};
 const ST=[["idea","착수","--idea"],["report","보고","--ready"],["make","제작중","--make"],["review","검수","--review"],["done","발행완료","--done"]];
 const stKey=k=>k==="ready"?"review":k;
-const PAGES=[["home","🏠","홈"],["erp","📊","ERP",1],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
-const NAV_GROUPS=[["",["home","erp","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
-const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"talk",t:"소통",i:"messenger",ks:["messenger","todo"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel","japanese","translate"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
+const PAGES=[["home","🏠","홈"],["erp","📊","ERP",1],["office","🧑‍💻","AI 스튜디오",1],["todo","☑️","오늘 할 일",1],["contents","🗂️","컨텐츠",1],["tasks","✅","업무"],["chat","💬","AI 직원 지시",1],["messenger","💬","메신저"],["biz","🧑‍💼","사업자 설립",1],["schedule","📅","Celender"],["dday","⏳","디데이"],["pos","🧾","매장 POS"],["inventory","📦","물품·재고",1],["org","🏛️","조직도",1],["proto","📋","업무 절차"],["revenue","💰","수익",1],["staff","👥","직원 관리",1],["doc","📄","초안 보기",1,1],["cloud","🗄️","자료실",1],["settings","⚙️","설정",1]];
+const NAV_GROUPS=[["",["home","erp","office","messenger"]],["일하기",["todo","pos","schedule","dday","inventory"]],["컨텐츠·수익",["contents","revenue"]],["",["settings"]]];
+const NAV6=[{k:"home",t:"홈",i:"home",ks:["home"]},{k:"erp",t:"ERP",i:"erp",ks:["erp"]},{k:"office",t:"AI 스튜디오",i:"office",ks:["office"]},{k:"talk",t:"메신저",i:"messenger",ks:["messenger"]},{k:"cal",t:"일정",i:"schedule",ks:["schedule","dday"]},{k:"store",t:"매장",i:"pos",ks:["pos","inventory"]},{k:"doc",t:"컨텐츠",i:"contents",ks:["contents","cloud"]},{k:"trip",t:"여행·도구",i:"travelmap",ks:["travel"]},{k:"set",t:"설정",i:"settings",ks:["settings"]}];
 const NAVOPEN=new Set();
 let NAVANIM="";
 function navTog(k,isOpen){NAVANIM=k;if(isOpen){NAVOPEN.delete(k);NAVOPEN.add("-"+k)}else{NAVOPEN.add(k);NAVOPEN.delete("-"+k)}nav()}
 function navPill(){const pl=$("#navpill");if(!pl)return;const place=()=>{const L=$("#navlist"),on=L&&(L.querySelector(".ngrp.open .ngsub .navbtn.on")||L.querySelector(".navbtn.on"));if(!on||!on.offsetHeight){pl.style.opacity=0;return}const r=on.getBoundingClientRect(),n=L.getBoundingClientRect();pl.style.opacity=1;pl.style.height=r.height+"px";pl.style.transform=`translateY(${r.top-n.top}px)`};const prev=navPill.p;if(prev){pl.style.transition="none";pl.style.transform=prev.t;pl.style.height=prev.h;pl.style.opacity=1;void pl.offsetHeight;pl.style.transition=""}requestAnimationFrame(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}});clearTimeout(navPill.t);navPill.t=setTimeout(()=>{place();navPill.p={t:pl.style.transform,h:pl.style.height}},NAVANIMING()?420:60)}
 const NAVANIMING=()=>!!document.querySelector("#navlist .ngsub[style*='max-height']")&&false;
 const msgUnreadAll=()=>{try{return mrooms().reduce((a,r)=>a+mUnread(r.id),0)}catch{return 0}};
+/* 메신저 화면 하나에서 대화와 오늘 할 일을 오가는 탭(할 일은 관리자 전용이라 직원에게는 탭이 없어요) */
+function talkTabs(){
+  if(!isAdmin()||(page!=="messenger"&&page!=="todo"))return "";
+  return `<div class="chips talktabs" role="group" aria-label="메신저 메뉴">${[["messenger","대화"],["todo","오늘 할 일"]].map(([k,n])=>{const b=navBadge(k);return `<button class="${page===k?"on":""}" aria-pressed="${page===k}" onclick="go('${k}')">${n}${b?` <b>${b>99?"99+":b}</b>`:""}</button>`}).join("")}</div>`;
+}
 function navBadge(k){
   try{
     if(k==="messenger")return msgUnreadAll();
@@ -768,7 +777,7 @@ function merge(a,b){
 /* ---------- 데이터 안전장치 (장부·일정·컨텐츠·수익 기록) ----------
    ① 이 기기 보조 저장소(IndexedDB "rino-safe")에 자동 복사(최신본 + 날짜별 30일 + 지우기·불러오기 직전본), ② 지운 기록은 휴지통(D.ledtrash, 동기화)에 90일 보관,
    ③ 시작할 때 해당 목록이 비어 있는데 보조 저장소에 있으면 되살림, ④ 백업 파일(JSON) 받기·합쳐 불러오기, ⑤ 설정의 「데이터 잠금」으로 삭제·전체 불러오기를 막아요. */
-const SAFE_LISTS=["ledger","events","contents","revenue"],SAFE_NAME={ledger:"장부",events:"일정",contents:"컨텐츠",revenue:"수익 기록"};
+const SAFE_LISTS=["ledger","events","contents","revenue"],SAFE_NAME={ledger:"장부",events:"일정",contents:"컨텐츠",revenue:"수익 기록",tasks:"할 일"};
 let LS_INFO=null,LS_ASKED=0,_lsT=0,LS_PERSIST=0;
 const lsDb=()=>new Promise(ok=>{try{const r=indexedDB.open("rino-safe",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const lsReq=(mode,f)=>lsDb().then(db=>!db?null:new Promise(ok=>{try{const t=db.transaction("k",mode),r=f(t.objectStore("k"));t.oncomplete=()=>ok(r&&"result"in r?r.result:true);t.onerror=t.onabort=()=>ok(null)}catch{ok(null)}}));
@@ -776,7 +785,7 @@ const lsPut=(k,v)=>lsReq("readwrite",o=>o.put(v,k));
 const lsGet=k=>lsReq("readonly",o=>o.get(k));
 const lsKeys=()=>lsReq("readonly",o=>o.getAllKeys()).then(r=>Array.isArray(r)?r:[]);
 const lsDel=k=>lsReq("readwrite",o=>o.delete(k));
-const lsPayload=()=>({at:Date.now(),ledger:D.ledger,events:D.events,contents:D.contents,revenue:D.revenue,prices:D.prices,goals:{ledGoals:D.set.ledGoals,ledGoalsM:D.set.ledGoalsM,ledGoalBy:D.set.ledGoalBy},trash:D.ledtrash});
+const lsPayload=()=>({at:Date.now(),ledger:D.ledger,events:D.events,contents:D.contents,revenue:D.revenue,prices:D.prices,goals:{ledGoals:D.set.ledGoals,ledGoalsM:D.set.ledGoalsM,ledGoalBy:D.set.ledGoalBy},trash:D.ledtrash.filter(x=>x.kind!=="tasks")});
 const lsCount=sn=>SAFE_LISTS.reduce((a,l)=>a+((sn&&sn[l])||[]).length,0);
 async function lsPrune(){
   const ks=await lsKeys(),keep=(pre,n)=>ks.filter(k=>String(k).startsWith(pre)).sort().slice(0,-n);
@@ -842,12 +851,39 @@ function lsImport(f){
     await lsSnapNow("import-before");const r=lsMergeIn(o);save();LS_INFO=null;render();toast(r.total?"합쳤어요: "+lsSumm(r):"합칠 기록이 없었어요 (모두 이미 있어요)")}catch{alert("백업 파일이 아니에요. ‘백업 파일 받기’로 만든 파일을 골라 주세요")}});
 }
 /* 휴지통: 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요(kind로 구분). 동기화돼서 다른 기기에서도 보여요 */
-const TRASH_LIST={ledger:"ledger",events:"events",contents:"contents",revenue:"revenue"};
+const TRASH_LIST={ledger:"ledger",events:"events",contents:"contents",revenue:"revenue",tasks:"tasks"};
 function trashPut(kind,e){
   const{u,...rec}=e;D.ledtrash.push({id:uid(),at:Date.now(),kind,rec});
-  const cut=Date.now()-90*864e5;D.ledtrash=D.ledtrash.filter(x=>x.at>cut);
+  trashPrune();
+}
+/* 보관 기간: 할 일 30일, 장부·일정·컨텐츠·수익 90일. 지난 것은 자동으로 사라져요 */
+const trashDays=k=>k==="tasks"?30:90;
+function trashPrune(){const n=D.ledtrash.length;D.ledtrash=D.ledtrash.filter(x=>x.at>Date.now()-trashDays(x.kind)*864e5);return n-D.ledtrash.length}
+/* 할 일 완전 삭제: 휴지통에 남기지 않아요(되살릴 수 없음). ids=업무 id, tids=휴지통 id */
+function tasksPurge(ids,tids){
+  if(dataGuard()||!isAdmin())return 0;
+  const S=new Set(ids||[]),T=new Set(tids||[]),go=D.tasks.filter(t=>S.has(t.id)),tr=D.ledtrash.filter(x=>x.kind==="tasks"&&T.has(x.id)),now=Date.now();
+  go.forEach(t=>{if(t.ct)D.contents=D.contents.filter(c=>!(c.id===t.ct&&c.ph))});
+  D.tasks=D.tasks.filter(t=>!S.has(t.id));D.ledtrash=D.ledtrash.filter(x=>!tr.includes(x));
+  tr.forEach(x=>{D.del[x.rec.id]=Math.max(D.del[x.rec.id]||0,now)}); /* 지시함에서 다시 불러오지 않게 */
+  save();return go.length+tr.length;
+}
+/* 할 일 여러 개를 휴지통으로(내용이 아직 없는 '착수 자리' 컨텐츠도 함께 묶어 둬요). 돌려줄 때 쓰는 휴지통 id 목록을 돌려줘요 */
+function tasksToTrash(ids){
+  if(dataGuard()||!isAdmin())return [];
+  const S=new Set(ids),out=[];
+  D.tasks.filter(t=>S.has(t.id)).forEach(t=>{const ph=t.ct&&D.contents.find(c=>c.id===t.ct&&c.ph);trashPut("tasks",ph?{...t,_ph:ph}:t);out.push(D.ledtrash[D.ledtrash.length-1].id);if(ph)D.contents=D.contents.filter(c=>c!==ph)});
+  D.tasks=D.tasks.filter(t=>!S.has(t.id));save();return out;
+}
+function tasksFromTrash(tids){
+  if(!isAdmin())return 0;let n=0;
+  tids.forEach(id=>{const t=D.ledtrash.find(x=>x.id===id&&x.kind==="tasks");if(!t)return;const{_ph,...r}=t.rec,now=Date.now();
+    if(!D.tasks.some(x=>x.id===r.id)){delete D.del[r.id];D.tasks.push({...r,u:now});n++;if(_ph&&!D.contents.some(c=>c.id===_ph.id)){delete D.del[_ph.id];D.contents.push({..._ph,u:now})}}
+    D.ledtrash=D.ledtrash.filter(x=>x.id!==id)});
+  if(n)save();return n;
 }
 function ledRestoreTrash(id){
+  if((D.ledtrash.find(x=>x.id===id)||{}).kind==="tasks"){const n=tasksFromTrash([id]);render();toast(n?"할 일을 되살렸어요":"이미 있어요");return}
   if(!isAdmin())return;const t=D.ledtrash.find(x=>x.id===id);if(!t)return;const kind=t.kind||"ledger",l=TRASH_LIST[kind]||"ledger",r={...t.rec};
   if(D[l].some(x=>x.id===r.id)){toast("이미 있어요");return}
   delete D.del[r.id];if(kind==="ledger"){delete D.del["led-"+r.id];delete D.del["ship-"+r.id]}if(kind==="events"){delete r.nid;delete r.nh}
@@ -856,7 +892,7 @@ function ledRestoreTrash(id){
   save();render();toast(SAFE_NAME[kind]+" 기록을 되살렸어요")
 }
 function ledPurgeTrash(id){if(dataGuard())return;if(!isAdmin()||!confirm("휴지통에서 완전히 지울까요? (되살릴 수 없어요)"))return;D.ledtrash=D.ledtrash.filter(x=>x.id!==id);save();render()}
-const trashLabel=t=>{const r=t.rec||{},k=t.kind||"ledger";return k==="ledger"?(r.item||"(제품 미입력)")+(r.seller?" · "+r.seller:"")+" · 판매가 "+won(+r.price||0):k==="events"?(r.title||"(제목 없음)")+" · "+(r.date||""):k==="contents"?(r.title||"(제목 없음)"):(r.memo||"수익 기록")+" · "+won(+r.amount||0)};
+const trashLabel=t=>{const r=t.rec||{},k=t.kind||"ledger";return k==="ledger"?(r.item||"(제품 미입력)")+(r.seller?" · "+r.seller:"")+" · 판매가 "+won(+r.price||0):k==="events"?(r.title||"(제목 없음)")+" · "+(r.date||""):k==="contents"||k==="tasks"?(r.title||"(제목 없음)")+(k==="tasks"?" · "+(r.who||""):""):(r.memo||"수익 기록")+" · "+won(+r.amount||0)};
 /* 데이터 잠금: 켜면 장부·일정·컨텐츠·수익 기록 등의 삭제와 전체 불러오기를 막아요. 풀 때 관리자 비밀번호가 필요해요 */
 const dataLocked=()=>!!CFG.dataLock;
 function dataGuard(){if(!dataLocked())return false;toast("데이터가 잠겨 있어요. 설정 > 데이터·스킬에서 잠금을 풀어 주세요");return true}
@@ -894,7 +930,7 @@ function dataProtectCard(){
   <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" onclick="lsExport()">백업 파일 받기</button><label class="btn ghost" style="cursor:pointer">백업 파일 합치기<input type="file" accept=".json,application/json" hidden onchange="lsImport(this.files[0]);this.value=''"></label></div>
   <div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body"><b>🔒 데이터 잠금</b><div class="m sub" style="margin:4px 0 8px">잠그면 장부·일정·컨텐츠·수익 기록·단가표 삭제와 ‘전체 불러오기’가 막혀요. 입력·수정과 동기화는 그대로 돼요. 풀려면 관리자 비밀번호가 필요해요.</div>${lk?`<div class="m" style="margin-bottom:6px">잠근 시각: ${new Date(CFG.dataLock).toLocaleString("ko-KR")}</div><button class="btn ghost" onclick="dataUnlockOpen()">잠금 풀기</button>`:`<button class="btn" ${isAdmin()?"":"disabled"} onclick="dataLockOn()">지금 잠그기</button>`}</div></div>
   ${I&&I.snaps.length?`<details style="margin-top:6px"><summary class="m" style="cursor:pointer">자동 백업에서 되살리기 (${I.snaps.length}개)</summary>${I.snaps.map(x=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><span class="grow m">${fmt(x.at)} · ${x.n}건 ${String(x.k).startsWith("pre-")?"· "+(String(x.k).includes("delete")?"지우기 직전":String(x.k).includes("import")?"불러오기 직전":String(x.k).includes("lock")?"잠그기 직전":"복원 직전"):""}</span><button class="pill" style="background:var(--g)" onclick="lsRestore('${esc(String(x.k))}')">되살리기</button></div>`).join("")}</details>`:""}
-  <details style="margin-top:6px" ${tr.length?"open":""}><summary class="m" style="cursor:pointer">🗑 휴지통 (${tr.length}건 · 90일 보관)</summary>${tr.map(t=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t" style="font-size:14px"><span class="pill" style="background:var(--g);font-size:11px">${SAFE_NAME[t.kind||"ledger"]}</span> ${esc(trashLabel(t))}</div><div class="m">지운 날 ${fmt(t.at)}</div></div><button class="pill" style="background:var(--g)" onclick="ledRestoreTrash('${t.id}')">되살리기</button><button class="icon del" style="width:28px;height:28px" onclick="ledPurgeTrash('${t.id}')" aria-label="완전 삭제">✕</button></div>`).join("")||'<div class="m" style="padding:6px 0">비어 있어요. 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요.</div>'}</details>
+  <details style="margin-top:6px" ${tr.length?"open":""}><summary class="m" style="cursor:pointer">🗑 휴지통 (${tr.length}건 · 90일 보관, 할 일은 30일)</summary>${tr.map(t=>`<div class="row" style="gap:8px;padding:6px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t" style="font-size:14px"><span class="pill" style="background:var(--g);font-size:11px">${SAFE_NAME[t.kind||"ledger"]}</span> ${esc(trashLabel(t))}</div><div class="m">지운 날 ${fmt(t.at)}</div></div><button class="pill" style="background:var(--g)" onclick="ledRestoreTrash('${t.id}')">되살리기</button><button class="icon del" style="width:28px;height:28px" onclick="ledPurgeTrash('${t.id}')" aria-label="완전 삭제">✕</button></div>`).join("")||'<div class="m" style="padding:6px 0">비어 있어요. 장부·일정·컨텐츠·수익 기록을 지우면 여기로 와요.</div>'}</details>
   </div></div>`;
 }
 const persist=()=>{try{localStorage.setItem("rino-ws",JSON.stringify(D))}catch{}try{lsSchedule()}catch{}};
@@ -947,7 +983,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()}
    글을 입력하는 중이거나 창(모달)이 열려 있으면 화면이 다시 그려져 입력이 끊기지 않도록 그 차례는 건너뛰어요(메신저 화면은 예전처럼 항상 받아 와요). */
 const LIVE_MS=10000;
 const _editing=()=>{const a=document.activeElement,m=$("#modal");return !!((m&&m.classList.contains("open"))||(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))))};
-setInterval(()=>{if(document.hidden||!CFG.token||!CFG.gistId||!navigator.onLine)return;if(page!=="messenger"&&_editing())return;syncNow()},LIVE_MS);
+setInterval(()=>{if(document.hidden||!CFG.token||!CFG.gistId||!navigator.onLine)return;if(page!=="messenger"&&!(page==="office"&&!mDraft&&document.activeElement&&document.activeElement.id==="mmsg")&&_editing())return;syncNow()},LIVE_MS);
 window.addEventListener("online",()=>{if(CFG.token)syncNow()});
 window.addEventListener("pageshow",e=>{if(e.persisted&&CFG.token)syncNow()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
@@ -1035,20 +1071,24 @@ const TABS_BASE=[["home","🏠","홈"],["contents","🗂️","컨텐츠"],["sche
 /* 직원 하단 탭에는 컨텐츠가 없어요(관리자 전용) */
 const tabsNow=()=>isAdmin()?[TABS_BASE[0],["todo","☑️","할 일"],...TABS_BASE.slice(1)]:[TABS_BASE[0],["pos","🧾","POS"],...TABS_BASE.slice(2)];
 function tabbar(){
-  const m=me(),T=tabsNow();$("#tabbar").innerHTML=m?T.map(([k,i,n])=>`<button class="${page===k?"on":""}" onclick="go('${k}')">${ic(k,25)}<span>${n}</span>${navBadge(k)?`<i class="tbb">${navBadge(k)>99?"99+":navBadge(k)}</i>`:""}</button>`).join("")+`<button class="${T.some(t=>t[0]===page)?"":"on"}" onclick="nav();$('#drawer').classList.add('open')">${ic("more",25)}<span>더보기</span></button>`:"";
+  const m=me(),T=tabsNow(),cur=page==="erp"&&window.erpTabNow&&window.erpTabNow()==="cal"?"schedule":page;$("#tabbar").innerHTML=m?T.map(([k,i,n])=>`<button class="${cur===k?"on":""}" onclick="go('${k}')">${ic(k,25)}<span>${n}</span>${navBadge(k)?`<i class="tbb">${navBadge(k)>99?"99+":navBadge(k)}</i>`:""}</button>`).join("")+`<button class="${T.some(t=>t[0]===cur)?"":"on"}" onclick="nav();$('#drawer').classList.add('open')">${ic("more",25)}<span>더보기</span></button>`:"";
 }
-function go(p){if((p==="pos"||p==="revenue")&&window.erpGo&&me()&&me().role==="admin"){window.erpGo(p==="pos"?"pos":"rev");return}if(p==="org"||p==="staff"){setTabK="people";p="settings"}page=p;try{window.fabWake&&window.fabWake()}catch{}window.scrollTo(0,0);$("#drawer").classList.remove("open");closeModal();render();if(p==="schedule")calAuto()}
+/* 관리자는 ERP 안에서 여는 화면들. 직원은 ERP가 없어서 원래 화면을 그대로 열어요 */
+const ERP_IN={pos:"pos",revenue:"rev",schedule:"cal"};
+function go(p){if(ERP_IN[p]&&window.erpGo&&me()&&me().role==="admin"){window.erpGo(ERP_IN[p]);return}if(p==="org"||p==="staff"){setTabK="people";p="settings"}page=p;try{window.fabWake&&window.fabWake()}catch{}window.scrollTo(0,0);$("#drawer").classList.remove("open");closeModal();render();if(p==="schedule")calAuto()}
 function nav(){
   const m=me();
   $("#who").innerHTML=m?`<div class="brandbox"><b>${esc(m.name)}</b><div class="m sub" style="margin:0">${m.role==="admin"?"관리자":"직원"}${m.open?" · PIN 미설정":""}</div>${m.open?"":'<button class="btn ghost" style="margin-top:8px;padding:8px 12px" onclick="logout()">로그아웃</button>'}</div>`:"";
   /* 6개 묶음: 묶음을 누르면 펼쳐지고(하위가 하나면 바로 이동), 고른 메뉴로 하이라이트가 미끄러져 가요 */
   const ok=k=>{const p=PAGES.find(x=>x[0]===k);return p&&!p[4]&&(!p[3]||m.role==="admin")&&!(k==="pos"&&m.role==="admin"&&PAGES.some(x=>x[0]==="erp"))};
-  const LINKS={translate:["translate.html","키보드 번역","translate"],japanese:["japanese.html","일본어 회화","translate"],travel:["travel/","여행 숙소·날씨","travelmap"]};
+  const LINKS={travel:["travel/","ellttoong.trip","travelmap"]};
   const btn=k=>{if(LINKS[k]){const l=LINKS[k];return `<a class="navbtn" href="${l[0]}" style="text-decoration:none">${ic(l[2],21)}<span class="grow">${l[1]}</span></a>`}
-    const p=PAGES.find(x=>x[0]===k),b=navBadge(k);return `<button class="navbtn ${k===page?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
+    const p=PAGES.find(x=>x[0]===k),tk=k==="messenger",b=(navBadge(k)||0)+(tk?navBadge("todo")||0:0);return `<button class="navbtn ${k===page||tk&&page==="todo"?"on":""}" data-nk="${k}" onclick="go('${k}')">${ic(k,21)}<span class="grow">${p[2]}</span>${b?`<span class="nbadge">${b>99?"99+":b}</span>`:""}</button>`};
   $("#navlist").innerHTML=m?'<div id="navpill"></div>'+NAV6.map(g=>{
+    if((g.k==="store"||g.k==="cal"||g.k==="talk")&&m.role==="admin")return ""; /* 메신저: 관리자는 AI 스튜디오 채팅과 홈 바로가기로 열어요 */ /* 관리자는 POS·재고·일정을 ERP 안에서 써요(디데이는 메뉴에서 뺐고 검색으로만 열려요). 직원은 ERP가 없어서 남겨 둬요 */
     const ks=g.ks.filter(k=>LINKS[k]?m.role==="admin":ok(k));if(!ks.length)return "";
-    if(ks.length===1&&!LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
+    if(ks.length===1&&LINKS[ks[0]])return `<div class="ngrp">${btn(ks[0])}</div>`; /* 바깥 화면 하나뿐이면 펼치지 않고 바로 열어요 */
+    if(ks.length===1)return `<div class="ngrp">${btn(ks[0]).replace(`<span class="grow">${PAGES.find(x=>x[0]===ks[0])[2]}</span>`,`<span class="grow">${g.t}</span>`)}</div>`;
     const cur=ks.includes(page),open=NAVOPEN.has(g.k)||cur&&!NAVOPEN.has("-"+g.k),tot=ks.reduce((a,k)=>a+(LINKS[k]?0:navBadge(k)||0),0);
     return `<div class="ngrp ${open?"open":""}" data-k="${g.k}"><button class="navbtn ngh ${cur&&!open?"on":""}" onclick="navTog('${g.k}',${open?1:0})">${ic(g.i,21)}${tot&&!open?'<span class="ngdot"></span>':""}<span class="grow">${g.t}</span>${tot&&!open?`<span class="nbadge">${tot>99?"99+":tot}</span>`:""}<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngsub">${ks.map(btn).join("")}</div></div>`;
   }).join(""):"";
@@ -1349,8 +1389,8 @@ function ledAgg(rows){
 function ledPickSeller(i){const n=i<0?"":ledSellersAll()[i];ledSel=ledSel===n?"":n;render()}
 const ledSellersAll=()=>{const l=ledSellers();return D.ledger.some(x=>!(x.seller||"").trim())?[...l,"미지정"]:l};
 const ledGrid="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;align-items:center;font-size:13px;padding:8px 6px;border-top:.5px solid var(--sep)";
-const ledAggRow=(label,a,on,click)=>`<div style="${ledGrid}${on?";background:rgba(200,85,61,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
-const ledAggHead=first=>`<div class="m" style="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>${first}</span><span>건수</span><span>판매가</span><span>평균 할인</span><span>이익금</span><span>이익률</span></div>`;
+const ledAggRow=(label,a,on,click)=>`<div class="lagg" style="${ledGrid}${on?";background:rgba(200,85,61,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
+const ledAggHead=first=>`<div class="m lagg" style="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>${first}</span><span>건수</span><span>판매가</span><span>평균 할인</span><span>이익금</span><span>이익률</span></div>`;
 const ledMatch=x=>!ledSel||ledSl(x)===ledSel;
 /* 검색: 고객 이름·전화번호(숫자만 3자리 이상이면 뒷자리도)·주소·제품명·코드·분류·비고·판매자·날짜를 모두 찾아요. 단어를 띄우면 모두 들어간 기록만 나와요 */
 const ledQWords=()=>ledQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -2914,9 +2954,9 @@ async function acctLogin(){
     if(!r.ok||!r.j.token){authFail(r,"로그인하지 못했어요");return}
     CFG.token=r.j.token;CFG.gistId=r.j.gist;CFG.invited=true;saveCfg();
     ME={acct:1,email:em,name:r.j.name||em,role:r.j.role==="admin"?"admin":"staff"};
-    const store=$("#alk")&&$("#alk").checked?localStorage:sessionStorage;
+    const store=bioOn()||($("#alk")&&$("#alk").checked)?localStorage:sessionStorage;
     try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY);store.setItem(ME_KEY,JSON.stringify(ME))}catch{}
-    page="home";LOCK_MODE="login";render();syncNow();
+    page="home";LOCK_MODE="login";lkTouch();render();syncNow();setTimeout(lkOffer,1200);
   }catch(e){alert(e.message==="noworker"?"로그인 서버 주소가 아직 설정되지 않았어요. 관리자에게 알려 주세요":"인터넷 연결을 확인해 주세요")}
   finally{_authBusy=false;const b2=$("#abtn");if(b2){b2.disabled=false;b2.textContent="로그인"}}
 }
@@ -3012,9 +3052,9 @@ async function login(){
   }
   try{localStorage.removeItem(LF_KEY);localStorage.setItem("rino-lr",role)}catch{}
   ME={role,name,h};
-  const store=$("#lk").checked?localStorage:sessionStorage;
+  const store=bioOn()||$("#lk").checked?localStorage:sessionStorage;
   try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY);store.setItem(ME_KEY,JSON.stringify(ME))}catch{}
-  page="home";render();
+  page="home";lkTouch();render();setTimeout(lkOffer,1200);
 }
 function logout(){ME=null;LOCK_MODE="login";try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(ME_KEY)}catch{}$("#drawer").classList.remove("open");render()}
 function lockRole(v){
@@ -3102,64 +3142,154 @@ async function setPins(){
     if(!old||sp)np.s=await hashPin(sp,salt);
   }catch{alert("이 브라우저에서는 비밀번호를 안전하게 저장할 수 없어요. https 주소에서 최신 브라우저로 열어 주세요");return}
   D.set.pins=np;D.set.u=Date.now();save();
-  ME={role:"admin",name:"관리자",h:np.a};try{sessionStorage.setItem(ME_KEY,JSON.stringify(ME))}catch{}
+  ME={role:"admin",name:"관리자",h:np.a};try{sessionStorage.setItem(ME_KEY,JSON.stringify(ME));if(bioOn())lkKeepLogin()}catch{}
   alert("저장했어요");render();
 }
 
-/* ---------- Face ID(생체 인증) 잠금: 이 기기에서만 쓰는 화면 잠금 ----------
-   기기의 패스키(WebAuthn) 기능으로 Face ID·지문·얼굴 인식을 불러와요. 인증 정보는 기기 안에만 있고 서버로 가지 않아요.
-   앱을 열 때와 일정 시간 뒤 다시 돌아올 때 잠기고, 인식이 안 되면 비밀번호로 다시 로그인할 수 있어요. */
-const bioOn=()=>!!(CFG.bio&&CFG.bio.id);
-let BIO_SUP=null,LOCKED=false,hiddenAt=0;
+/* ---------- 앱 잠금(Face ID · Touch ID → 비밀번호): 이 기기에서만 쓰는 화면 잠금 ----------
+   기기의 패스키(WebAuthn) 기능으로 Face ID·Touch ID·지문을 불러와요. 인증 정보는 기기 안에만 있고 서버로 가지 않아요.
+   앱을 열 때와 일정 시간 뒤 다시 돌아올 때 잠기고, 생체 인식이 안 되면 로그인 비밀번호로 그 자리에서 열어요.
+   CFG.bio={id:생체 인증 번호(없으면 비밀번호로만), v:{w,s,h}:인터넷이 없을 때 쓸 비밀번호 확인값(원문 아님), secs:다시 잠그는 시간}
+   아이폰·아이패드에서는 아직 안 켰으면 앱을 열 때 켜도록 안내해요. 비밀번호를 한 번 맞게 넣어야 켜져서, 잊은 채로 잠기는 일이 없어요. */
+const bioOn=()=>!!(CFG.bio&&(CFG.bio.id||CFG.bio.v));
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const BIO_NM=isIOS?(/iPhone/.test(navigator.userAgent)?"Face ID":"Face ID · Touch ID"):"생체 인증";
+const UNL_KEY="rino-unl";
+let BIO_SUP=null,LOCKED=false,hiddenAt=0,_bioAc=null,_lkV=null,_lkBusy=false;
+const lkWho=m=>m?(m.acct?m.email:m.role):"";
+const lkTouch=()=>{try{sessionStorage.setItem(UNL_KEY,String(Date.now()))}catch{}};
+/* 새로고침하거나 여행·POS 화면에 다녀온 정도면 다시 묻지 않아요. 앱을 닫았다 열면 기록이 사라져서 다시 잠겨요 */
+function lkFresh(){let t=0;try{t=+sessionStorage.getItem(UNL_KEY)||0}catch{}const sec=CFG.bio.secs;return !!t&&(sec===-1||(sec>0&&Date.now()-t<sec*1000))}
+function lkKeepLogin(){try{if(ME){localStorage.setItem(ME_KEY,JSON.stringify(ME));sessionStorage.removeItem(ME_KEY)}}catch{}}
 async function bioCheck(){
   try{BIO_SUP=!!(window.PublicKeyCredential&&navigator.credentials&&(location.protocol==="https:"||location.hostname==="localhost")&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{BIO_SUP=false}
-  if(page==="settings")render();
+  if(page==="settings"&&!_editing())render();
 }
-async function bioEnable(){
-  const m=me();if(!m||m.open||!D.set.pins){alert("먼저 로그인 설정(직원 관리)에서 비밀번호를 만들고 로그인해 주세요");return}
+/* 로그인 비밀번호가 맞는지: ok · bad · net(확인할 수 없음) · slow(시도가 너무 많음) */
+async function lkVerify(pw){
+  const m=me(),p=D.set.pins;if(!m||m.open)return "net";
+  if(!m.acct){const h=m.role==="admin"?await hashAdmin(pw,p):await hashPin(pw.trim(),p.salt);return h===(m.role==="admin"?p.a:p.s)?"ok":"bad"}
+  try{
+    const r=await authPost("/login",{email:m.email,ph:await preHash(m.email,pw)});
+    if(r.ok&&r.j.token)return "ok";
+    if(r.j.error==="invalid")return "bad";
+    if(r.j.error==="slow down")return "slow";
+  }catch{}
+  const v=CFG.bio&&CFG.bio.v;
+  if(v&&v.w===lkWho(m))return await hashPw(pw,v.s)===v.h?"ok":"bad";
+  return "net";
+}
+const LK_MSG={bad:"비밀번호가 맞지 않아요",net:"지금은 비밀번호를 확인할 수 없어요. 인터넷 연결을 확인해 주세요",slow:"시도가 너무 많아요. 15분쯤 뒤에 다시 해 주세요"};
+/* 비밀번호 칸 하나를 확인해요. 5번 틀리면 30초 쉬어요 */
+async function lkTry(inp,msg,btn){
+  const pw=inp.value,say=t=>{msg.textContent=t};
+  if(_lkBusy)return false;if(!pw){say("비밀번호를 입력해 주세요");return false}
+  const f=loginFails(),w=f.n>=5?Math.ceil((f.t+30000-Date.now())/1000):0;
+  if(w>0){say("실패가 많아서 잠시 막혀 있어요. "+w+"초 뒤에 다시 시도해 주세요");return false}
+  _lkBusy=true;say("");const bt=btn.textContent;btn.disabled=true;btn.textContent="확인 중…";
+  let r="net";try{r=await lkVerify(pw)}catch{}
+  _lkBusy=false;btn.disabled=false;btn.textContent=bt;
+  if(r==="ok"){try{localStorage.removeItem(LF_KEY)}catch{}return true}
+  if(r==="bad"){inp.value="";try{localStorage.setItem(LF_KEY,JSON.stringify({n:f.n>=5?1:f.n+1,t:Date.now()}))}catch{}}
+  say(LK_MSG[r]);return false;
+}
+/* 켜기: ① 비밀번호 확인 → ② 생체 인증 등록(안 되면 비밀번호만으로) */
+function lkSheet(body){$("#modal").innerHTML=`<div class="shade2" onclick="lkLater()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="앱 잠금 켜기"><div class="row"><b class="grow" style="font-size:18px">앱 잠금 켜기</b><button class="icon" aria-label="닫기" onclick="lkLater()">✕</button></div>
+  <div class="lksh">${body}</div></div>`;$("#modal").classList.add("open")}
+function lkLater(){_lkV=null;try{sessionStorage.setItem("rino-lklater","1")}catch{}closeModal()}
+function lkNever(){CFG.bioOff=1;saveCfg();lkLater();toast("설정 > 계정·보안에서 언제든 켤 수 있어요")}
+function bioEnable(auto){
+  const m=me();if(!m)return;
+  const never=auto?'<button class="btn ghost" onclick="lkNever()">이 기기에서는 쓰지 않기</button>':"";
+  if(m.open){lkSheet(`<div class="m sub">${BIO_NM}가 안 될 때 쓸 비밀번호가 먼저 필요해요. 로그인 설정에서 관리자 비밀번호를 만든 뒤 다시 켜 주세요.</div><button class="btn" onclick="closeModal();setTabK='account';go('settings')">비밀번호 만들러 가기</button>${never}`);return}
+  lkSheet(`<div class="m sub">앱을 열 때 ${BIO_NM}로 확인하고, 안 되면 비밀번호로 열어요. 먼저 지금 쓰는 <b>로그인 ${m.role==="staff"&&!m.acct?"PIN":"비밀번호"}</b>를 한 번 확인할게요.</div>
+  <form onsubmit="lkStep1();return false" style="display:contents"><input type="text" value="${esc(lkWho(m))}" autocomplete="username" style="display:none" readonly><input id="lks" type="password" placeholder="로그인 비밀번호" autocomplete="current-password" aria-label="로그인 비밀번호">
+  <div class="m low" id="lksm" role="alert"></div><button class="btn" id="lksb" type="submit">다음</button></form>${never}`);
+}
+async function lkStep1(){
+  const e=$("#lks"),pw=e.value;if(!await lkTry(e,$("#lksm"),$("#lksb")))return;
+  const s=uid()+uid();_lkV={w:lkWho(me()),s,h:await hashPw(pw,s)};
+  if(BIO_SUP===null)await bioCheck();
+  if(!$("#lksb"))return;
+  if(BIO_SUP)lkSheet(`<div class="m sub">비밀번호를 확인했어요. 이제 ${BIO_NM}를 등록해 주세요.</div><div class="m low" id="lksm" role="alert"></div><button class="btn" onclick="lkRegister()">${BIO_NM} 등록하기</button><button class="btn ghost" onclick="lkDone('')">비밀번호로만 잠그기</button>`);
+  else lkSheet(`<div class="m sub">비밀번호를 확인했어요. 이 기기에서는 생체 인증을 쓸 수 없어서 비밀번호로 잠가요. (아이폰 설정에서 Face ID와 iCloud 키체인을 켜면 나중에 등록할 수 있어요)</div><button class="btn" onclick="lkDone('')">비밀번호로 잠그기</button>`);
+}
+async function lkRegister(){
+  const m=me();if(!m||!_lkV)return;
   try{
     const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Linus Company",id:location.hostname},
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:m.name||"linus",displayName:m.name||"Linus Company"},
       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
-    CFG.bio={id:b64url(cred.rawId),secs:CFG.bio&&CFG.bio.secs!=null?CFG.bio.secs:60,t:Date.now()};saveCfg();render();toast("이 기기에서 Face ID 잠금을 켰어요");
-  }catch(e){if(e&&e.name==="NotAllowedError")toast("인증을 취소했거나 허용되지 않았어요");else alert("Face ID 잠금을 켜지 못했어요: "+((e&&e.message)||e))}
+    lkDone(b64url(cred.rawId));
+  }catch(e){const x=$("#lksm");if(x)x.textContent=e&&e.name==="NotAllowedError"?"등록을 취소했거나 허용되지 않았어요. 다시 누르거나 비밀번호로만 잠글 수 있어요":"등록하지 못했어요: "+((e&&e.message)||e)}
 }
-function bioDisable(){if(!confirm("이 기기의 Face ID 잠금을 끌까요?"))return;delete CFG.bio;saveCfg();lockHide();render()}
+function lkDone(id){
+  if(!_lkV)return;
+  CFG.bio={id,v:_lkV,secs:CFG.bio&&CFG.bio.secs!=null?CFG.bio.secs:60,t:Date.now()};delete CFG.bioOff;_lkV=null;saveCfg();
+  lkKeepLogin();lkTouch();closeModal();render();toast(id?"이제 "+BIO_NM+"로 열려요":"이제 비밀번호로 열려요");
+}
+/* 아이폰·아이패드: 로그인했는데 아직 안 켰으면 앱을 열 때 안내해요 */
+function lkOffer(){
+  if(!isIOS||CFG.bioOff||bioOn()||LOCKED)return;
+  try{if(sessionStorage.getItem("rino-lklater"))return}catch{}
+  if(!me()||_editing())return;
+  bioEnable(true);
+}
+function bioDisable(){if(!confirm("이 기기의 앱 잠금을 끌까요?"))return;delete CFG.bio;CFG.bioOff=1;saveCfg();lockHide();render()}
 function bioSecs(v){CFG.bio={...CFG.bio,secs:+v};saveCfg()}
 async function bioUnlock(silent){
+  if(!CFG.bio||!CFG.bio.id)return false;
+  if(_bioAc)_bioAc.abort();const ac=_bioAc=new AbortController();
   try{
-    const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,
+    const c=await navigator.credentials.get({signal:ac.signal,publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,
       allowCredentials:[{type:"public-key",id:fromB64url(CFG.bio.id),transports:["internal"]}],userVerification:"required",timeout:60000}});
-    if(c){lockHide();return true}
-  }catch(e){if(!silent)toast("인식하지 못했어요. 다시 시도하거나 비밀번호로 로그인해 주세요")}
+    if(c&&_bioAc===ac){lockHide();return true}
+  }catch(e){if(_bioAc===ac&&LOCKED){lockPwShow();if(!silent)$("#lkm").textContent="인식하지 못했어요. 다시 시도하거나 비밀번호로 열어 주세요"}}
   return false;
 }
-function lockShow(){
-  LOCKED=true;let el=$("#lockov");
-  if(!el){el=document.createElement("div");el.id="lockov";document.body.appendChild(el)}
-  el.innerHTML=`<div class="lockbox"><div class="logo" style="font-size:26px">Linus Company</div><div class="m sub" style="margin:6px 0 22px">잠겨 있어요</div>
-  <button class="btn" onclick="bioUnlock()">Face ID · 생체 인증으로 열기</button>
-  <button class="btn ghost" style="margin-top:10px" onclick="lockOut()">비밀번호로 로그인</button></div>`;
-  el.style.display="flex";document.body.style.overflow="hidden";
-  bioUnlock(true);
+function lockPwShow(){const f=$("#lkf");if(f)f.style.display="grid";const b=$("#lkpb");if(b)b.style.display="none"}
+async function lockPw(){
+  if(!me()){lockHide();render();return}/* 비밀번호가 바뀌었거나 계정이 정지되면 로그인 화면으로 */
+  const e=$("#lkp");if(!await lkTry(e,$("#lkm"),$("#lkgo")))return;
+  lockHide();
 }
-function lockHide(){LOCKED=false;const el=$("#lockov");if(el)el.style.display="none";document.body.style.overflow=""}
-function lockOut(){lockHide();logout()}
+function lockShow(){
+  if(LOCKED)return;
+  LOCKED=true;closeModal();const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
+  let el=$("#lockov");
+  if(!el){el=document.createElement("div");el.id="lockov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","앱 잠금");document.body.appendChild(el)}
+  const m=me(),id=!!CFG.bio.id;
+  el.innerHTML=`<div class="lockbox"><div class="logo" style="font-size:26px">Linus Company</div><div class="m sub" style="margin:6px 0 22px">잠겨 있어요</div>
+  ${id?`<button class="btn" type="button" onclick="bioUnlock()">${BIO_NM}로 열기</button><button class="btn ghost" id="lkpb" type="button" style="margin-top:10px" onclick="lockPwShow();$('#lkp').focus()">비밀번호로 열기</button>`:""}
+  <form id="lkf" onsubmit="lockPw();return false" style="display:${id?"none":"grid"};gap:10px;margin-top:${id?18:0}px"><input type="text" value="${esc(lkWho(m))}" autocomplete="username" style="display:none" readonly>
+  <input id="lkp" type="password" placeholder="로그인 비밀번호" aria-label="로그인 비밀번호" autocomplete="current-password"><button class="btn${id?" ghost":""}" id="lkgo" type="submit">비밀번호로 열기</button></form>
+  <div class="m low" id="lkm" role="alert" style="min-height:22px;margin-top:10px"></div>
+  <button type="button" class="lkout" onclick="lockOut()">다른 계정으로 로그인</button></div>`;
+  el.style.display="flex";document.body.style.overflow="hidden";
+  [...document.body.children].forEach(x=>{if(x!==el&&x.tagName!=="SCRIPT")x.inert=true});
+  if(id)bioUnlock(true);
+}
+function lockHide(){
+  LOCKED=false;if(_bioAc){const a=_bioAc;_bioAc=null;a.abort()}
+  const el=$("#lockov");if(el){el.style.display="none";el.innerHTML=""}document.body.style.overflow="";
+  [...document.body.children].forEach(x=>{x.inert=false});lkTouch();
+}
+function lockOut(){if(!confirm("로그아웃하고 로그인 화면으로 갈까요? 저장된 내용은 그대로 있어요"))return;lockHide();logout()}
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
+  if(document.hidden){hiddenAt=Date.now();if(bioOn()&&!LOCKED&&me())lkTouch();return}
   const m=me();if(!bioOn()||LOCKED||!m||m.open)return;
   const sec=CFG.bio.secs;if(sec>=0&&hiddenAt&&Date.now()-hiddenAt>=sec*1000)lockShow();
 });
 const bioCard=()=>{
-  const on=bioOn(),sec=on?CFG.bio.secs:60;
-  return `<div class="card"><h3>🔐 Face ID 잠금 (이 기기) ${on?'<span class="m sub" style="margin:0">켜짐</span>':""}</h3><div class="body">
-  <div class="m sub">스마트폰에서 앱을 열 때 Face ID(안드로이드는 지문·얼굴)로 잠금을 풀어요. 이 기기에서만 적용되고, 인식 정보는 기기 밖으로 나가지 않아요.</div>
-  ${BIO_SUP===false?'<div class="m low" style="margin:8px 0">이 기기·브라우저는 생체 인증을 지원하지 않아요. https 주소(linuscompany.co.kr)에서 최신 브라우저로 열어 주세요. 아이폰은 iOS 16 이상이에요.</div>':""}
-  ${on?`<div class="m" style="margin:8px 0 4px">다시 잠그는 시점</div><select onchange="bioSecs(this.value)">${[[0,"앱을 벗어나면 바로"],[60,"1분 뒤"],[300,"5분 뒤"],[-1,"앱을 새로 열 때만"]].map(([v,n])=>`<option value="${v}" ${sec===v?"selected":""}>${n}</option>`).join("")}</select>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="lockShow()">지금 잠그기</button><button class="btn ghost" onclick="bioDisable()">잠금 끄기</button></div>`
-  :`<button class="btn" style="margin-top:8px" onclick="bioEnable()" ${BIO_SUP===false?"disabled":""}>Face ID 잠금 켜기</button>`}
-  <div class="m sub" style="margin-top:8px">※ 이 기기의 화면 잠금이에요. 인식이 안 될 때는 "비밀번호로 로그인"으로 들어올 수 있어요.</div></div></div>`;
+  const on=bioOn(),sec=on?CFG.bio.secs:60,id=on&&CFG.bio.id;
+  return `<div class="card"><h3>🔐 앱 잠금 (이 기기) ${on?`<span class="m sub" style="margin:0">켜짐 · ${id?BIO_NM+" + 비밀번호":"비밀번호"}</span>`:""}</h3><div class="body">
+  <div class="m sub">앱을 열 때 ${BIO_NM}로 확인하고, 안 되면 로그인 비밀번호로 열어요. 이 기기에서만 적용되고, 얼굴·지문 정보는 기기 밖으로 나가지 않아요.</div>
+  ${BIO_SUP===false?'<div class="m low" style="margin:8px 0">이 기기·브라우저는 지금 생체 인증을 쓸 수 없어서 비밀번호로만 잠글 수 있어요. 아이폰·아이패드는 iOS 16 이상에서 Face ID와 iCloud 키체인을 켜 주세요.</div>':""}
+  ${on?`<div class="m" style="margin:8px 0 4px">다시 잠그는 시점</div><select aria-label="다시 잠그는 시점" onchange="bioSecs(this.value)">${[[0,"앱을 벗어나면 바로"],[60,"1분 뒤"],[300,"5분 뒤"],[-1,"앱을 새로 열 때만"]].map(([v,n])=>`<option value="${v}" ${sec===v?"selected":""}>${n}</option>`).join("")}</select>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="lockShow()">지금 잠그기</button>${id?"":`<button class="btn ghost" onclick="bioEnable()">${BIO_NM} 등록</button>`}<button class="btn ghost" onclick="bioDisable()">잠금 끄기</button></div>`
+  :`<button class="btn" style="margin-top:8px" onclick="bioEnable()">앱 잠금 켜기</button>`}
+  <div class="m sub" style="margin-top:8px">※ 화면을 가리는 잠금이에요. 따로 여는 매장 POS·여행 페이지에는 적용되지 않아요.</div></div></div>`;
 };
 
 /* ---------- 설정 (동기화·백업·AI 키) ---------- */
@@ -3585,7 +3715,7 @@ function ntfyDaily(){
     const todayAll=schItems(t).filter(x=>x.src==="ev");
     if(todayAll.length&&ntfy(`📅 오늘 일정 ${todayAll.length}건 · ${todayAll.slice(0,3).map(x=>(x.time?x.time+" ":"")+x.title).join(", ")}${todayAll.length>3?" 외":""}`,"","d-sch-"+t))ch=true;
     D.events.filter(e=>e.date===tm).forEach(e=>{if(ntfy(`📅 내일 일정 · ${e.title}${e.time?" ("+e.time+")":""}`,"","d-evt-"+e.id+"-"+tm))ch=true});
-    if(ch){save();if(page==="messenger"||page==="home")render()}
+    if(ch){save();if(page==="messenger"||page==="home"||(page==="office"&&!mDraft))render()}
   }catch{}
 }
 setInterval(()=>{if(!document.hidden)ntfyDaily()},3600000);
@@ -3852,7 +3982,7 @@ async function calSync(manual){
   }catch(e){_calMsg="⚠️ "+(e.message||e);if(manual)alert("Notion 동기화에 실패했어요: "+(e.message||e))}
   _calBusy=0;
   if(manual)toast(_calMsg);
-  if(page==="schedule"||page==="settings")render(true);
+  if(page==="schedule"||page==="settings"||(page==="erp"&&window.erpTabNow&&window.erpTabNow()==="cal"))render(true);
 }
 function calAuto(now){
   if(!calReady()||CFG.calOn===0)return;
@@ -4277,7 +4407,7 @@ async function mNotifOn(){
 function msgrScan(prev){
   const mn=curName(),fresh=D.msgs.filter(m=>!prev.has(m.id)&&m.by!==mn&&m.actor!==mn&&roomVisible(m.room)).sort((a,b)=>a.t-b.t);if(!fresh.length)return;
   const key="@"+dn(mn),vis=!document.hidden;
-  const show=fresh.filter(m=>(!MS.mute[m.room]||(m.text||"").includes(key))&&!(page==="messenger"&&m.room===mRoom&&vis));
+  const show=fresh.filter(m=>(!MS.mute[m.room]||(m.text||"").includes(key))&&!((page==="messenger"||page==="office")&&m.room===mRoom&&vis));
   if(!show.length)return;
   const last=show[show.length-1],rn=(mrooms().find(r=>r.id===last.room)||{}).name||"메신저";
   const body=(last.text||"[사진]").replace(/\s+/g," ").slice(0,60);
@@ -4293,21 +4423,29 @@ function msgrAfter(){
   const lg=$("#mlog");if(lg){lg.scrollTop=(mStick||mForce)?lg.scrollHeight:mScroll;mForce=false}
   const t=$("#mmsg");if(t&&mFoc){t.focus();t.setSelectionRange(t.value.length,t.value.length)}mFoc=false;
 }
-views.messenger=()=>{
-  const R=mrooms();if(!R.some(r=>r.id===mRoom))mRoom=R[0].id;
-  const cur=R.find(r=>r.id===mRoom),mn=curName(),key="@"+dn(mn),aiIn=isAdmin()?cur.ai.filter(n=>agentOf(n)):[],solo=aiIn.length===1&&!(cur.members||[]).length,canManage=isAdmin()&&roomCustom(cur);
-  const unread={};R.forEach(r=>{unread[r.id]=mUnread(r.id)});
-  if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
-  const list=R.map(r=>`<button class="navbtn ${r.id===mRoom?"on":""}" onclick="mSet('${r.id}')"><span class="grow" style="text-align:left">${r.ai&&r.ai.length?"🤖 ":""}${esc(r.name)}</span>${MS.mute[r.id]?'<span class="m">🔕</span>':""}${unread[r.id]&&r.id!==mRoom?`<span class="pill" style="background:var(--make)">${unread[r.id]}</span>`:""}</button>`).join("")+(isAdmin()?`<button class="navbtn" onclick="mAddRoom()"><span class="grow" style="text-align:left">＋ 대화방 만들기</span></button>`:"");
-  const sel=`<select class="chatsel" onchange="mSet(this.value)">${R.map(r=>`<option value="${r.id}" ${r.id===mRoom?"selected":""}>${esc(r.name)}${unread[r.id]&&r.id!==mRoom?` (${unread[r.id]})`:""}</option>`).join("")}${isAdmin()?'<option value="__add">＋ 대화방 만들기</option>':""}</select>`;
-  const ms=D.msgs.filter(m=>m.room===mRoom).sort((a,b)=>a.t-b.t);let lastDay="";
-  const log=ms.map(m=>{
+/* 대화 목록·입력창은 메신저와 AI 스튜디오가 함께 써요(같은 방, 같은 글) */
+function mLogHtml(){
+  const mn=curName(),key="@"+dn(mn),ms=D.msgs.filter(m=>m.room===mRoom).sort((a,b)=>a.t-b.t);let lastDay="";
+  return ms.map(m=>{
     const d=mDay(m.t),sep=d!==lastDay?`<div class="mday">${esc(d)}</div>`:"";lastDay=d;
     const mine=m.by===mn,hit=!mine&&(m.text||"").includes(key),tks=(m.tasks||(m.task?[m.task]:[])).map(id=>D.tasks.find(t=>t.id===id)).filter(Boolean);
     const tkRow=tks.map(tk=>`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill">${esc(tk.who)} · ${asInfo(tk.as)[1]}${tk.rej?" · 반려됨":""}${tk.done?" · 완료":""}</span>${tk.res?`<button class="pill" onclick="openDoc('${sid(tk.res)}')">📄 결과 보기</button>`:""}</div>`).join("");
     const rep=tks.filter(tk=>tk.rep).map(tk=>`<div class="bubble sys"><div class="mname">🤖 ${esc(tk.who)} 보고</div><div class="m" style="white-space:pre-wrap;color:inherit">${esc(tk.rep)}</div></div>`).join("");
     return sep+`<div class="bubble ${mine?"me":"sys"}" ${hit?'style="outline:2px solid var(--make)"':""}>${mine?"":`<div class="mname">${m.ai?"🤖 ":""}${esc(dn(m.by))}</div>`}${m.text?`<div class="m" id="mt-${m.id}" style="white-space:normal;color:inherit">${mRich(m.text)}</div>`:""}${m.ai&&m.st==="direct"&&!m.err&&m.text&&m.text.length>30?`<div class="row" style="gap:6px;margin-top:6px"><button class="pill" style="background:var(--g)" onclick="mAiToContent('${m.id}')">📄 컨텐츠로 저장</button></div>`:""}${m.img?`<img class="mimg" src="${m.img}" alt="첨부 사진" onclick="mImgOpen('${m.id}')">`:""}${mFilesHtml(m)}${m.fileErr?`<div class="m low">📎 ${esc((m.fileNames||[]).join(", "))} — 저장소에 올리지 못했어요</div>`:""}${m.nt?`<div class="m sub" style="margin-top:4px">💬 대화로만 보냈어요 · 업무 아님</div>`:""}${tkRow}<div class="mtime">${mTime(m.t)}${mine||isAdmin()?` · <a href="#" onclick="mDel('${m.id}');return false">삭제</a>`:""}</div></div>${rep}`;
   }).join("")||`<div class="empty" style="text-align:center">아직 메시지가 없어요. 첫 메시지를 남겨 보세요.</div>`;
+}
+const mComposeHtml=(aiIn,solo,send="mSend()",key="mKey(event)")=>`
+   <textarea id="mmsg" rows="2" placeholder="${solo?esc(aiIn[0])+"에게 지시할 내용 (첫 줄은 제목 · Enter 전송)":aiIn.length?"메시지 입력 (@"+esc(aiIn[0])+" 처럼 부르면 지시 · Enter 전송)":"메시지 입력 (Enter 전송 · Shift+Enter 줄바꿈 · @ 멘션)"}" oninput="mInput(this)" onkeydown="${key}" onpaste="mPaste(event)" ondragover="event.preventDefault()" ondrop="mDrop(event)">${esc(mDraft)}</textarea><div id="mhint">${mHintHtml()}</div>
+   ${mFiles.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${mFiles.map((x,i)=>`<span class="pill" style="background:var(--g);display:inline-flex;align-items:center;gap:6px">${x.thumb?`<img src="${x.thumb}" alt="" style="height:28px;border-radius:6px">`:mIcon(x.f)} ${esc(x.f.name.slice(0,24))} · ${mSize(x.f.size)} <a href="#" onclick="mFileDel(${i});return false" aria-label="첨부 빼기">✕</a></span>`).join("")}</div>`:""}
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="pill" style="background:var(--g);cursor:pointer">📎 첨부<input type="file" ${mCan()?"multiple":'accept="image/*"'} hidden onchange="mPick(this)"></label><button class="btn grow" ${mBusy?"disabled":""} onclick="${send}">${mBusy?"올리는 중…":solo?(mFiles.length?"자료와 함께 지시 보내기":"지시 보내기"):"보내기"}</button></div>`;
+views.messenger=()=>{
+  const R=mrooms();if(!R.some(r=>r.id===mRoom))mRoom=R[0].id;
+  const cur=R.find(r=>r.id===mRoom),aiIn=isAdmin()?cur.ai.filter(n=>agentOf(n)):[],solo=aiIn.length===1&&!(cur.members||[]).length,canManage=isAdmin()&&roomCustom(cur);
+  const unread={};R.forEach(r=>{unread[r.id]=mUnread(r.id)});
+  if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
+  const list=R.map(r=>`<button class="navbtn ${r.id===mRoom?"on":""}" onclick="mSet('${r.id}')"><span class="grow" style="text-align:left">${r.ai&&r.ai.length?"🤖 ":""}${esc(r.name)}</span>${MS.mute[r.id]?'<span class="m">🔕</span>':""}${unread[r.id]&&r.id!==mRoom?`<span class="pill" style="background:var(--make)">${unread[r.id]}</span>`:""}</button>`).join("")+(isAdmin()?`<button class="navbtn" onclick="mAddRoom()"><span class="grow" style="text-align:left">＋ 대화방 만들기</span></button>`:"");
+  const sel=`<select class="chatsel" onchange="mSet(this.value)">${R.map(r=>`<option value="${r.id}" ${r.id===mRoom?"selected":""}>${esc(r.name)}${unread[r.id]&&r.id!==mRoom?` (${unread[r.id]})`:""}</option>`).join("")}${isAdmin()?'<option value="__add">＋ 대화방 만들기</option>':""}</select>`;
+  const log=mLogHtml();
   const ro=(cur.ro&&!isAdmin())||cur.sys;
   const nOn=MS.notif&&"Notification"in window&&Notification.permission==="granted";
   return `<h1>메신저</h1><div class="sub">카톡처럼 방을 만들고 사람과 AI 직원을 초대해 대화해요. 15초마다 새 메시지를 확인해요</div>
@@ -4320,15 +4458,13 @@ views.messenger=()=>{
     ${aiIn.length&&!(CFG.aiKey&&MS.direct!==0)?`<div class="m ${CFG.repoWToken&&instrRepo()?"":"low"}">${solo?esc(aiIn[0])+"에게 쓰는 글은 모두 지시로 전달돼요":"@"+esc(aiIn[0])+" 처럼 AI 직원을 부르면 지시로 전달돼요"} · ${CFG.repoWToken&&instrRepo()?"지시함 연결됨":"지시함 연결 전(설정 > 연결·동기화)"} · <a href="#" onclick="chatWho=decodeURIComponent('${encodeURIComponent(aiIn[0])}');go('chat');return false">마감·브랜드까지 자세히 지시 ›</a></div>`:""}</div>
   <div class="chatlog" id="mlog">${log}</div>
   <div class="composer glass">${ro?`<div class="empty" style="text-align:center">${cur.sys?"물품 요청·재고 부족·일정 알림이 여기에 자동으로 쌓여요":"공지사항은 관리자만 올릴 수 있어요"}</div>`:`
-   <textarea id="mmsg" rows="2" placeholder="${solo?esc(aiIn[0])+"에게 지시할 내용 (첫 줄은 제목 · Enter 전송)":aiIn.length?"메시지 입력 (@"+esc(aiIn[0])+" 처럼 부르면 지시 · Enter 전송)":"메시지 입력 (Enter 전송 · Shift+Enter 줄바꿈 · @ 멘션)"}" oninput="mInput(this)" onkeydown="mKey(event)" onpaste="mPaste(event)" ondragover="event.preventDefault()" ondrop="mDrop(event)">${esc(mDraft)}</textarea><div id="mhint">${mHintHtml()}</div>
-   ${mFiles.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${mFiles.map((x,i)=>`<span class="pill" style="background:var(--g);display:inline-flex;align-items:center;gap:6px">${x.thumb?`<img src="${x.thumb}" alt="" style="height:28px;border-radius:6px">`:mIcon(x.f)} ${esc(x.f.name.slice(0,24))} · ${mSize(x.f.size)} <a href="#" onclick="mFileDel(${i});return false" aria-label="첨부 빼기">✕</a></span>`).join("")}</div>`:""}
-   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="pill" style="background:var(--g);cursor:pointer">📎 첨부<input type="file" ${mCan()?"multiple":'accept="image/*"'} hidden onchange="mPick(this)"></label><button class="btn grow" ${mBusy?"disabled":""} onclick="mSend()">${mBusy?"올리는 중…":solo?(mFiles.length?"자료와 함께 지시 보내기":"지시 보내기"):"보내기"}</button></div>
+   ${mComposeHtml(aiIn,solo)}
    <div class="m sub">${mCan()?`사진은 복사(Ctrl+V)해서 입력창에 바로 붙여넣거나 끌어다 놓을 수 있어요 · 모든 종류의 파일(사진·PDF·엑셀·문서·영상·압축파일 등)을 ${MF_MAX}개까지, 파일당 ${mSize(MF_ONE)} · 합계 ${mSize(MF_ALL)}까지 붙일 수 있어요`:"사진은 복사(Ctrl+V)해서 바로 붙여넣을 수 있어요 · 지시함 연결 전에는 사진 1장만 붙일 수 있어요 (설정 > 연결·동기화 > 지시함 연결)"}</div>`}
    <div class="m sub">${CFG.token?"클라우드 동기화로 직원들과 주고받아요":"클라우드 동기화가 꺼져 있어서 이 기기에서만 보여요 (설정에서 연결)"} · 보낸 사람 이름은 로그인 이름이에요</div>
    <button class="pill" style="background:${nOn?"var(--done)":"var(--make)"}" onclick="mNotifOn()">${MS.push?"✓ 푸시 켜짐 (앱이 꺼져 있어도 와요)":nOn?"✓ 알림 켜짐 (앱이 열려 있을 때)":"이 기기 알림 켜기"}</button>${MS.push?'<button class="pill" style="background:var(--mut)" onclick="pushOff()">푸시 끄기</button>':""}</div></div></div>`;
 };
 /* 메신저 화면 15초 확인은 위의 실시간 반영(10초, 모든 화면)이 대신해요 */
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page==="messenger"&&CFG.token)syncNow()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(page==="messenger"||page==="office")&&CFG.token)syncNow()});
 
 /* ---------- 사업자 설립 룸 (세움과 대화 · 단계 · 자료) ----------
    대화·체크 기록은 이 기기(localStorage rino-biz)에만 저장해요. 클라우드 동기화·공개 사이트에 올라가지 않아요.
@@ -4553,10 +4689,10 @@ const pendingAI=()=>D.tasks.filter(t=>((t.out&&!t.res)||t.inbox)&&!t.done&&agent
 let _lastPoll=0;
 async function pollResults(force){
   if(!isAdmin()||!CFG.repoToken||!repoOk((CFG.repo||"").trim()))return;
-  if(!force&&(Date.now()-_lastPoll<60000||(!pendingAI()&&!["tasks","home","messenger","chat","contents"].includes(page))))return;
+  if(!force&&(Date.now()-_lastPoll<60000||(!pendingAI()&&!["tasks","home","office","messenger","chat","contents"].includes(page))))return;
   _lastPoll=Date.now();await syncInbox();await importRepo(!force);
 }
-setInterval(()=>{if(!document.hidden&&["home","chat","contents","tasks","messenger"].includes(page))pollResults(false)},180000);
+setInterval(()=>{if(!document.hidden&&["home","office","chat","contents","tasks","messenger"].includes(page))pollResults(false)},180000);
 /* 새 기기 / 동기화 안내 카드 (홈) */
 function connectQuick(){
   const tk=$("#qtk").value.trim(),gi=$("#qgi").value.trim();
@@ -4831,17 +4967,17 @@ function render(keepFocus){
   if(AG_READY&&(!CFG.token||SYNC_OK)&&isAdmin()&&!D.set.agents.length&&!D.set.agentsOff){seedAgents(true);return}
   if(AG_READY&&(!CFG.token||SYNC_OK)&&isAdmin()&&needOrgMig()&&!CFG.orgMigAsked){CFG.orgMigAsked=1;saveCfg();setTimeout(orgMigrate,400)}
   $("#crumb").textContent=PAGES.find(p=>p[0]===page)[2];
-  if(page==="messenger")msgrBefore();
+  if(page==="messenger"||page==="office")msgrBefore();
   if(page!=="home")document.querySelectorAll("body>.gpop").forEach(x=>x.remove());
-  $("#app").innerHTML=views[page]();
+  $("#app").innerHTML=talkTabs()+views[page]();
   if(page==="settings"){sdRestore();connApplyLock()}
   if(page==="doc")setTimeout(hydrateDocImgs,0);
-  if(page==="messenger")msgrAfter();
+  if(page==="messenger"||page==="office")msgrAfter();
   if(page==="home")try{gAfter()}catch(e){console.warn(e)}
   if(page==="cloud")try{CL_AFTER()}catch(e){console.warn(e)}
   try{posFit()}catch{}
   if(page==="chat"){const lg=$("#chatlog");if(lg)lg.scrollTop=lg.scrollHeight}
-  if(page==="chat"||page==="home"||page==="messenger")pollResults(false);
+  if(page==="chat"||page==="home"||page==="office"||page==="messenger")pollResults(false);
   if(keepFocus){const el=$("input[oninput]");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   if(PENDING_PRC&&isAdmin()&&!LOCKED)setTimeout(prcPending,0);
   try{ddRefresh()}catch{}
@@ -4932,7 +5068,7 @@ let GQ="";
 function gSearchIndex(){
   const R=[],add=(icon,kind,title,sub,act,text)=>R.push({icon,kind,title:String(title||""),sub:String(sub||""),act,text:(String(title||"")+" "+String(sub||"")+" "+String(text||"")).toLowerCase()});
   PAGES.filter(p=>!p[4]&&(!p[3]||isAdmin())).forEach(p=>add("☰","메뉴",p[2],"메뉴로 이동",`go('${p[0]}')`));
-  [["translate.html","키보드 번역"],["japanese.html","일본어 회화"],["travel/","여행 숙소·날씨"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
+  [["travel/","ellttoong.trip"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
   if(isAdmin()){
     D.ledger.forEach(r=>add("📒","장부",(r.cname||"고객")+" · "+(r.item||"제품"),(r.date||"")+(r.seller?" · "+r.seller:"")+" · "+won(ledTotalOf(r)),`gGoLed(${JSON.stringify(r.cname||r.item||"")})`,(r.cphone||"")+" "+(r.memo||"")+" "+(r.code||"")+" "+(r.lines||[]).map(l=>(l.item||"")+" "+(l.code||"")).join(" ")));
     D.prices.forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));
@@ -5174,7 +5310,8 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&s
 })();
 (function boot(){
   cfgRestore();setTimeout(lsBootRestore,1500);setTimeout(lsBootRestore,6000);
-  try{const m0=me();if(CFG.bio&&CFG.bio.id&&m0&&!m0.open)lockShow()}catch{}
+  try{const m0=me();if(bioOn()&&m0&&!m0.open&&!lkFresh())lockShow()}catch{}
+  setTimeout(()=>{try{lkOffer()}catch{}},1200);
   bioCheck();
   /* 초대 링크(#invite=...)로 들어오면 연결 정보를 저장하고 주소창에서 지워요 */
   /* 새 기기 연결 링크(#auth=워커주소): 로그인 서버 주소만 이 기기에 저장해요. 토큰은 들어 있지 않아요 */
@@ -5190,6 +5327,7 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.s
 </script>
 <script src="studio.js"></script>
 <script src="aihome.js"></script>
+<script src="homemap.js"></script>
 <script type="module" src="aihome3d.js"></script>
 </body>
 </html>

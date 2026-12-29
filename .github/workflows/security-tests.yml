@@ -11,13 +11,12 @@ on:
       - 'pos.html'
       - 'price.html'
       - 'buy.html'
-      - 'translate.html'
-      - 'japanese.html'
       - 'offline.html'
       - 'travel/**'
       - 'travel-map/**'
       - 'food-map/**'
       - 'fonts/**'
+      - 'chat/**'
       - '.github/workflows/security-tests.yml'
   pull_request:
     paths:
@@ -28,13 +27,12 @@ on:
       - 'pos.html'
       - 'price.html'
       - 'buy.html'
-      - 'translate.html'
-      - 'japanese.html'
       - 'offline.html'
       - 'travel/**'
       - 'travel-map/**'
       - 'food-map/**'
       - 'fonts/**'
+      - 'chat/**'
       - '.github/workflows/security-tests.yml'
   workflow_dispatch:
 permissions:

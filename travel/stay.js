@@ -1,5 +1,5 @@
 // 여행지 화면 안의 숙소 영역 — 예전 「숙소 지도」·「숙소 순위」를 새 디자인으로 섞었어요.
-// ① 숙소 지도(동네 영역 점선·명소·번호 숙소, 누르면 숙소 카드) ② 숙소 순위 Top 5(종합 점수) ③ 찜한 숙소 ④ 내 여행 저장
+// ① 숙소 지도(동네 영역 점선·명소·번호 숙소, 누르면 숙소 카드) ② 추천 숙소 6곳(종합 점수 순) ③ 찜한 숙소 ④ 내 여행 저장
 // 자료는 숙소 지도와 같은 구글 시트(CSV)를 그대로 읽어요. 찜·내 여행은 이 기기에만 저장돼요.
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const cu = (u) => esc(String(u).replace(/['()\\]/g, (c) => '%' + c.charCodeAt(0).toString(16)));
   const fmt = (n) => Number(n).toLocaleString('ko-KR');
   const TMC = window.TRAVEL_MAP_CONFIG || {};
-  const PALETTE = ['#1f4d4a', '#c8553d', '#5c6fb0', '#c08a2a', '#8e6cc9', '#3a86c8'];
+  const PALETTE = ['#1d8bff', '#c8553d', '#5c6fb0', '#c08a2a', '#8e6cc9', '#3a86c8'];
 
   // ───────── 시트 읽기 (숙소 지도 app.js 와 같은 규칙) ─────────
   function parseCSV(text) {
@@ -90,13 +90,17 @@
   const leafletOK = () => !!window.L;
   function section() {
     const box = $('stay'); if (!box) return;
-    if (!C.map) { box.innerHTML = `<div class="st-empty"><b>${esc(C.name)} 숙소 지도는 준비 중이에요</b><small>지도에서 호텔·동네를 직접 찾아볼 수 있어요</small><a class="st-link" href="../travel-map/?q=${encodeURIComponent(C.name)}">지도에서 찾기 →</a></div>`; renderWish(); return; }
-    box.innerHTML = `<div class="st-head"><h3>숙소 지도</h3><a class="st-link" href="${esc(C.map)}">전체 지도 ↗</a></div>
+    const mbox = $('stay-map');
+    // 도시를 바꾸면 지도 칸을 새로 만드니, 예전 지도는 정리해요
+    if (map) { map.remove(); map = null; layer = null; }
+    if (!C.map) { mbox.hidden = true; mbox.innerHTML = ''; box.innerHTML = `<div class="st-head"><h2>${esc(C.name)} 숙소</h2></div><div class="st-empty"><b>${esc(C.name)} 추천 숙소는 준비 중이에요</b><small>지도에서 호텔·동네를 직접 찾아볼 수 있어요</small><a class="btn blue sm" href="../travel-map/?q=${encodeURIComponent(C.name)}">지도에서 찾기</a></div>`; renderWish(); return; }
+    mbox.hidden = false;
+    box.innerHTML = `<div class="st-head"><h2>${esc(C.name)} 추천 숙소</h2><a class="st-link" href="${esc(C.map.replace(/#.*$/, '') + '#ranking')}">전체 순위 →</a></div>
       <div class="st-areas" id="st-areas"></div>
-      <div class="st-map"><div id="st-map"></div><div class="st-load" id="st-load">숙소를 불러오는 중…</div></div>
-      <div class="st-head"><h3>숙소 순위 <small>종합 점수</small></h3><a class="st-link" href="${esc(C.map.replace(/#.*$/, '') + '#ranking')}">전체 순위 ↗</a></div>
       <ol class="st-rank" id="st-rank"></ol>`;
-    load(C).then((m) => { if (!C || !$('st-load')) return; M = m; if (!m || !m.hotels.length) { $('st-load').textContent = '숙소 자료를 불러오지 못했어요. 전체 지도에서 확인해 주세요.'; return; } $('st-load').remove(); area = '전체'; drawAreas(); drawMap(); drawRank(); });
+    mbox.innerHTML = `<div class="st-head"><h2>숙소 지도</h2><a class="st-link" href="${esc(C.map)}">전체 지도 →</a></div>
+      <div class="st-map"><div id="st-map"></div><div class="st-load" id="st-load">숙소를 불러오는 중…</div></div>`;
+    const at = C; load(C).then((m) => { if (C !== at || !$('st-load')) return; M = m; if (!m || !m.hotels.length) { $('st-load').textContent = '숙소 자료를 불러오지 못했어요. 전체 지도에서 확인해 주세요.'; return; } $('st-load').remove(); area = '전체'; drawAreas(); drawMap(); drawRank(); });
     renderWish();
   }
   function drawAreas() {
@@ -118,11 +122,13 @@
     vis().forEach((h) => { const m = L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="st-pin" style="--c:${h.color}">${esc(h.no)}</div>` }) }).addTo(layer); m.on('click', () => openHotel(h)); mk.set(h, m); b.extend([h.lat, h.lng]); });
     if (b.isValid()) map.fitBounds(b, { padding: [26, 26], maxZoom: 16 });
   }
+  const stock = (u) => /^https:\/\/images\.unsplash\.com\//.test(u || ''); // 실제 숙소가 아닌 예시 사진
   function drawRank() {
-    const list = vis().slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5);
+    const list = vis().slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 6);
     $('st-rank').innerHTML = list.map((h, i) => `<li><button type="button" class="st-row" data-k="${esc(h.key)}">
-      <span class="st-no">${i + 1}</span><span class="st-ph"${h.photo ? ` style="background-image:url('${cu(h.photo)}')"` : ''}></span>
-      <span class="st-tx"><b>${esc(h.name)}</b><small>${esc(h.area)} · ${esc(h.walk || h.kind)}</small><em>${h.score != null ? `종합 ${h.score.toFixed(1)}` : ''}${h.rating != null ? ` · 아고다 ${h.rating}` : ''}${h.reviews ? ` (${fmt(h.reviews)})` : ''}</em></span></button>
+      <span class="st-ph"${h.photo ? ` style="background-image:url('${cu(h.photo)}')"` : ''}><i>${i + 1}</i>${stock(h.photo) ? '<u>예시 사진</u>' : ''}</span>
+      <small>${esc(h.area)} · ${esc(h.walk || h.kind)}</small><b>${esc(h.name)}</b>
+      <span class="st-sc">${h.score != null ? `<em>★ ${h.score.toFixed(1)}</em>` : ''}${h.reviews ? `<span>아고다 후기 ${fmt(h.reviews)}개</span>` : ''}</span>${h.price ? `<strong>${esc(h.price)}</strong>` : ''}</button>
       <button type="button" class="st-heart${wished(C.id, h.key) ? ' on' : ''}" data-w="${esc(h.key)}" aria-label="찜">♡</button></li>`).join('') || '<li class="st-note">이 동네에 숙소가 없어요</li>';
   }
   document.addEventListener('click', (e) => {
@@ -135,7 +141,7 @@
     const st = window.__travelStay || {};
     const ag = h.agoda ? h.agoda + (st.checkIn ? (h.agoda.includes('?') ? '&' : '?') + `checkIn=${st.checkIn}&checkOut=${st.checkOut}&adults=${st.adults}` : '') : '';
     const links = [[ag, '아고다'], [h.trip, '트립닷컴'], [h.rakuten, '라쿠텐'], [h.gUrl, '구글 지도']].filter((x) => x[0]);
-    $('hs-body').innerHTML = `<div class="hs-img"${h.photo ? ` style="background-image:url('${cu(h.photo)}')"` : ''}><span>${esc(h.area)}</span><button type="button" class="st-heart big${wished(C.id, h.key) ? ' on' : ''}" data-w="${esc(h.key)}" aria-label="찜">♡</button></div>
+    $('hs-body').innerHTML = `<div class="hs-img"${h.photo ? ` style="background-image:url('${cu(h.photo)}')"` : ''}><span>${esc(h.area)}</span>${stock(h.photo) ? '<u>예시 사진</u>' : ''}<button type="button" class="st-heart big${wished(C.id, h.key) ? ' on' : ''}" data-w="${esc(h.key)}" aria-label="찜">♡</button></div>
       <h3>${esc(h.no)}. ${esc(h.name)}</h3><p class="hs-en">${esc(h.en)}${h.stars ? ' · ' + '★'.repeat(Math.min(5, h.stars)) : ''}</p>
       <dl class="hs-grid"><div><dt>종합</dt><dd>${h.score != null ? h.score.toFixed(1) : '-'}</dd></div><div><dt>아고다</dt><dd>${h.rating ?? '-'}<small>${h.reviews ? ' ' + fmt(h.reviews) : ''}</small></dd></div><div><dt>구글</dt><dd>${h.gRating ?? '-'}<small>${h.gReviews ? ' ' + fmt(h.gReviews) : ''}</small></dd></div><div><dt>역까지</dt><dd>${esc(h.walk || '-')}</dd></div></dl>
       ${h.desc ? `<p class="hs-desc">${esc(h.desc)}</p>` : ''}
@@ -161,10 +167,12 @@
   const nights = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 864e5));
   function renderTrips() {
     const t = trips(), box = $('mytrips'); if (!box) return;
-    box.innerHTML = t.map((x) => { const c = (window.__travelHome && window.__travelHome.city(x.city)) || {}; return `<button type="button" class="tp" data-trip="${esc(x.id)}"><b>${esc(c.name || x.city)}</b><small>${esc(x.start.slice(5).replace('-', '/'))} – ${esc(x.end.slice(5).replace('-', '/'))} · ${nights(x.start, x.end)}박</small></button>`; }).join('') + `<button type="button" class="tp add" id="trip-add">＋ 내 여행 저장</button>`;
+    box.innerHTML = t.map((x) => { const c = (window.__travelHome && window.__travelHome.city(x.city)) || {}; return `<button type="button" class="tp" data-trip="${esc(x.id)}"><b>${esc(c.name || x.city)}</b><small>${esc(x.start.slice(5).replace('-', '/'))} – ${esc(x.end.slice(5).replace('-', '/'))} · ${nights(x.start, x.end)}박</small></button>`; }).join('');
+    const cur = C && t.find((x) => x.city === C.id), d = $('s-date-t');
+    if (d) d.textContent = cur ? `${cur.start.slice(5).replace('-', '.')} - ${cur.end.slice(5).replace('-', '.')} · ${nights(cur.start, cur.end)}박` : '날짜 정하기';
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#trip-add')) { openTrip(); return; }
+    if (e.target.closest('#trip-add,#s-date')) { openTrip(); return; }
     const t = e.target.closest('[data-trip]'); if (t) { const x = trips().find((v) => v.id === t.dataset.trip); if (x) { window.__travelHome.pick(x.city); window.__travelHome.show('pass'); } }
   });
   function openTrip(edit) {
