@@ -1,7 +1,7 @@
 {
   "id": "/chat/",
-  "name": "리노 채팅",
-  "short_name": "리노 채팅",
+  "name": "AI auto chat",
+  "short_name": "AI auto chat",
   "description": "대화방, 사진, 메모를 갖춘 나만의 AI 채팅",
   "lang": "ko",
   "start_url": "./",

@@ -1,4 +1,4 @@
-/* 리노 채팅 앱(/chat/) 연결부. 홈페이지와 따로 도는 앱이라 홈페이지의 로그인·설정·데이터를 읽지 않아요.
+/* AI auto chat 앱(/chat/) 연결부. 홈페이지 메뉴에서도 열리지만 따로 도는 앱이라 홈페이지의 로그인·설정·데이터를 읽지 않아요.
    - AI: 앱 설정에서 넣은 Gemini 무료 키로 Google Gemini API를 직접 불러요. 키는 이 기기의 이 앱에만 저장돼요.
      다른 AI(클로드·챗지피티·뮤즈·피클)는 구독을 외부 앱에서 쓸 수 없어서, 화면에서 그 앱을 열고 답변을 붙여넣어요.
    - 저장: 대화·사진·일정·톡보드는 이 기기의 브라우저(IndexedDB)에만 저장해요. 서버로 동기화하지 않아요. */
@@ -13,7 +13,7 @@ window.RINO_CHAT={cfg,saveKey:k=>put("rino-chat-gemini",k),
   models:[["gemini-flash-latest","기본 (Gemini Flash)"],["gemini-3.5-flash-lite","가볍고 빠른 답변 (Gemini Flash-Lite)"]],
   model(v){if(v)put("rino-chat-model",v);const m=get("rino-chat-model");return this.models.some(x=>x[0]===m)?m:this.models[0][0]},
   notifyOn:()=>"Notification"in window&&Notification.permission==="granted",
-  notify:async t=>{if(!window.RINO_CHAT.notifyOn())return false;try{const r=await navigator.serviceWorker.ready;await r.showNotification("리노 채팅",{body:t,icon:"icon-192.png",badge:"icon-192.png"});return true}catch{return false}}};
+  notify:async t=>{if(!window.RINO_CHAT.notifyOn())return false;try{const r=await navigator.serviceWorker.ready;await r.showNotification("AI auto chat",{body:t,icon:"icon-192.png",badge:"icon-192.png"});return true}catch{return false}}};
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});
 
 /* ---------- 저장소 (IndexedDB) ---------- */

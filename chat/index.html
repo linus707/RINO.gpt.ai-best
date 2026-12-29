@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#bacee0">
-<title>리노 채팅</title>
+<title>AI auto chat</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="리노 채팅">
+<meta name="apple-mobile-web-app-title" content="AI auto chat">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{--y:#fee500;--br:#3c1e1e;--ink:#191919;--dim:#5f6368;--line:#e4e6e8;--soft:#f4f5f6;--act:#3c1e1e;--room:#bacee0;--red:#c0271c}
@@ -145,7 +145,7 @@ aside{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:3;visibility
 </main></div>
 <dialog id="dlg"></dialog>
 <input type="file" id="doc" accept=".pdf,.txt,.csv,.md,.json" hidden><input type="file" id="bak" accept=".json,.txt" hidden>
-<form id="lock" hidden><img src="icon-192.png" alt=""><h1>리노 채팅</h1><label>비밀번호<input id="lockpw" type="password" autocomplete="current-password"></label><p id="lockm" role="alert"></p><button class="y">열기</button></form>
+<form id="lock" hidden><img src="icon-192.png" alt=""><h1>AI auto chat</h1><label>비밀번호<input id="lockpw" type="password" autocomplete="current-password"></label><p id="lockm" role="alert"></p><button class="y">열기</button></form>
 <script type="text/plain" id="guide"># 답변 기준
 1. 편한 「~해요」 말투로, 초보자도 이해할 수 있게 쓴다.
 2. 개념을 먼저 짚고 단계별로 따라 하게 쓴다. 왜 그렇게 하는지도 적는다.
@@ -578,7 +578,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.no
 function lockSheet(){const L=lockGet(),o=input('','password'),a=input('','password'),b=input('','password'),n=el('p','note');[o,a,b].forEach(x=>x.autocomplete='off');const check=async()=>{if(!L||await lockHash(o.value,L.salt)===L.h)return true;n.textContent='지금 비밀번호가 맞지 않아요.';return false};
   sheet('앱 잠금',el('p','','앱을 열거나 1분 넘게 자리를 비우면 비밀번호를 물어요. 잊으면 앱 데이터를 지워야 하니 꼭 기억해 주세요.'),...(L?[field('지금 비밀번호',o)]:[]),field('새 비밀번호 (4자 이상)',a),field('한 번 더',b),n,row(...(L?[btn('잠금 끄기',async()=>{if(await check()){localStorage.removeItem(LK);close()}},'del')]:[]),closeB(),btn('저장',async()=>{if(a.value.length<4||a.value!==b.value){n.textContent='4자 이상, 두 칸을 똑같이 적어 주세요.';return}if(!await check())return;const salt=crypto.randomUUID();localStorage.setItem(LK,JSON.stringify({salt,h:await lockHash(a.value,salt)}));close()},'y')))}
 function bakSheet(){const n=el('p','note');sheet('백업 · 복원',el('p','','대화, 사진, 일정, 친구를 파일 하나로 저장해요. 휴대폰을 바꾸기 전에 꼭 백업해 주세요. API 키는 들어가지 않아요.'),el('p','','파일에 대화가 그대로 들어 있으니 다른 사람에게 보내지 마세요.'),n,row(closeB(),btn('복원하기',()=>$('bak').click()),btn('백업하기',async()=>{n.textContent='백업 파일을 만들고 있어요…';try{const d=new Date();await(await downP).save({filename:'rino-chat-'+new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)+'.json',data:await RINO_CHAT.backup()});n.textContent='백업 파일을 만들었어요.'}catch(e){n.textContent=e?.code==='declined'?'':'백업하지 못했어요. 다시 시도해 주세요.'}},'y')))}
-$('bak').onchange=async()=>{const f=$('bak').files[0];$('bak').value='';if(!f)return;const n=el('p','note');sheet('복원하기',el('p','','백업 파일의 대화를 이 기기로 가져와요. 같은 대화방은 백업 내용으로 바뀌어요.'),n,row(closeB(),btn('복원',async()=>{try{await RINO_CHAT.restore(await f.text());location.reload()}catch(e){n.textContent=e?.code==='bad_file'?'리노 채팅 백업 파일이 아니에요.':'복원하지 못했어요. 저장 공간을 확인해 주세요.'}},'y')))};
+$('bak').onchange=async()=>{const f=$('bak').files[0];$('bak').value='';if(!f)return;const n=el('p','note');sheet('복원하기',el('p','','백업 파일의 대화를 이 기기로 가져와요. 같은 대화방은 백업 내용으로 바뀌어요.'),n,row(closeB(),btn('복원',async()=>{try{await RINO_CHAT.restore(await f.text());location.reload()}catch(e){n.textContent=e?.code==='bad_file'?'AI auto chat 백업 파일이 아니에요.':'복원하지 못했어요. 저장 공간을 확인해 주세요.'}},'y')))};
 
 /* 앱 설정: 설치, AI 키, 알림 */
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;let askInstall=null,done=false;
@@ -587,7 +587,8 @@ addEventListener('appinstalled',()=>{done=true;askInstall=null;if($('dlg').open&
 function appSheet(){
   const out=[];
   if(!app){const h=el('h3','','1. 앱으로 설치');h.id='goInstall';out.push(h);
-    if(done)out.push(el('p','','설치했어요. 홈 화면의 리노 채팅 아이콘으로 열어 주세요.'));
+    if(self!==top){const l=el('a','','새 창에서 열기');l.href='./';l.target='_blank';l.rel='noopener';const w=el('p','','홈페이지 안에서는 설치할 수 없어요. 새 창에서 연 다음 설치해 주세요. ');w.append(l);out.push(w)}
+    else if(done)out.push(el('p','','설치했어요. 홈 화면의 AI auto chat 아이콘으로 열어 주세요.'));
     else if(askInstall)out.push(el('p','','홈 화면에 아이콘이 생기고 주소창 없이 열려요.'),btn('홈 화면에 설치',async()=>{const a=askInstall;askInstall=null;await a.prompt();appSheet()},'y'));
     else if(ios)out.push(el('p','','Safari 아래쪽의 공유 버튼을 누르고 「홈 화면에 추가」를 골라 주세요. 추가한 아이콘으로 연 다음 설정해 주세요. Safari와 설치한 앱은 저장 공간이 달라서 먼저 설치하는 게 좋아요.'));
     else out.push(el('p','','브라우저 메뉴(⋮)에서 「홈 화면에 추가」 또는 「앱 설치」를 골라 주세요.'))}

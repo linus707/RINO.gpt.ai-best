@@ -11,7 +11,7 @@
 | `index.html` | 메인 앱. 로그인, 홈, 장부, 일정(Celender), 업무 대화방, 컨텐츠·물품·재고, 설정 |
 | `pos.html` | 매장 POS (제품 목록·장바구니·견적 비교·상담/판매 기록). `buy.html`은 여기로 넘어가요 |
 | `price.html` + `prices.json`, `store-prices.json` | 제품 가격표(전체 정상가 / 매장 가격표). POS용 엑셀 양식은 `pos-price-*.xlsx` |
-| `chat/` | 리노 채팅: 휴대폰에 따로 설치하는 AI 채팅 앱(`/chat/`). 홈페이지 메뉴와 연결하지 않고, 제미나이는 무료 키로 바로 답하고, 클로드·챗지피티·뮤즈·피클은 앱을 열어 답변을 가져와요. 키·대화·사진은 쓰는 기기에만 저장해요 |
+| `chat/` | AI auto chat: 휴대폰에 따로 설치할 수 있는 AI 채팅 앱(`/chat/`). 홈페이지에서는 관리자 메뉴 「AI auto chat」으로 열려요. 제미나이는 무료 키로 바로 답하고, 클로드·챗지피티·뮤즈·피클은 앱을 열어 답변을 가져와요. 키·대화·사진은 쓰는 기기에만 저장해요 |
 | `food-map/` | 전세계 맛집 지도 ([`food-map/README.md`](food-map/README.md)) |
 | `offline.html`, `sw.js`, `manifest.webmanifest`, `icon*` | 설치형 앱(PWA), 오프라인 안내, 웹 푸시 수신 |
 | `scripts/` | 푸시 알림 발송, 배포 때 로그인 서버 주소 주입, 가격표 엑셀 생성 |
