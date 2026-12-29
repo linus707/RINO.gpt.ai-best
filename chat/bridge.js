@@ -1,12 +1,16 @@
 /* 리노 채팅 앱(/chat/) 연결부. 홈페이지와 따로 도는 앱이라 홈페이지의 로그인·설정·데이터를 읽지 않아요.
-   - AI: 앱 설정에서 넣은 API 키로 Anthropic API를 직접 불러요. 키는 이 기기의 이 앱에만 저장돼요.
+   - AI: 앱 설정에서 넣은 Gemini 무료 키로 Google Gemini API를 직접 불러요. 키는 이 기기의 이 앱에만 저장돼요.
+     다른 AI(클로드·챗지피티·뮤즈·피클)는 구독을 외부 앱에서 쓸 수 없어서, 화면에서 그 앱을 열고 답변을 붙여넣어요.
    - 저장: 대화·사진·일정·톡보드는 이 기기의 브라우저(IndexedDB)에만 저장해요. 서버로 동기화하지 않아요. */
 (function(){
 "use strict";
 const get=k=>{try{return localStorage.getItem(k)||""}catch{return""}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch{return false}};
-const cfg=()=>({aiKey:get("rino-chat-key"),aiWs:get("rino-chat-ws")});
-window.RINO_CHAT={cfg,saveKey:(k,w)=>put("rino-chat-key",k)&&put("rino-chat-ws",w),
-  models:[["claude-opus-5-6","깊이 있는 답변 (Opus 5.6)"],["claude-sonnet-5-6","절반 값, 가벼운 답변 (Sonnet 5.6)"]],
+const cfg=()=>({aiKey:get("rino-chat-gemini")});
+const API="https://generativelanguage.googleapis.com/v1beta/models/";
+window.RINO_CHAT={cfg,saveKey:k=>put("rino-chat-gemini",k),
+  /* 저장 전에 키가 맞는지 확인해요. 답변을 만들지 않아서 무료 한도를 쓰지 않아요 */
+  checkKey:async k=>{const r=await fetch(API+window.RINO_CHAT.model(),{headers:{"x-goog-api-key":k}});return r.ok||r.status===429||r.status>=500},
+  models:[["gemini-flash-latest","기본 (Gemini Flash)"],["gemini-3.5-flash-lite","가볍고 빠른 답변 (Gemini Flash-Lite)"]],
   model(v){if(v)put("rino-chat-model",v);const m=get("rino-chat-model");return this.models.some(x=>x[0]===m)?m:this.models[0][0]},
   notifyOn:()=>"Notification"in window&&Notification.permission==="granted",
   notify:async t=>{if(!window.RINO_CHAT.notifyOn())return false;try{const r=await navigator.serviceWorker.ready;await r.showNotification("리노 채팅",{body:t,icon:"icon-192.png",badge:"icon-192.png"});return true}catch{return false}}};
@@ -39,40 +43,22 @@ const assets={
   delete:id=>tx("blobs","readwrite",s=>s.delete(id))};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}
 
-/* ---------- AI (Anthropic Messages API, 스트리밍) ---------- */
+/* ---------- AI (Gemini API, 스트리밍) ---------- */
 const b64=async b=>{const u=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej({code:"image_rejected"});f.readAsDataURL(b)});return u.slice(u.indexOf(",")+1)};
 const fail=(st,msg)=>{msg=String(msg||"");
-  if(st===401||st===403)return{code:"not_granted"};
-  if(/credit balance|billing/i.test(msg))return{code:"credit"};
-  if(st===429||st===529)return{code:"rate_limited"};
-  if(st===413||/prompt is too long/i.test(msg))return{code:"prompt_too_large"};
-  if(/web.?search/i.test(msg))return{code:"web_search_unavailable"};
+  if(st===401||st===403||/api key/i.test(msg))return{code:"not_granted"};
+  if(st===429)return{code:"rate_limited"};
+  if(st===503)return{code:"busy"};
+  if(st===413||/token count|too large/i.test(msg))return{code:"prompt_too_large"};
   if(/image/i.test(msg))return{code:"image_rejected"};
   return{code:"api",detail:msg.slice(0,200)}};
-async function turn(body,signal,onText){
-  const c=cfg(),h={"content-type":"application/json","x-api-key":c.aiKey,"anthropic-version":"2023-06-01","anthropic-beta":"server-side-fallback-2026-07-01","anthropic-dangerous-direct-browser-access":"true"};
-  if(c.aiWs)h["anthropic-workspace-id"]=c.aiWs;
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:h,body:JSON.stringify(body),signal});
+async function turn(body,signal,on){
+  const r=await fetch(API+window.RINO_CHAT.model()+":streamGenerateContent?alt=sse",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":cfg().aiKey},body:JSON.stringify(body),signal});
   if(!r.ok){let j={};try{j=await r.json()}catch{}throw fail(r.status,j.error&&j.error.message)}
-  const blocks=[],raw={},rd=r.body.getReader(),dec=new TextDecoder();let buf="",stop=null,box=null;
-  const on=j=>{
-    if(j.type==="message_start"){if(j.message.container)box=j.message.container.id}
-    else if(j.type==="content_block_start")blocks[j.index]={...j.content_block};
-    else if(j.type==="content_block_delta"){const b=blocks[j.index],d=j.delta;if(!b)return;
-      if(d.type==="text_delta"){b.text=(b.text||"")+d.text;onText(d.text)}
-      else if(d.type==="thinking_delta")b.thinking=(b.thinking||"")+d.thinking;
-      else if(d.type==="signature_delta")b.signature=(b.signature||"")+d.signature;
-      else if(d.type==="input_json_delta")raw[j.index]=(raw[j.index]||"")+d.partial_json;
-      else if(d.type==="citations_delta")(b.citations=b.citations||[]).push(d.citation)}
-    else if(j.type==="content_block_stop"){if(raw[j.index])try{blocks[j.index].input=JSON.parse(raw[j.index])}catch{}}
-    else if(j.type==="message_delta"){stop=j.delta.stop_reason||stop;if(j.delta.container)box=j.delta.container.id}
-    else if(j.type==="error")throw fail(j.error&&j.error.type==="overloaded_error"?529:500,j.error&&j.error.message);
-  };
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){const{done,value}=await rd.read();buf+=done?dec.decode()+"\n":dec.decode(value,{stream:true});let i;
-    while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith("data:"))continue;let j;try{j=JSON.parse(l.slice(5))}catch{continue}on(j)}
+    while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith("data:"))continue;let j;try{j=JSON.parse(l.slice(5))}catch{continue}if(j.error)throw fail(j.error.code,j.error.message);on(j)}
     if(done)break}
-  if(!stop)throw{code:"cut"};
-  return{blocks:blocks.filter(Boolean),stop,box};
 }
 const fromB64=(s,type)=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return{buf:u.buffer,type}};
 /* 백업·복원: 대화·일정·친구와 사진·파일을 파일 하나로 옮겨요. API 키와 잠금 비밀번호는 넣지 않아요 */
@@ -84,35 +70,31 @@ window.RINO_CHAT.restore=async text=>{let j;try{j=JSON.parse(text)}catch{}
   await tx("blobs","readwrite",s=>{bl.forEach(([k,v])=>s.put(v,k));return{}});await tx("docs","readwrite",s=>{j.docs.forEach(([k,v])=>s.put(v,k));return{}});return j.docs.filter(d=>/\/chats\/[^/]+$/.test(d[0])).length};
 async function sample(input,o){
   o=o||{};if(!cfg().aiKey)throw{code:"none"};
-  let text="";
+  let text="",stop=null;
   try{
-    const messages=typeof input==="string"?[{role:"user",content:input}]:input.map(m=>({role:m.role,content:m.content}));
-    while(messages.length&&messages[0].role!=="user")messages.shift();
-    if(o.images&&o.images.length){const l=messages[messages.length-1],c=[];
-      for(let i=0;i<o.images.length;i++)c.push({type:"text",text:"첨부 사진 "+(i+1)},{type:"image",source:{type:"base64",media_type:o.images[i].type,data:await b64(o.images[i])}});
-      l.content=[...c,{type:"text",text:l.content}]}
-    if(o.files&&o.files.length){const l=messages[messages.length-1],c=[];
-      for(const f of o.files)c.push({type:"document",title:f.name,source:f.blob.type==="application/pdf"?{type:"base64",media_type:"application/pdf",data:await b64(f.blob)}:{type:"text",media_type:"text/plain",data:(await f.blob.text()).slice(0,200000)}});
-      l.content=[...c,...(typeof l.content==="string"?[{type:"text",text:l.content}]:l.content)]}
-    const body={model:window.RINO_CHAT.model(),max_tokens:32000,stream:true,fallbacks:"default",thinking:{type:"adaptive"},output_config:{effort:"medium"},messages};
-    if(o.system)body.system=[{type:"text",text:o.system[0],cache_control:{type:"ephemeral"}},{type:"text",text:o.system[1]}];
-    if(o.webSearch)body.tools=[{type:"web_search_20260318",name:"web_search",max_uses:5}];
-    const src=new Map();let r;
-    for(let n=0;n<6;n++){
-      r=await turn(body,o.signal,t=>{text+=t;if(o.onText)o.onText({text})});
-      r.blocks.forEach(b=>(b.citations||[]).forEach(c=>{if(c.url)src.set(c.url,{url:c.url,title:c.title||c.url})}));
-      if(r.stop!=="pause_turn")break;
-      body.messages=[...body.messages,{role:"assistant",content:r.blocks}];if(r.box)body.container=r.box;
-    }
-    if(r.stop==="refusal")throw{code:"refused"};
+    const contents=(typeof input==="string"?[{role:"user",content:input}]:input).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+    while(contents.length&&contents[0].role!=="user")contents.shift();
+    const extra=[];
+    for(let i=0;i<(o.images||[]).length;i++)extra.push({text:"첨부 사진 "+(i+1)},{inlineData:{mimeType:o.images[i].type,data:await b64(o.images[i])}});
+    for(const f of o.files||[])extra.push({text:"첨부 파일: "+f.name},f.blob.type==="application/pdf"?{inlineData:{mimeType:"application/pdf",data:await b64(f.blob)}}:{text:(await f.blob.text()).slice(0,200000)});
+    contents[contents.length-1].parts.unshift(...extra);
+    const body={contents};
+    if(o.system)body.systemInstruction={parts:o.system.map(t=>({text:t}))};
+    await turn(body,o.signal,j=>{
+      if(j.promptFeedback&&j.promptFeedback.blockReason)stop="SAFETY";
+      const c=j.candidates&&j.candidates[0];if(!c)return;
+      for(const p of c.content&&c.content.parts||[])if(p.text&&!p.thought){text+=p.text;if(o.onText)o.onText({text})}
+      if(c.finishReason)stop=c.finishReason});
+    if(/SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(stop||""))throw{code:"refused"};
+    if(!stop)throw{code:"cut"};
     if(!text.trim())throw{code:"empty_completion"};
-    return{text,truncated:r.stop==="max_tokens"||r.stop==="pause_turn"||r.stop==="model_context_window_exceeded",sources:[...src.values()]};
+    return{text,truncated:stop==="MAX_TOKENS"};
   }catch(e){
     if(e&&e.name==="AbortError")throw{code:"cancelled",text};
     throw{code:e&&e.code||"network",detail:e&&e.detail,text};
   }
 }
-sample.limits=async()=>({webSearch:true,images:{maxCount:5}});
+sample.limits=async()=>({webSearch:false,images:{maxCount:5}});
 
 /* ---------- 파일 저장 · 읽어 주기 · 받아쓰기 ---------- */
 const downloads={save:async({filename,data})=>{

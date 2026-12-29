@@ -1,6 +1,6 @@
 // 리노 채팅 앱 전용 서비스 워커(/chat/ 안에서만 동작).
 // 화면 파일만 담아 인터넷이 없어도 앱과 저장된 대화가 열려요. 대화 내용과 AI 요청은 담지 않아요.
-const CACHE = 'rino-chat-v2';
+const CACHE = 'rino-chat-v3';
 const FILES = ['./', 'bridge.js', 'marked.min.js', 'purify.min.js', 'app.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('rino-chat-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
