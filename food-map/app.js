@@ -90,7 +90,8 @@
   const links = (p) => `<a class="btn" href="${esc(p.map)}" target="_blank" rel="noopener">구글맵에서 열기</a>`
     + (p.post ? `<a class="btn line" href="${esc(p.post)}" target="_blank" rel="noopener">리노의 글 보기</a>` : '');
   const info = (p) => `<p class="meta">${esc([p.city, p.area, p.kind].join(' · '))}${p.rating ? ` · <b>★ ${esc(p.rating)}</b>` : ''}</p>`
-    + (p.note ? `<p class="note">${esc(p.note)}</p>` : '');
+    + (p.note ? `<p class="note">${esc(p.note)}</p>` : '')
+    + (p.credit ? `<p class="credit">추천: <a href="${esc(C.safeUrl(p.credit.url))}" target="_blank" rel="noopener">${esc(p.credit.name)}</a></p>` : '');
 
   function drawList() {
     const shown = visible();
@@ -136,25 +137,38 @@
     $('notices').innerHTML = CFG.notices.map((x) => `<li>${esc(x)}</li>`).join('');
     const url = C.safeUrl(CFG.follow.url), a = $('follow').querySelector('a');
     if (url) { $('follow').hidden = false; $('follow').querySelector('p').textContent = CFG.follow.text; a.textContent = CFG.follow.label; a.href = url; }
+    $('credits').innerHTML = CFG.collections.map((c) => `<p>${esc(c.text)} <a href="${esc(C.safeUrl(c.url))}" target="_blank" rel="noopener">인스타그램 보기</a></p>`).join('');
     if (CFG.disclosure) { $('disclosure').hidden = false; $('disclosure').textContent = CFG.disclosure; }
   }
 
-  async function load() {
-    const raw = CFG.sheetCsvUrl.trim(), url = raw ? C.normalizeSheetUrl(raw) : 'data/sample.csv';
-    if (!url) throw new Error('config.js의 sheetCsvUrl이 구글 시트 주소가 아니에요.');
-    const res = await fetch(url);
+  async function readCsv(url) {
+    let res;
+    try { res = await fetch(url); } catch { throw new Error('맛집을 불러오지 못했어요. 인터넷 연결과 시트 공개 설정을 확인하고 새로고침해주세요.'); }
     if (!res.ok) throw new Error(`시트를 열 수 없어요 (${res.status}). 시트가 공개되어 있는지 확인해주세요.`);
     const text = await res.text();
     if (/^\s*</.test(text)) throw new Error("시트가 CSV로 열리지 않아요. '웹에 게시 → CSV'로 했는지 확인해주세요.");
-    ({ places, skipped } = C.toPlaces(C.parseCSV(text)));
+    return C.toPlaces(C.parseCSV(text));
+  }
+  // 내 시트(없으면 예시) + 허락받은 모음. 하나가 실패해도 나머지는 보여줘요.
+  async function load() {
+    const raw = CFG.sheetCsvUrl.trim(), url = raw ? C.normalizeSheetUrl(raw) : 'data/sample.csv';
+    const mine = url ? readCsv(url) : Promise.reject(new Error('config.js의 sheetCsvUrl이 구글 시트 주소가 아니에요.'));
+    const [own, ...others] = await Promise.allSettled([mine, ...CFG.collections.map((c) => readCsv(c.file))]);
+    const messages = [...new Set([own, ...others].filter((r) => r.status === 'rejected').map((r) => r.reason.message))];
+    if (own.status === 'fulfilled') ({ places, skipped } = own.value);
+    others.forEach((r, i) => {
+      if (r.status === 'fulfilled') places = places.concat(r.value.places.map((p) => ({ ...p, credit: CFG.collections[i] })));
+    });
+    places.forEach((p, id) => { p.id = id; });
     $('sample-badge').hidden = !!raw;
     state = C.readHash(location.hash, places);
     render();
-    $('status').textContent = !places.length ? '아직 등록된 맛집이 없어요. 시트에 한 줄을 추가해보세요.'
-      : skipped.length ? `시트에서 ${skipped.length}줄을 뺐어요: ${skipped.slice(0, 3).map((s) => `${s.line}번째 줄(${s.why})`).join(', ')}` : '';
+    if (skipped.length) messages.push(`시트에서 ${skipped.length}줄을 뺐어요: ${skipped.slice(0, 3).map((s) => `${s.line}번째 줄(${s.why})`).join(', ')}`);
+    if (!places.length && !messages.length) messages.push('아직 등록된 맛집이 없어요. 시트에 한 줄을 추가해보세요.');
+    $('status').textContent = messages.join(' ');
   }
 
   drawConfig();
-  load().catch((e) => { console.error(e); $('status').textContent = e instanceof TypeError ? '맛집을 불러오지 못했어요. 인터넷 연결과 시트 공개 설정을 확인하고 새로고침해주세요.' : e.message; });
+  load().catch((e) => { console.error(e); $('status').textContent = '화면을 그리지 못했어요. 새로고침해주세요.'; });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

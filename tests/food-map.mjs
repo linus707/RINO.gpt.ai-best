@@ -20,7 +20,7 @@ const load = (body) => C.toPlaces(C.parseCSV(HEAD + body));
 const sample = C.toPlaces(C.parseCSV(readFileSync(path.join(ROOT, 'food-map/data/sample.csv'), 'utf8')));
 
 await check('CSV: 따옴표·쉼표·줄바꿈', () => assert.deepEqual(C.parseCSV('\uFEFFa,b\r\n"x, ""y""","1\n2"'), [['a', 'b'], ['x, "y"', '1\n2']]));
-await check('예시 데이터는 모두 읽혀요', () => { assert.equal(sample.places.length, 13); assert.deepEqual(sample.skipped, []); });
+await check('예시 데이터는 모두 읽혀요', () => { assert.equal(sample.places.length, 11); assert.deepEqual(sample.skipped, []); });
 await check('좌표가 비거나 틀린 줄은 줄 번호와 함께 빠져요', () => {
   const r = load('일본,도쿄,긴자,맛집,라멘,A,,,,,,,,\n\n일본,도쿄,긴자,맛집,라멘,B,,,,999,1,,,\n일본,도쿄,,카페,,C,,,,35,139,,,\n');
   assert.deepEqual(r.skipped.map((s) => s.line), [2, 4]);
@@ -38,9 +38,14 @@ await check('시트 주소 변환', () => {
   assert.equal(C.normalizeSheetUrl('https://evil.example/a.csv'), '');
 });
 await check('공유 주소는 왕복해도 같고, 없는 값은 버려요', () => {
-  const s = { country: '일본', city: '도쿄', area: '긴자', cat: 'food', kind: '라멘' };
+  const s = { country: '일본', city: '오사카', area: '혼마치', cat: 'food', kind: '카레' };
   assert.deepEqual(C.readHash('#' + C.writeHash(s), sample.places), s);
   assert.equal(C.readHash('#country=일본&city=파리', sample.places).city, '');
+});
+
+await check('나라님 도쿄 모음 181곳이 모두 읽혀요', () => {
+  const r = C.toPlaces(C.parseCSV(readFileSync(path.join(ROOT, 'food-map/data/tokyo-naraland.csv'), 'utf8')));
+  assert.equal(r.places.length, 181); assert.deepEqual(r.skipped, []); assert.ok(r.places.every((p) => p.note && !p.rating));
 });
 
 // ── 2. 화면 ──
@@ -71,12 +76,12 @@ if (!process.argv.includes('--core')) {
 
   await check('나라 → 도시 → 동네 → 뒤로, 주소창 공유', async () => {
     const page = await open();
-    assert.equal(await title(page), '전세계 13곳');
-    await chip(page, '일본'); assert.equal(await title(page), '일본 4곳');
-    await chip(page, '도쿄'); await chip(page, '긴자'); assert.equal(await title(page), '긴자 2곳');
-    await page.click('[data-cat=cafe]'); assert.equal(await title(page), '긴자 1곳');
-    const shared = await open(new URL(page.url()).hash); assert.equal(await title(shared), '긴자 1곳');
-    await page.click('[data-back]'); await page.click('[data-back]'); assert.equal(await title(page), '전세계 5곳');
+    assert.equal(await title(page), '전세계 192곳');
+    await chip(page, '일본'); assert.equal(await title(page), '일본 183곳');
+    await chip(page, '도쿄'); await chip(page, '긴자'); assert.equal(await title(page), '긴자·츠키지 23곳');
+    await page.click('[data-cat=cafe]'); assert.equal(await title(page), '긴자·츠키지 11곳');
+    const shared = await open(new URL(page.url()).hash); assert.equal(await title(shared), '긴자·츠키지 11곳');
+    await page.click('[data-back]'); await page.click('[data-back]'); assert.equal(await title(page), '전세계 94곳');
     assert.deepEqual(page.errs, []); assert.deepEqual(await page.evaluate(() => window.__v), []);
   });
   await check('핀 묶음 → 핀 누르기 → 카드 → 닫기', async () => {
@@ -87,10 +92,16 @@ if (!process.argv.includes('--core')) {
     await page.click('[data-close]'); assert.equal(await page.locator('#popup').isVisible(), false);
   });
   await check('종류 고르기, 지도에서 보기, 가로 넘침 없음', async () => {
-    const page = await open(); await page.selectOption('#kind', '라멘'); assert.equal(await title(page), '전세계 2곳');
+    const page = await open(); await page.selectOption('#kind', '라멘'); assert.equal(await title(page), '전세계 20곳');
     await page.locator('[data-show]').last().click(); await page.waitForSelector('.pin.on');
     assert.ok(await page.locator('#popup').isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+  await check('허락받은 모음은 가게마다 출처가 보여요', async () => {
+    const page = await open('#country=일본&city=도쿄');
+    assert.equal(await page.locator('.row').count(), 181);
+    assert.equal(await page.locator('.row .credit a[href="https://www.instagram.com/naraland.s2/"]').count(), 181);
+    assert.match(await page.locator('#credits').textContent(), /허락을 받아/);
   });
   await check('시트 연결: HTML 주입 막기, 빠진 줄 안내, 실패 안내', async () => {
     const cfg = (await readFile(path.join(ROOT, 'food-map/config.js'), 'utf8')).replace("sheetCsvUrl: ''", "sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/abc/edit#gid=0'");
@@ -98,7 +109,7 @@ if (!process.argv.includes('--core')) {
     const page = await open('', routes({ body: HEAD + '일본,도쿄,긴자,맛집,라멘,<img src=x onerror=window.__x=1>,,,,35,139,,,\n일본,도쿄,긴자,맛집,라멘,B,,,,,,,,' }));
     assert.equal(await page.locator('.row img').count(), 0); assert.equal(await page.evaluate(() => window.__x), undefined);
     assert.match(await page.locator('#status').textContent(), /3번째 줄/); assert.equal(await page.locator('#sample-badge').isVisible(), false);
-    const bad = await open('', routes({ status: 404, body: '' })); assert.match(await bad.locator('#status').textContent(), /404/);
+    const bad = await open('', routes({ status: 404, body: '' })); assert.match(await bad.locator('#status').textContent(), /404/); assert.equal(await title(bad), '전세계 181곳');
   });
   await browser.close(); server.close();
 }

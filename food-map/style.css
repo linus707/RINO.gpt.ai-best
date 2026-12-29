@@ -59,6 +59,8 @@ h3 { font-size: 17px; line-height: 1.4; }
 .meta, .addr { color: var(--sub); font-size: 14px; }
 .meta b { color: var(--ink); }
 .note { margin: 4px 0; }
+.credit { color: var(--sub); font-size: 13px; }
+.credit a, #credits a { color: var(--action); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--action); border-radius: 8px; background: var(--action); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
 .btn.line { background: var(--bg); border-color: var(--line); color: var(--ink); }
