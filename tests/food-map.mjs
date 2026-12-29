@@ -48,6 +48,12 @@ await check('나라님 도쿄 모음 181곳이 모두 읽혀요', () => {
   assert.equal(r.places.length, 181); assert.deepEqual(r.skipped, []); assert.ok(r.places.every((p) => p.note && !p.rating));
 });
 
+await check('한 화면 맞추기: 모든 곳이 여백 안에 들어와요', () => {
+  const v = C.fitView(sample.places, 1000, 600, 20, 15), c = C.project(v.lat, v.lng, v.zoom);
+  for (const p of sample.places) { const q = C.project(p.lat, p.lng, v.zoom); assert.ok(Math.abs(q.x - c.x) <= 480.5 && Math.abs(q.y - c.y) <= 280.5, p.name); }
+  assert.equal(C.fitView([sample.places[0]], 400, 400, 20, 15).zoom, 15);
+});
+
 // ── 2. 화면 ──
 if (!process.argv.includes('--core')) {
   const { chromium } = require('playwright');
@@ -110,6 +116,27 @@ if (!process.argv.includes('--core')) {
     assert.equal(await page.locator('.row img').count(), 0); assert.equal(await page.evaluate(() => window.__x), undefined);
     assert.match(await page.locator('#status').textContent(), /3번째 줄/); assert.equal(await page.locator('#sample-badge').isVisible(), false);
     const bad = await open('', routes({ status: 404, body: '' })); assert.match(await bad.locator('#status').textContent(), /404/); assert.equal(await title(bad), '전세계 181곳');
+  });
+  // 구글 지도: 가짜 구글 응답으로 확인해요 (실제 구글을 부르지 않아서 횟수를 쓰지 않아요)
+  const FAKE = `(() => { class OverlayView { static preventMapHitsFrom() {} setMap(m) { if (m) { this.m = m; this.onAdd(); this.draw(); } else this.onRemove(); }
+    getPanes() { return { overlayMouseTarget: this.m.el }; } getProjection() { return { fromLatLngToDivPixel: () => ({ x: 100, y: 200 }) }; } }
+    class Map { constructor(el, o) { this.el = el; this.z = o.zoom; window.__g = this; } addListener(n, f) { this.f = f; } getZoom() { return this.z; } moveCamera(o) { this.cam = o; this.z = o.zoom; this.f(); } }
+    window.google = { maps: { OverlayView, Map, LatLng: class {} } }; window.__foodMapReady(); })()`;
+  const keyCfg = (await readFile(path.join(ROOT, 'food-map/config.js'), 'utf8')).replace(/googleMapsKey: '.*?'/, "googleMapsKey: 'TEST_KEY_TEST_KEY_TEST_KEY'");
+  const google = (r) => ({ '**/food-map/config.js': (x) => x.fulfill({ contentType: 'text/javascript; charset=utf-8', body: keyCfg }), 'https://maps.googleapis.com/**': r });
+  const fake = (x) => x.fulfill({ contentType: 'text/javascript', body: FAKE });
+  await check('구글 지도: 핀·카드가 똑같이 돼요', async () => {
+    const page = await open('#country=이탈리아', google(fake)); await page.locator('.gpin').click();
+    assert.match(await page.locator('#popup').innerText(), /산트 에우스타키오/);
+    assert.equal(await page.locator('.leaflet-pane').count(), 0); assert.ok((await page.evaluate(() => window.__g.cam.center.lat)) > 41);
+    assert.deepEqual(page.errs, []); assert.deepEqual(await page.evaluate(() => window.__v), []);
+  });
+  await check('구글 지도: 키 오류·한도 초과·연결 실패면 무료 지도로 바뀌어요', async () => {
+    for (const [r, act] of [[fake, () => window.gm_authFailure()], [fake, () => { const b = document.createElement('button'); b.className = 'dismissButton'; window.__g.el.append(b); }], [(x) => x.abort(), () => {}]]) {
+      const page = await open('#country=이탈리아', google(r)); await page.evaluate(act);
+      await page.locator('.leaflet-marker-icon .pin').click(); assert.ok(await page.locator('#popup').isVisible());
+      assert.equal(await page.locator('.gpin').count(), 0); assert.deepEqual(page.errs, []);
+    }
   });
   await browser.close(); server.close();
 }

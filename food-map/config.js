@@ -9,6 +9,10 @@ window.FOOD_MAP_CONFIG = {
   // 비워두면 data/sample.csv(예시 데이터)를 보여줘요.
   sheetCsvUrl: '',
 
+  // 구글 지도 키. 비워두면 무료 OpenStreetMap 지도를 써요. 만드는 법은 README 4번에 있어요.
+  // 화면 코드에 그대로 보이는 키라서, Google Cloud에서 '웹사이트 제한'과 '하루 한도'를 먼저 건 다음 넣으세요.
+  googleMapsKey: '',
+
   // 다른 분에게 허락받아 소개하는 맛집 모음. 시트와 함께 지도에 나오고, 가게마다 출처가 붙어요.
   // ⚠️ 출처 표시는 허락의 조건이니 지우지 마세요. 그만 싣기로 하면 { } 한 덩어리를 지우면 돼요.
   collections: [

@@ -12,39 +12,32 @@
   const visible = () => C.filterPlaces(places, state);
 
   // ── 지도 ──
-  const map = L.map('map', { minZoom: 0, zoomSnap: 0.5, worldCopyJump: true }).setView([25, 60], 2);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
-  const pins = L.layerGroup().addTo(map);
+  let engine = null; // mapengine.js 가 구글 지도나 무료 지도를 골라 넣어요
+  const map = () => engine && engine.current;
 
   function pin(p) {
     const on = p.id === selected, size = on ? 40 : 30;
-    const icon = L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size],
-      html: `<span class="pin ${p.cat}${on ? ' on' : ''}"><i>${emoji(p.kind, p.cat)}</i></span><span class="pin-label">${esc(p.name)}</span>` });
-    return L.marker([p.lat, p.lng], { icon, alt: p.name, title: p.name, zIndexOffset: on ? 1000 : 0 }).on('click', () => select(p.id));
+    return { lat: p.lat, lng: p.lng, size, anchorY: size, title: p.name, z: on ? 1000 : 0, onClick: () => select(p.id),
+      html: `<span class="pin ${p.cat}${on ? ' on' : ''}"><i>${emoji(p.kind, p.cat)}</i></span><span class="pin-label">${esc(p.name)}</span>` };
   }
-  function bubble(group) {
-    const bounds = L.latLngBounds(group.places.map((p) => [p.lat, p.lng]));
-    const icon = L.divIcon({ className: '', iconSize: [40, 40], html: `<span class="bubble">${group.places.length}</span>` });
-    return L.marker(bounds.getCenter(), { icon, alt: `${group.places.length}곳 묶음, 눌러서 확대` })
-      .on('click', () => map.fitBounds(bounds, { padding: [60, 60], maxZoom: 17 }));
+  function bubble(list) {
+    const mid = (k) => (Math.min(...list.map((p) => p[k])) + Math.max(...list.map((p) => p[k]))) / 2;
+    return { lat: mid('lat'), lng: mid('lng'), size: 40, anchorY: 20, title: `${list.length}곳 묶음, 눌러서 확대`, z: 0,
+      html: `<span class="bubble">${list.length}</span>`, onClick: () => map().fit(list, 60, 17) };
   }
   function drawPins() {
-    const zoom = map.getZoom();
+    if (!map()) return;
+    const zoom = map().zoom();
     $('map').classList.toggle('labels', zoom >= LABEL_ZOOM);
-    pins.clearLayers();
     const shown = visible(), chosen = shown.find((p) => p.id === selected);
-    const pts = shown.filter((p) => p !== chosen).map((p) => ({ ...map.project([p.lat, p.lng], zoom), place: p }));
+    const pts = shown.filter((p) => p !== chosen).map((p) => ({ ...C.project(p.lat, p.lng, zoom), place: p }));
     // 많이 확대하면 묶지 않아요 (거의 같은 자리에 있는 가게도 하나씩 누를 수 있게)
-    C.cluster(pts, zoom >= 17 ? 0 : CLUSTER_RADIUS).forEach((g) => (g.places.length > 1 ? bubble(g) : pin(g.places[0])).addTo(pins));
-    if (chosen) pin(chosen).addTo(pins);
+    const list = C.cluster(pts, zoom >= 17 ? 0 : CLUSTER_RADIUS).map((g) => (g.places.length > 1 ? bubble(g.places) : pin(g.places[0])));
+    map().pins(chosen ? [...list, pin(chosen)] : list);
   }
-  map.on('zoomend', drawPins);
-
   function fitMap() {
-    const shown = visible(); if (!shown.length) return;
-    map.fitBounds(L.latLngBounds(shown.map((p) => [p.lat, p.lng])), { padding: state.country ? [44, 44] : [20, 20], maxZoom: 15, animate: false });
+    const shown = visible(); if (!map() || !shown.length) return;
+    map().fit(shown, state.country ? 44 : 20, 15);
   }
 
   // ── 고르기 ──
@@ -122,7 +115,7 @@
   $('list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-show]'); if (!b) return;
     const p = places.find((x) => x.id === Number(b.dataset.show));
-    map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16), { animate: false });
+    if (map()) map().view(p.lat, p.lng, Math.max(map().zoom(), 16));
     select(p.id);
     $('map-wrap').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   });
@@ -169,6 +162,8 @@
   }
 
   drawConfig();
+  window.FoodMapEngine.create($('map'), CFG.googleMapsKey, drawPins, () => { fitMap(); drawPins(); })
+    .then((e) => { engine = e; fitMap(); drawPins(); });
   load().catch((e) => { console.error(e); $('status').textContent = '화면을 그리지 못했어요. 새로고침해주세요.'; });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

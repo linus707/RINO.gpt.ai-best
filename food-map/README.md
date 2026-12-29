@@ -44,7 +44,24 @@
 - 아이폰: 사파리에서 열기 → 공유 → **홈 화면에 추가**
 - 안드로이드: 크롬에서 열기 → ⋮ → **홈 화면에 추가**
 
-## 4. 알아둘 점
+## 4. 구글 지도로 바꾸기 (0원으로 쓰는 설정)
 
-- 지도는 무료 OpenStreetMap이라 가게 핀은 한글이어도 배경 지명은 현지어로 나와요. 방문자가 아주 많아지면 유료 지도로 바꿔야 해요.
+`config.js`의 `googleMapsKey`가 비어 있으면 무료 OpenStreetMap, key를 넣으면 한글 지명이 나오는 구글 지도가 돼요.
+한 달 10,000번까지 무료이고 넘으면 1,000번당 $7예요(2026-12 기준). **한도를 먼저 걸고 key를 넣으세요.**
+
+1. [Google Cloud Console](https://console.cloud.google.com)에서 프로젝트를 만들고 결제 계정을 연결해요.
+2. `Maps JavaScript API`를 검색해서 **사용(Enable)** 을 눌러요.
+3. **Google Maps Platform → Quotas(할당량)** 에서 Maps JavaScript API를 고르고, 지도 로드의 **하루(per day) 한도를 300**으로 바꿔요. 한 달 최대 9,300번이라 무료 안이에요.
+4. **결제 → 예산 및 알림**에서 월 1만 원 알림을 만들어요. (알림만 와요. 막아주는 건 3번이에요)
+5. **Keys & Credentials(사용자 인증 정보)** 에서 API key를 만들고 두 가지를 제한해요.
+   - 웹사이트: `https://linuscompany.co.kr/*`
+   - API 제한: `Maps JavaScript API`만
+6. 받은 key를 `config.js`의 `googleMapsKey: ''` 따옴표 안에 넣어요.
+
+메뉴 이름은 구글이 바꿀 수 있어요. 한도를 넘거나 key가 틀리면 지도가 자동으로 무료 지도로 바뀌어요.
+숙소 지도(`travel-map`)에도 구글 key를 넣으면 무료 횟수와 하루 한도를 함께 나눠 써요.
+
+## 5. 알아둘 점
+
+- 무료 지도에서는 배경 지명이 현지어로 나와요. 방문자가 아주 많아지면 OpenStreetMap 대신 유료 지도로 바꿔야 해요.
 - 협찬이나 제휴 링크를 넣으면 `config.js`의 `disclosure`에 안내 문구를 꼭 적으세요.

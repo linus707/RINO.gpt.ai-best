@@ -100,6 +100,22 @@
     return q.toString();
   }
 
+  // 위도·경도 → 그 확대 수준의 픽셀 위치 (웹 지도 공통 계산법)
+  function project(lat, lng, zoom) {
+    const size = 256 * 2 ** zoom, sin = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
+    return { x: (lng / 360 + 0.5) * size, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size };
+  }
+  // 모든 곳이 한 화면에 들어오는 가운데 위치와 확대 수준
+  function fitView(places, width, height, pad, maxZoom) {
+    const pts = places.map((p) => project(p.lat, p.lng, 0));
+    const x = pts.map((p) => p.x), y = pts.map((p) => p.y);
+    const [x1, x2, y1, y2] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+    const room = (n) => Math.max(n - pad * 2, 40);
+    const zoom = Math.min(maxZoom, Math.log2(room(width) / Math.max(x2 - x1, 1e-9)), Math.log2(room(height) / Math.max(y2 - y1, 1e-9)));
+    const n = Math.PI * (1 - (y1 + y2) / 256);
+    return { lat: Math.atan(Math.sinh(n)) * 180 / Math.PI, lng: ((x1 + x2) / 512 - 0.5) * 360, zoom: Math.max(0, Math.floor(zoom)) };
+  }
+
   // 화면에서 가까운 핀끼리 묶기. points: [{x, y, place}] (픽셀)
   function cluster(points, radius) {
     const groups = [];
@@ -110,6 +126,6 @@
     return groups;
   }
 
-  const api = { CATS, parseCSV, normalizeSheetUrl, safeUrl, toPlaces, filterPlaces, countBy, levelOf, readHash, writeHash, cluster };
+  const api = { CATS, parseCSV, normalizeSheetUrl, safeUrl, toPlaces, filterPlaces, countBy, levelOf, readHash, writeHash, project, fitView, cluster };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FoodMapCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

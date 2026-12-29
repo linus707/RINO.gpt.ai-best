@@ -6,6 +6,7 @@
 - `config.js`: 문구·시트 주소·국기·그림. 리노가 직접 고치는 유일한 파일
 - `core.js`: 화면과 상관없는 계산 (CSV, 거르기, 핀 묶기, 공유 주소). 새 계산은 여기에 넣고 테스트도 추가
 - `app.js`: 화면 그리기. 상태는 `state`(country, city, area, cat, kind) 하나이고, 바꿀 때는 항상 `change()`를 거쳐요
+- `mapengine.js`: 구글 지도·무료 지도 두 가지를 같은 방법으로 쓰게 해줘요. 구글이 안 되면 무료 지도로 자동 전환. 지도 기능은 두 쪽 모두에 넣어요
 - `data/sample.csv`: 예시 데이터 겸 구글 시트 양식
 - `data/tokyo-naraland.csv`: 나라(@naraland.s2)님 도쿄 모음 181곳. `config.js`의 `collections`로 불러와요
 - `sw.js`: 오프라인용. 캐시 구조를 바꾸면 `CACHE` 이름의 숫자를 올려요
