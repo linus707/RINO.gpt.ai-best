@@ -14,29 +14,29 @@ document.addEventListener("securitypolicyviolation",function(e){if(e.effectiveDi
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#f8f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Linus Company">
 <style>
 :root{color-scheme:light dark;
---accent:#c8553d;--g:var(--accent);--g-soft:rgba(200,85,61,.12);
---bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:rgba(80,56,40,.16);--fill:rgba(140,112,92,.14);--fill2:rgba(140,112,92,.08);
+--accent:#3a5a98;--g:var(--accent);--g-soft:rgba(58,90,152,.12);
+--bg:#f5f7fa;--tx:#1b2333;--mut:#5d6779;--sep:rgba(30,45,80,.16);--fill:rgba(100,120,155,.14);--fill2:rgba(100,120,155,.08);
 --mat:rgba(255,255,255,.74);--mat-nav:rgba(249,249,251,.8);--mat-side:rgba(246,246,248,.78);--mat-sheet:rgba(255,255,255,.92);
 --red:#b3202c;--green:#4f7f62;--orange:#a8660c;--purple:#7d5a86;--indigo:#566688;
---idea:#a8660c;--make:#c8553d;--review:#7d5a86;--ready:#566688;--done:#4f7f62;
+--idea:#a8660c;--make:#3a5a98;--review:#7d5a86;--ready:#2b7685;--done:#4f7f62;
 --card:var(--mat);--line:var(--sep);--glass:var(--mat);--glass-b:var(--sep);--serif:inherit;--side:240px;
 --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
---accent:#e28a70;--bg:#1a1512;--tx:#f7f0e9;--mut:#b5a79c;--sep:rgba(120,98,84,.42);--fill:rgba(140,112,92,.28);--fill2:rgba(140,112,92,.16);
---mat:rgba(39,32,28,.9);--mat-nav:rgba(32,26,22,.94);--mat-side:rgba(39,32,28,.94);--mat-sheet:rgba(46,38,33,.97);
---red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#e28a70;--review:#c49ccc;--ready:#9fb0d4;--done:#8fbf9c;
+--accent:#93aee6;--bg:#10151f;--tx:#eef2f9;--mut:#a5b0c2;--sep:rgba(100,120,155,.42);--fill:rgba(100,120,155,.28);--fill2:rgba(100,120,155,.16);
+--mat:rgba(26,33,48,.9);--mat-nav:rgba(20,26,38,.94);--mat-side:rgba(26,33,48,.94);--mat-sheet:rgba(32,40,57,.97);
+--red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#93aee6;--review:#c49ccc;--ready:#7fc0cc;--done:#8fbf9c;
 --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4)}}
 :root[data-theme=dark]{color-scheme:dark;
---accent:#e28a70;--bg:#1a1512;--tx:#f7f0e9;--mut:#b5a79c;--sep:rgba(120,98,84,.42);--fill:rgba(140,112,92,.28);--fill2:rgba(140,112,92,.16);
---mat:rgba(39,32,28,.9);--mat-nav:rgba(32,26,22,.94);--mat-side:rgba(39,32,28,.94);--mat-sheet:rgba(46,38,33,.97);
---red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#e28a70;--review:#c49ccc;--ready:#9fb0d4;--done:#8fbf9c;
+--accent:#93aee6;--bg:#10151f;--tx:#eef2f9;--mut:#a5b0c2;--sep:rgba(100,120,155,.42);--fill:rgba(100,120,155,.28);--fill2:rgba(100,120,155,.16);
+--mat:rgba(26,33,48,.9);--mat-nav:rgba(20,26,38,.94);--mat-side:rgba(26,33,48,.94);--mat-sheet:rgba(32,40,57,.97);
+--red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#93aee6;--review:#c49ccc;--ready:#7fc0cc;--done:#8fbf9c;
 --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4)}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -159,19 +159,19 @@ input::placeholder,textarea::placeholder{color:var(--mut)}
 .prct tbody tr:hover td{background:var(--fill2)}
 .prct .r{text-align:right}
 .prct th.ck,.prct td.ck{width:34px;min-width:34px;text-align:center;padding:0}
-.prct input.pck{width:18px!important;height:18px!important;margin:0;accent-color:#c8553d}
+.prct input.pck{width:18px!important;height:18px!important;margin:0;accent-color:#3a5a98}
 .prct.sel th.c-nm,.prct.sel td.ck+td{position:sticky;left:34px;z-index:1;background:var(--bg)}
 .prct.sel th.c-nm{z-index:3}
 .prct tr.prc-hid td{opacity:.45}
 .prct th.c-ch,.prct td.chc{width:84px;min-width:84px;text-align:center}
 .chp{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--fill);color:var(--mut);white-space:nowrap}
-.chp.c0{background:rgba(200,85,61,.22);color:#ffb39f}.chp.c1{background:rgba(70,130,220,.24);color:#a9c8ff}.chp.c2{background:rgba(80,170,110,.24);color:#a6e3b8}.chp.c3{background:rgba(160,110,220,.24);color:#d7b8ff}
+.chp.c0{background:rgba(58,90,152,.22);color:#ffb39f}.chp.c1{background:rgba(70,130,220,.24);color:#a9c8ff}.chp.c2{background:rgba(80,170,110,.24);color:#a6e3b8}.chp.c3{background:rgba(160,110,220,.24);color:#d7b8ff}
 .prc-tabs{display:flex;gap:6px;flex-wrap:nowrap}.prc-tabs button{white-space:nowrap}.prc-tabs small{opacity:.7;margin-left:2px}
 .prct th:first-child,.prct td:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
 .prct th:first-child{z-index:3}
 .prct input.pc{width:100%!important;height:auto!important;background:transparent!important;border:0!important;border-radius:6px!important;padding:9px 6px!important;font-size:14px!important;min-width:0;box-shadow:none!important}
 .prct input.pc:hover{background:var(--fill2)!important}
-.prct input.pc:focus{background:var(--fill)!important;box-shadow:0 0 0 2px rgba(200,85,61,.45)!important}
+.prct input.pc:focus{background:var(--fill)!important;box-shadow:0 0 0 2px rgba(58,90,152,.45)!important}
 .prct input.n{text-align:right;font-variant-numeric:tabular-nums}
 .prct tfoot td{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--sep)}
 .prct th:hover{color:var(--tx)}
@@ -180,7 +180,7 @@ input::placeholder,textarea::placeholder{color:var(--mut)}
 .prct td.x{width:40px;text-align:center}
 .prct .c-nm{width:190px;min-width:170px}.prct .c-cd{width:84px}.prct .c-ct{width:92px}.prct .c-n{width:98px}.prct .c-d{width:82px}
 .prct td:first-child{border-right:.5px solid var(--sep)}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(200,85,61,.3)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(58,90,152,.3)}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
 input[type=range]{padding:0;height:28px;accent-color:var(--accent);background:transparent;box-shadow:none}
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px;flex:none;border-radius:50%;border:1.5px solid rgba(120,120,128,.55);background:transparent;display:inline-grid;place-content:center;padding:0;vertical-align:middle;transition:background .15s,border-color .15s}
@@ -285,7 +285,7 @@ h1,.logo,.idt{font-family:var(--hfont,inherit)}
 .bubble.sys{align-self:flex-start;background:var(--fill);border-bottom-left-radius:6px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .composer{border-radius:20px;padding:12px;display:grid;gap:8px;margin-top:6px;box-shadow:var(--shadow)}
 /* FAB */
-.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(127,50,34,.28);z-index:6;display:none;align-items:center;justify-content:center;transition:transform .12s}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(24,40,72,.28);z-index:6;display:none;align-items:center;justify-content:center;transition:transform .12s}
 .fab:active{transform:scale(.94)}
 .fab svg{width:26px;height:26px}
 .fab.chat{background:var(--mat-sheet);color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -336,22 +336,22 @@ body.out main{max-width:760px;margin:0 auto}
 body.out{background:#f5f6f8!important}
 body.out #bgph,body.out header{display:none!important}
 .auth{max-width:440px;margin:64px auto 40px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:44px 40px 36px;box-shadow:0 1px 3px rgba(16,24,40,.05);color:#1f2937;color-scheme:light}
-.auth .ico{display:flex;justify-content:center;color:#c8553d;margin-bottom:16px}
+.auth .ico{display:flex;justify-content:center;color:#3a5a98;margin-bottom:16px}
 .auth h1{font-size:26px;font-weight:700;text-align:center;margin:0 0 10px;color:#1f2937;letter-spacing:-.02em}
 .auth .lead{text-align:center;color:#6b7280;font-size:15px;line-height:1.5;margin:0 0 30px}
 .auth label.f{display:block;font-size:15px;font-weight:600;color:#374151;margin:0 0 8px}
-.auth label.f i{color:#c8553d;font-style:normal}
+.auth label.f i{color:#3a5a98;font-style:normal}
 .auth .hint{font-size:13px;color:#9ca3af;margin:-12px 0 18px}
 .auth input.in{display:block;width:100%;height:50px;border:1px solid #d1d5db;border-radius:8px;background:#fff!important;color:#111827!important;padding:0 14px;font-size:16px;margin:0 0 20px;box-sizing:border-box;box-shadow:none;-webkit-appearance:none}
 .auth input.in::placeholder{color:#9ca3af}
-.auth input.in:focus{outline:none;border-color:#c8553d;box-shadow:0 0 0 3px rgba(200,85,61,.15)}
+.auth input.in:focus{outline:none;border-color:#3a5a98;box-shadow:0 0 0 3px rgba(58,90,152,.15)}
 .auth .ck{display:flex;align-items:center;gap:10px;font-size:15px;color:#374151;margin:0 0 22px;cursor:pointer}
-.auth .ck input{width:20px;height:20px;accent-color:#c8553d;margin:0;flex:none}
-.auth .go{display:block;width:100%;height:52px;border:0;border-radius:8px;background:#c8553d;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.auth .ck input{width:20px;height:20px;accent-color:#3a5a98;margin:0;flex:none}
+.auth .go{display:block;width:100%;height:52px;border:0;border-radius:8px;background:#3a5a98;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .auth .go:hover{background:#b44a33}.auth .go:disabled{opacity:.6;cursor:default}
 .auth .forgot{display:inline-block;margin-top:14px;font-size:15px;color:#4b5563;text-decoration:none}
 .auth .alt{text-align:center;margin-top:30px;color:#6b7280;font-size:15px}
-.auth .alt a{color:#c8553d;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.auth .alt a{color:#3a5a98;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .auth .warn{background:#fef2f2;color:#b91c1c;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;margin:0 0 20px}
 .auth .note{background:#f9fafb;border:1px solid #f0f0f0;border-radius:8px;padding:14px;font-size:14px;color:#4b5563;line-height:1.6;margin:0 0 22px}
 .auth details{margin-top:26px;border-top:1px solid #f0f0f0;padding-top:14px;color:#6b7280;font-size:13px}
@@ -361,95 +361,95 @@ body.out #bgph,body.out header{display:none!important}
 .auth h1,.auth .lead{word-break:keep-all}
 @media(max-width:480px){.auth{margin:28px 14px;padding:34px 22px 28px}.auth h1{font-size:23px}}
 .docimg{max-width:100%;border-radius:12px;margin:8px 0;display:block;background:#f4efe9;min-height:40px}
-/* ===== LINUS 색(밝은 화면): 무명천 바탕 + 에스프레소 글씨 + 테라코타 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
-:root[data-theme=light]{--accent:#b4472f;--g:var(--accent);--g-soft:#fbeae3;--bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:#e9dfd6;--fill:#f1e9e1;--fill2:#f6f0ea;
- --mat:#fff;--mat-nav:rgba(255,253,251,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#b4472f}
+/* ===== LINUS 색(밝은 화면): 새벽 안개 바탕 + 한밤 글씨 + 네이비 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
+:root[data-theme=light]{--accent:#2f4a7d;--g:var(--accent);--g-soft:#e6ecf6;--bg:#f5f7fa;--tx:#1b2333;--mut:#5d6779;--sep:#dde2ea;--fill:#e8ecf2;--fill2:#eff2f7;
+ --mat:#fff;--mat-nav:rgba(255,255,255,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#2f4a7d}
 :root[data-theme=light] body{letter-spacing:-.02em}
-:root[data-theme=light] #bgph .bgdim{background:#f8f4ef!important}
+:root[data-theme=light] #bgph .bgdim{background:#f5f7fa!important}
 :root[data-theme=light] .glass,:root[data-theme=light] .card,:root[data-theme=light] .form,:root[data-theme=light] .doc,:root[data-theme=light] .tile,:root[data-theme=light] .lock,:root[data-theme=light] .stat,:root[data-theme=light] .chathead,:root[data-theme=light] .composer,:root[data-theme=light] .chatlist,:root[data-theme=light] header.x,:root[data-theme=light] #tabbar{-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-theme=light] h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
 :root[data-theme=light] .sub,:root[data-theme=light] .m.sub{font-size:15px;margin-bottom:20px}
-:root[data-theme=light] .card{background:#fff;border:1px solid #e9dfd6;border-radius:16px;margin:20px 0;box-shadow:none}
+:root[data-theme=light] .card{background:#fff;border:1px solid #dde2ea;border-radius:16px;margin:20px 0;box-shadow:none}
 :root[data-theme=light] .card h3{font-size:20px;font-weight:700;padding:20px 22px 8px;letter-spacing:-.03em}
 :root[data-theme=light] .card .body{padding:0 22px 20px}
-:root[data-theme=light] .item{border-bottom:1px solid #e9dfd6}
-:root[data-theme=light] .stat{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px;box-shadow:none}
+:root[data-theme=light] .item{border-bottom:1px solid #dde2ea}
+:root[data-theme=light] .stat{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px 20px;box-shadow:none}
 :root[data-theme=light] .stat b{font-weight:800;letter-spacing:-.04em}
 :root[data-theme=light] .stat.hl{border-color:transparent;background:var(--accent);color:#fff}
-:root[data-theme=light] .tile{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px}
-:root[data-theme=light] .form{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px}
+:root[data-theme=light] .tile{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px 20px}
+:root[data-theme=light] .form{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px}
 :root[data-theme=light] .btn{background:var(--accent);color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
 :root[data-theme=light] .btn:hover{filter:brightness(.92)}
 :root[data-theme=light] .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-:root[data-theme=light] .btn.ghost:hover{background:#f6f0ea}
-:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;border-radius:12px;padding:13px 14px}
+:root[data-theme=light] .btn.ghost:hover{background:#eff2f7}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;box-shadow:inset 0 0 0 1px #c6ceda;border-radius:12px;padding:13px 14px}
 :root[data-theme=light] input:focus,:root[data-theme=light] select:focus,:root[data-theme=light] textarea:focus{box-shadow:inset 0 0 0 2px var(--accent)}
-:root[data-theme=light] input[type=checkbox]{border-color:#a8988c}
-:root[data-theme=light] .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e9dfd6;margin:18px 0}
-:root[data-theme=light] .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#6f625a;border-bottom:3px solid transparent;margin-bottom:-1px}
+:root[data-theme=light] input[type=checkbox]{border-color:#98a2b2}
+:root[data-theme=light] .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #dde2ea;margin:18px 0}
+:root[data-theme=light] .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#5d6779;border-bottom:3px solid transparent;margin-bottom:-1px}
 :root[data-theme=light] .tabs button.on{background:transparent;color:var(--accent);font-weight:700;box-shadow:none;border-bottom-color:var(--accent)}
-:root[data-theme=light] .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;color:#2b221d;padding:8px 16px}
+:root[data-theme=light] .chips button{background:#fff;box-shadow:inset 0 0 0 1px #c6ceda;color:#1b2333;padding:8px 16px}
 :root[data-theme=light] .chips button.on{background:var(--accent);color:#fff;box-shadow:none}
 :root[data-theme=light] .navbtn{border-radius:12px;padding:11px 12px;font-size:15px}
 :root[data-theme=light] .navbtn svg{color:var(--accent)}
-:root[data-theme=light] .navbtn:hover{background:#f6f0ea}
+:root[data-theme=light] .navbtn:hover{background:#eff2f7}
 :root[data-theme=light] .navbtn.on{background:var(--g-soft);color:var(--accent);font-weight:800}
-:root[data-theme=light] .pill[style*="--fill"]{color:#2b221d}
-:root[data-theme=light] .fab{background:var(--accent);box-shadow:0 6px 18px rgba(127,50,34,.28)}
-:root[data-theme=light] header.x{background:rgba(248,244,239,.97);border-bottom:1px solid #e9dfd6}
-:root[data-theme=light] #tabbar{background:#fff;border-top:1px solid #e9dfd6}
+:root[data-theme=light] .pill[style*="--fill"]{color:#1b2333}
+:root[data-theme=light] .fab{background:var(--accent);box-shadow:0 6px 18px rgba(24,40,72,.28)}
+:root[data-theme=light] header.x{background:rgba(245,247,250,.97);border-bottom:1px solid #dde2ea}
+:root[data-theme=light] #tabbar{background:#fff;border-top:1px solid #dde2ea}
 :root[data-theme=light] #posbox{background:#fff}
-@media(min-width:900px){:root[data-theme=light] body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e9dfd6}}
+@media(min-width:900px){:root[data-theme=light] body:not(.out) #drawer nav{background:#fff;border-right:1px solid #dde2ea}}
 :root[data-theme=light] #bgph{display:none!important}
-:root[data-theme=light] body.photo-on .setsec,:root[data-theme=light] body.photo-on .hero,:root[data-theme=light] body.photo-on main>h1,:root[data-theme=light] body.photo-on main>.sub,:root[data-theme=light] body.photo-on .dhead,:root[data-theme=light] body.photo-on .dhead .m,:root[data-theme=light] header.x,:root[data-theme=light] header.x *{color:#2b221d;text-shadow:none}
+:root[data-theme=light] body.photo-on .setsec,:root[data-theme=light] body.photo-on .hero,:root[data-theme=light] body.photo-on main>h1,:root[data-theme=light] body.photo-on main>.sub,:root[data-theme=light] body.photo-on .dhead,:root[data-theme=light] body.photo-on .dhead .m,:root[data-theme=light] header.x,:root[data-theme=light] header.x *{color:#1b2333;text-shadow:none}
 :root[data-theme=light] .fab svg,:root[data-theme=light] .fab svg *{color:#fff;stroke:#fff}
 :root[data-theme=light] .posbar h1{font-size:28px;margin:6px 0}
-:root[data-theme=light] .posbar a{color:#2b221d;text-decoration:underline}
+:root[data-theme=light] .posbar a{color:#1b2333;text-decoration:underline}
 @media(prefers-color-scheme:light){
-/* ===== LINUS 색(밝은 화면): 무명천 바탕 + 에스프레소 글씨 + 테라코타 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
-:root:not([data-theme=dark]){--accent:#b4472f;--g:var(--accent);--g-soft:#fbeae3;--bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:#e9dfd6;--fill:#f1e9e1;--fill2:#f6f0ea;
- --mat:#fff;--mat-nav:rgba(255,253,251,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#b4472f}
+/* ===== LINUS 색(밝은 화면): 새벽 안개 바탕 + 한밤 글씨 + 네이비 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
+:root:not([data-theme=dark]){--accent:#2f4a7d;--g:var(--accent);--g-soft:#e6ecf6;--bg:#f5f7fa;--tx:#1b2333;--mut:#5d6779;--sep:#dde2ea;--fill:#e8ecf2;--fill2:#eff2f7;
+ --mat:#fff;--mat-nav:rgba(255,255,255,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#2f4a7d}
 :root:not([data-theme=dark]) body{letter-spacing:-.02em}
-:root:not([data-theme=dark]) #bgph .bgdim{background:#f8f4ef!important}
+:root:not([data-theme=dark]) #bgph .bgdim{background:#f5f7fa!important}
 :root:not([data-theme=dark]) .glass,:root:not([data-theme=dark]) .card,:root:not([data-theme=dark]) .form,:root:not([data-theme=dark]) .doc,:root:not([data-theme=dark]) .tile,:root:not([data-theme=dark]) .lock,:root:not([data-theme=dark]) .stat,:root:not([data-theme=dark]) .chathead,:root:not([data-theme=dark]) .composer,:root:not([data-theme=dark]) .chatlist,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) #tabbar{-webkit-backdrop-filter:none;backdrop-filter:none}
 :root:not([data-theme=dark]) h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
 :root:not([data-theme=dark]) .sub,:root:not([data-theme=dark]) .m.sub{font-size:15px;margin-bottom:20px}
-:root:not([data-theme=dark]) .card{background:#fff;border:1px solid #e9dfd6;border-radius:16px;margin:20px 0;box-shadow:none}
+:root:not([data-theme=dark]) .card{background:#fff;border:1px solid #dde2ea;border-radius:16px;margin:20px 0;box-shadow:none}
 :root:not([data-theme=dark]) .card h3{font-size:20px;font-weight:700;padding:20px 22px 8px;letter-spacing:-.03em}
 :root:not([data-theme=dark]) .card .body{padding:0 22px 20px}
-:root:not([data-theme=dark]) .item{border-bottom:1px solid #e9dfd6}
-:root:not([data-theme=dark]) .stat{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px;box-shadow:none}
+:root:not([data-theme=dark]) .item{border-bottom:1px solid #dde2ea}
+:root:not([data-theme=dark]) .stat{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px 20px;box-shadow:none}
 :root:not([data-theme=dark]) .stat b{font-weight:800;letter-spacing:-.04em}
 :root:not([data-theme=dark]) .stat.hl{border-color:transparent;background:var(--accent);color:#fff}
-:root:not([data-theme=dark]) .tile{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px}
-:root:not([data-theme=dark]) .form{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px}
+:root:not([data-theme=dark]) .tile{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px 20px}
+:root:not([data-theme=dark]) .form{background:#fff;border:1px solid #dde2ea;border-radius:16px;padding:18px}
 :root:not([data-theme=dark]) .btn{background:var(--accent);color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
 :root:not([data-theme=dark]) .btn:hover{filter:brightness(.92)}
 :root:not([data-theme=dark]) .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-:root:not([data-theme=dark]) .btn.ghost:hover{background:#f6f0ea}
-:root:not([data-theme=dark]) input,:root:not([data-theme=dark]) select,:root:not([data-theme=dark]) textarea{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;border-radius:12px;padding:13px 14px}
+:root:not([data-theme=dark]) .btn.ghost:hover{background:#eff2f7}
+:root:not([data-theme=dark]) input,:root:not([data-theme=dark]) select,:root:not([data-theme=dark]) textarea{background:#fff;box-shadow:inset 0 0 0 1px #c6ceda;border-radius:12px;padding:13px 14px}
 :root:not([data-theme=dark]) input:focus,:root:not([data-theme=dark]) select:focus,:root:not([data-theme=dark]) textarea:focus{box-shadow:inset 0 0 0 2px var(--accent)}
-:root:not([data-theme=dark]) input[type=checkbox]{border-color:#a8988c}
-:root:not([data-theme=dark]) .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e9dfd6;margin:18px 0}
-:root:not([data-theme=dark]) .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#6f625a;border-bottom:3px solid transparent;margin-bottom:-1px}
+:root:not([data-theme=dark]) input[type=checkbox]{border-color:#98a2b2}
+:root:not([data-theme=dark]) .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #dde2ea;margin:18px 0}
+:root:not([data-theme=dark]) .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#5d6779;border-bottom:3px solid transparent;margin-bottom:-1px}
 :root:not([data-theme=dark]) .tabs button.on{background:transparent;color:var(--accent);font-weight:700;box-shadow:none;border-bottom-color:var(--accent)}
-:root:not([data-theme=dark]) .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;color:#2b221d;padding:8px 16px}
+:root:not([data-theme=dark]) .chips button{background:#fff;box-shadow:inset 0 0 0 1px #c6ceda;color:#1b2333;padding:8px 16px}
 :root:not([data-theme=dark]) .chips button.on{background:var(--accent);color:#fff;box-shadow:none}
 :root:not([data-theme=dark]) .navbtn{border-radius:12px;padding:11px 12px;font-size:15px}
 :root:not([data-theme=dark]) .navbtn svg{color:var(--accent)}
-:root:not([data-theme=dark]) .navbtn:hover{background:#f6f0ea}
+:root:not([data-theme=dark]) .navbtn:hover{background:#eff2f7}
 :root:not([data-theme=dark]) .navbtn.on{background:var(--g-soft);color:var(--accent);font-weight:800}
-:root:not([data-theme=dark]) .pill[style*="--fill"]{color:#2b221d}
-:root:not([data-theme=dark]) .fab{background:var(--accent);box-shadow:0 6px 18px rgba(127,50,34,.28)}
-:root:not([data-theme=dark]) header.x{background:rgba(248,244,239,.97);border-bottom:1px solid #e9dfd6}
-:root:not([data-theme=dark]) #tabbar{background:#fff;border-top:1px solid #e9dfd6}
+:root:not([data-theme=dark]) .pill[style*="--fill"]{color:#1b2333}
+:root:not([data-theme=dark]) .fab{background:var(--accent);box-shadow:0 6px 18px rgba(24,40,72,.28)}
+:root:not([data-theme=dark]) header.x{background:rgba(245,247,250,.97);border-bottom:1px solid #dde2ea}
+:root:not([data-theme=dark]) #tabbar{background:#fff;border-top:1px solid #dde2ea}
 :root:not([data-theme=dark]) #posbox{background:#fff}
-@media(min-width:900px){:root:not([data-theme=dark]) body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e9dfd6}}
+@media(min-width:900px){:root:not([data-theme=dark]) body:not(.out) #drawer nav{background:#fff;border-right:1px solid #dde2ea}}
 :root:not([data-theme=dark]) #bgph{display:none!important}
-:root:not([data-theme=dark]) body.photo-on .setsec,:root:not([data-theme=dark]) body.photo-on .hero,:root:not([data-theme=dark]) body.photo-on main>h1,:root:not([data-theme=dark]) body.photo-on main>.sub,:root:not([data-theme=dark]) body.photo-on .dhead,:root:not([data-theme=dark]) body.photo-on .dhead .m,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) header.x *{color:#2b221d;text-shadow:none}
+:root:not([data-theme=dark]) body.photo-on .setsec,:root:not([data-theme=dark]) body.photo-on .hero,:root:not([data-theme=dark]) body.photo-on main>h1,:root:not([data-theme=dark]) body.photo-on main>.sub,:root:not([data-theme=dark]) body.photo-on .dhead,:root:not([data-theme=dark]) body.photo-on .dhead .m,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) header.x *{color:#1b2333;text-shadow:none}
 :root:not([data-theme=dark]) .fab svg,:root:not([data-theme=dark]) .fab svg *{color:#fff;stroke:#fff}
 :root:not([data-theme=dark]) .posbar h1{font-size:28px;margin:6px 0}
-:root:not([data-theme=dark]) .posbar a{color:#2b221d;text-decoration:underline}
+:root:not([data-theme=dark]) .posbar a{color:#1b2333;text-decoration:underline}
 }
 
 /* ---------- 왼쪽 사이드바 숨김·자동 숨김 (900px 이상 화면) ----------
@@ -471,18 +471,18 @@ body.out #bgph,body.out header{display:none!important}
 
 
 /* 직원 지시 버튼은 흰 바탕으로 두어 ＋ 버튼과 구분해요 */
-:root[data-theme=light] .fab.chat{background:#fff;box-shadow:0 0 0 1px #e9dfd6,0 6px 18px rgba(80,50,35,.16)}
+:root[data-theme=light] .fab.chat{background:#fff;box-shadow:0 0 0 1px #dde2ea,0 6px 18px rgba(24,40,72,.16)}
 :root[data-theme=light] .fab.chat svg,:root[data-theme=light] .fab.chat svg *{color:var(--accent);stroke:var(--accent)}
 
-/* 어두운 화면: 밝은 테라코타 버튼에는 진한 글씨, 배경 사진은 글라스에서만 */
-:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#2a1712}
-:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#2a1712!important}
+/* 어두운 화면: 밝은 하늘빛 버튼에는 진한 글씨, 배경 사진은 글라스에서만 */
+:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#0f1a30}
+:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#0f1a30!important}
 :root[data-theme=dark]:not([data-skin=glass]) #bgph{display:none!important}
 :root[data-theme=dark]:not([data-skin=glass]) #sidemode button.on{background:var(--fill)}
 :root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) .sun{color:#ff8a83}
 @media(prefers-color-scheme:dark){
-:root[data-theme=auto] body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#2a1712}
-:root[data-theme=auto] body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#2a1712!important}
+:root[data-theme=auto] body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#0f1a30}
+:root[data-theme=auto] body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#0f1a30!important}
 :root[data-theme=auto] #bgph{display:none!important}
 :root[data-theme=auto] #sidemode button.on{background:var(--fill)}
 :root[data-theme=auto] body:not(:has(#aih)) .sun{color:#ff8a83}
@@ -759,7 +759,7 @@ function applyTheme(){const g=isGlass();document.documentElement.dataset.skin=g?
 applyTheme();
 function setTheme(v){CFG.theme=v;saveCfg();applyTheme();render()}
 function setSkin(v){CFG.look=v;saveCfg();applyTheme();try{applyBg()}catch{}render()}
-const themeCard=()=>`<div class="card"><h3>화면 모드</h3><div class="body"><div class="m" style="margin-bottom:6px">스타일</div><div class="tabs">${[["linus","LINUS (기본)"],["glass","글라스 (겨울 숲)"]].map(([k,n])=>`<button class="${(isGlass()?"glass":"linus")===k?"on":""}" onclick="setSkin('${k}')">${n}</button>`).join("")}</div><div class="m sub">LINUS는 모든 화면이 같은 테라코타 색이에요. 글라스는 사진이 화면 전체에 깔리고 메뉴·카드가 반투명 유리로 떠요. 글라스를 쓰는 동안은 어두운 글자 배경이 고정이에요.</div><div class="m" style="margin:10px 0 6px">밝기 (LINUS 스타일)</div><div class="tabs">${[["auto","자동"],["light","라이트"],["dark","다크"]].map(([k,n])=>`<button class="${(CFG.theme||"light")===k?"on":""}" onclick="setTheme('${k}')">${n}</button>`).join("")}</div><div class="m sub" style="margin-bottom:0">자동은 기기의 라이트·다크 설정을 따라가요.</div></div></div>`;
+const themeCard=()=>`<div class="card"><h3>화면 모드</h3><div class="body"><div class="m" style="margin-bottom:6px">스타일</div><div class="tabs">${[["linus","LINUS (기본)"],["glass","글라스 (겨울 숲)"]].map(([k,n])=>`<button class="${(isGlass()?"glass":"linus")===k?"on":""}" onclick="setSkin('${k}')">${n}</button>`).join("")}</div><div class="m sub">LINUS는 모든 화면이 같은 네이비 색이에요. 글라스는 사진이 화면 전체에 깔리고 메뉴·카드가 반투명 유리로 떠요. 글라스를 쓰는 동안은 어두운 글자 배경이 고정이에요.</div><div class="m" style="margin:10px 0 6px">밝기 (LINUS 스타일)</div><div class="tabs">${[["auto","자동"],["light","라이트"],["dark","다크"]].map(([k,n])=>`<button class="${(CFG.theme||"light")===k?"on":""}" onclick="setTheme('${k}')">${n}</button>`).join("")}</div><div class="m sub" style="margin-bottom:0">자동은 기기의 라이트·다크 설정을 따라가요.</div></div></div>`;
 const setSync=t=>{const e=$("#sync");if(e)e.textContent=t};
 const gh=(path,opt={})=>fetch("https://api.github.com"+path,{...opt,headers:{Authorization:"Bearer "+CFG.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}});
 const LISTS=["contents","tasks","stock","sop","revenue","expenses","msgs","events","inv","invreq","invlog","proto","protorun","pushsubs","ledger","ledtrash","prices","dday","todo"];
@@ -932,7 +932,7 @@ function ledExportCard(){
   const m=ledM||today().slice(0,7),names=ledSellers();
   return `<div class="card"><h3>📤 장부 내보내기 (CSV)</h3><div class="body"><div class="m sub">장부를 엑셀로 열 수 있는 파일로 내려받아요. 고객 이름·연락처·주소가 들어가니 다른 사람과 공유하지 마세요.</div>
   <div class="form" style="border:0;padding:0;margin-top:8px"><div class="filters"><label class="m">월<input type="month" value="${esc(m)}" onchange="ledM=this.value||ledM;render(true)"></label><label class="m">판매자<select onchange="ledSel=this.value;render(true)" style="padding:10px;border-radius:10px"><option value="">전체</option>${names.map(n=>`<option ${ledSel===n?"selected":""}>${esc(n)}</option>`).join("")}${D.ledger.some(x=>!(x.seller||"").trim())?`<option ${ledSel==="미지정"?"selected":""}>미지정</option>`:""}</select></label></div>
-  <div class="row" style="gap:6px;margin:4px 0"><span class="m">분석 CSV 범위</span><button type="button" class="pill" style="${ledAllScope?"background:rgba(0,0,0,.08)":"background:#c8553d;color:#fff"}" onclick="ledAllScope=0;render(true)">${m.slice(5)}월</button><button type="button" class="pill" style="${ledAllScope?"background:#c8553d;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledAllScope=1;render(true)">전체 기간</button></div>
+  <div class="row" style="gap:6px;margin:4px 0"><span class="m">분석 CSV 범위</span><button type="button" class="pill" style="${ledAllScope?"background:rgba(0,0,0,.08)":"background:#3a5a98;color:#fff"}" onclick="ledAllScope=0;render(true)">${m.slice(5)}월</button><button type="button" class="pill" style="${ledAllScope?"background:#3a5a98;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledAllScope=1;render(true)">전체 기간</button></div>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" onclick="ledCsv()">장부 CSV (${m.slice(5)}월 판매 기록)</button><button class="btn" onclick="ledPayCsv()">회계 CSV (${m.slice(5)}월 결제 원장)</button><button class="btn" onclick="ledAnalysisCsv()">분석 CSV</button></div>
   <div class="m sub" style="margin-top:6px">장부 CSV: 선택한 월의 판매 기록(고객·제품·할인·결제 요약) · 회계 CSV: 선택한 월의 결제 원장 · 분석 CSV: 판매자·할인·상품 분석 표 전체(위 범위 적용). 판매자를 고르면 세 파일 모두 그 판매자만 담아요.</div></div></div></div>`;
 }
@@ -1033,7 +1033,7 @@ function applyBg(){
     img.style.filter="";img.style.opacity=1;el.classList.add("show");document.body.classList.toggle("photo-on",!!me());dim.style.background=page==="home"?"rgba(10,6,4,.08)":"rgba(14,9,6,.46)";return; /* 홈 밖에서는 글자가 잘 읽히게 사진을 더 어둡게 */
   }
   const show=!me()||c.scope==="all"||page==="home"||page==="settings"||G;
-  const none=c.sel==="none"&&!G,solid=c.sel==="color"&&!G,col=/^#[0-9a-f]{6}$/i.test(c.color||"")?c.color:"#c8553d";
+  const none=c.sel==="none"&&!G,solid=c.sel==="color"&&!G,col=/^#[0-9a-f]{6}$/i.test(c.color||"")?c.color:"#3a5a98";
   const show2=show&&!none;
   if(solid){const k="c:"+col;if(img.dataset.k!==k){img.innerHTML="";img.style.backgroundImage="";img.style.background=`linear-gradient(160deg,${col},${bgShade(col,-.35)})`;img.dataset.k=k}}
   else if(!none){
@@ -1078,7 +1078,7 @@ const bgCard=()=>{const c=bgDef(),a=bgItems();return `<div class="card"><h3>🖼
   <div class="form" style="border:0;padding:0;background:none;box-shadow:none"><input id="bgc" placeholder="나라·장소 (예: 일본 교토) — 이번에 올리는 사진에 붙어요"><input id="bgf" type="file" accept="image/*" multiple onchange="bgUpload(this)"></div>
   <div class="bgthumbs"><button class="bgt auto ${c.sel==="none"?"on":""}" onclick="bgSel('none')">배경 없음<br>(기본 색)</button><button class="bgt auto ${c.sel==="auto"?"on":""}" onclick="bgSel('auto')">자동<br>(매일 바뀜)</button>${a.map(x=>`<button class="bgt ${c.sel===x.id?"on":""}" style="${x.sample?"":`background-image:url(${bgUrl(x)})`}" onclick="bgSel('${sid(x.id)}')">${esc(x.country||x.name)}${x.sample?"":`<i onclick="event.stopPropagation();bgDelete('${sid(x.id)}')" aria-label="삭제">✕</i>`}</button>`).join("")}</div>
   <div class="m" style="margin:8px 0 4px">단색 배경</div>
-  <div class="chips">${BG_COLORS.map(([n,h])=>`<button class="${c.sel==="color"&&(c.color||"").toLowerCase()===h?"on":""}" onclick="bgSolid('${h}')"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${h};margin-right:6px;vertical-align:-1px"></i>${n}</button>`).join("")}<label class="pill" style="background:var(--g);cursor:pointer">직접 고르기<input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color||"")?c.color:"#c8553d")}" onchange="bgSolid(this.value)" style="width:0;height:0;padding:0;border:0;opacity:0;position:absolute"></label></div>
+  <div class="chips">${BG_COLORS.map(([n,h])=>`<button class="${c.sel==="color"&&(c.color||"").toLowerCase()===h?"on":""}" onclick="bgSolid('${h}')"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${h};margin-right:6px;vertical-align:-1px"></i>${n}</button>`).join("")}<label class="pill" style="background:var(--g);cursor:pointer">직접 고르기<input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color||"")?c.color:"#3a5a98")}" onchange="bgSolid(this.value)" style="width:0;height:0;padding:0;border:0;opacity:0;position:absolute"></label></div>
   <div class="rng"><span>어둡기</span><input type="range" min="0" max="85" value="${c.dim}" oninput="bgSet('dim',+this.value);this.nextElementSibling.textContent=this.value">${"<b>"+c.dim+"</b>"}</div>
   <div class="rng"><span>흐림</span><input type="range" min="0" max="20" value="${c.blur}" oninput="bgSet('blur',+this.value);this.nextElementSibling.textContent=this.value">${"<b>"+c.blur+"</b>"}</div>
   <select onchange="bgSet('scope',this.value)"><option value="home" ${c.scope==="home"?"selected":""}>배경 사진: 홈 화면에만</option><option value="all" ${c.scope==="all"?"selected":""}>배경 사진: 모든 화면에</option></select>
@@ -1407,7 +1407,7 @@ function ledAgg(rows){
 function ledPickSeller(i){const n=i<0?"":ledSellersAll()[i];ledSel=ledSel===n?"":n;render()}
 const ledSellersAll=()=>{const l=ledSellers();return D.ledger.some(x=>!(x.seller||"").trim())?[...l,"미지정"]:l};
 const ledGrid="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;align-items:center;font-size:13px;padding:8px 6px;border-top:.5px solid var(--sep)";
-const ledAggRow=(label,a,on,click)=>`<div class="lagg" style="${ledGrid}${on?";background:rgba(200,85,61,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
+const ledAggRow=(label,a,on,click)=>`<div class="lagg" style="${ledGrid}${on?";background:rgba(58,90,152,.14);border-radius:8px":""}${click?";cursor:pointer":""}" ${click?`onclick="${click}"`:""}><b>${label}</b><span>${a.n}건</span><span>${won(a.P)}</span><span>${a.disc}%</span><b style="${a.net<0?"color:var(--red)":""}">${ledSigned(a.net)}</b><span>${a.rate}%</span></div>`;
 const ledAggHead=first=>`<div class="m lagg" style="display:grid;grid-template-columns:1.1fr .55fr 1.3fr .8fr 1.3fr .8fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>${first}</span><span>건수</span><span>판매가</span><span>평균 할인</span><span>이익금</span><span>이익률</span></div>`;
 const ledMatch=x=>!ledSel||ledSl(x)===ledSel;
 /* 검색: 고객 이름·전화번호(숫자만 3자리 이상이면 뒷자리도)·주소·제품명·코드·분류·비고·판매자·날짜를 모두 찾아요. 단어를 띄우면 모두 들어간 기록만 나와요 */
@@ -1455,7 +1455,7 @@ function ledGoalBy(v){if(!isAdmin())return;D.set.ledGoalBy=v==="net"?"net":"real
 function ledGoalCard(monthAll,mo){
   const names=ledSellers(),by=D.set.ledGoalBy==="net"?"net":"real",lab=by==="net"?"이익금":"할인 후 판매액";
   if(!names.length)return"";
-  const bar=p=>`<div style="height:8px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin:4px 0"><div style="height:100%;width:${Math.min(100,Math.max(0,p))}%;background:var(--ac,#c8553d)"></div></div>`;
+  const bar=p=>`<div style="height:8px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin:4px 0"><div style="height:100%;width:${Math.min(100,Math.max(0,p))}%;background:var(--ac,#3a5a98)"></div></div>`;
   const rows=names.map((n,i)=>{
     const a=ledAgg(monthAll.filter(x=>ledSl(x)===n)),v=by==="net"?a.net:a.real,gg=ledGoalOf(n,ledM||today().slice(0,7)),g=gg.v,p=g>0?Math.round(v/g*1000)/10:0;
     return `<div style="padding:10px 6px;border-top:.5px solid var(--sep)"><div class="row" style="gap:8px;flex-wrap:wrap"><b class="grow">${esc(n)}</b>${isAdmin()?`<label class="m" style="display:flex;align-items:center;gap:6px">${mo}월 목표(원)<input type="number" min="0" inputmode="numeric" value="${g||""}" placeholder="미설정" style="width:120px" onchange="ledGoalSet(${i},this.value)"></label><button class="pill" style="background:var(--g)" onclick="ledGoalDefault(${i})" title="이 금액을 매달 기본 목표로">매달 기본으로</button>`:`<span class="m">목표 ${g?won(g):"미설정"}</span>`}</div>
@@ -1475,7 +1475,7 @@ function ledSlope(rows){
   const sxx=pts.reduce((a,p)=>a+(p[0]-mx)**2,0);if(sxx<1)return null;
   return Math.round(pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/sxx*100)/100;
 }
-function ledScopeBar(mo){return `<div class="row" style="gap:6px;padding:0 6px 6px"><button class="pill" style="${ledAllScope?"background:rgba(0,0,0,.08)":"background:#c8553d;color:#fff"}" onclick="ledScope(0)">${mo}월</button><button class="pill" style="${ledAllScope?"background:#c8553d;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledScope(1)">전체 기간</button><span class="m">${ledSel?esc(ledSel)+" 기준":"전체 판매자"}</span></div>`}
+function ledScopeBar(mo){return `<div class="row" style="gap:6px;padding:0 6px 6px"><button class="pill" style="${ledAllScope?"background:rgba(0,0,0,.08)":"background:#3a5a98;color:#fff"}" onclick="ledScope(0)">${mo}월</button><button class="pill" style="${ledAllScope?"background:#3a5a98;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledScope(1)">전체 기간</button><span class="m">${ledSel?esc(ledSel)+" 기준":"전체 판매자"}</span></div>`}
 function ledBinCards(m,mo,part){
   const rows=ledScopeRows(m);if(!rows.length)return"";
   const tog="";
@@ -1529,7 +1529,7 @@ function ledCatTrend(){
 function ledCatTrendCard(){
   const t=ledCatTrend();if(!t.months.length)return"";
   const g=`display:grid;grid-template-columns:.8fr ${t.cols.map(()=>"1fr").join(" ")} 1.2fr;gap:4px;align-items:center;font-size:13px;padding:8px 6px;border-top:.5px solid var(--sep)`;
-  const nm=c=>esc(c.length>6?c.slice(0,6)+"…":c),colors=["#c8553d","#e0a458","#7a9e7e","#aaa"];
+  const nm=c=>esc(c.length>6?c.slice(0,6)+"…":c),colors=["#3a5a98","#e0a458","#7a9e7e","#aaa"];
   const bar=r=>r.P>0?`<div style="grid-column:1/-1;display:flex;height:6px;border-radius:4px;overflow:hidden;background:rgba(0,0,0,.06)">${r.cells.map((c,i)=>`<div style="width:${c.sh}%;background:${colors[i%4]}"></div>`).join("")}</div>`:"";
   return `<div class="card"><h3>월별 제품 분류 비중 <span class="m sub" style="margin:0">판매가 합계 중 분류별 몫</span></h3><div class="body" style="padding:6px 4px"><div class="row" style="gap:10px;padding:0 6px 6px;flex-wrap:wrap">${t.cols.map((c,i)=>`<span class="m"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${colors[i%4]};margin-right:4px"></span>${esc(c)}</span>`).join("")}<span class="m">${ledSel?esc(ledSel)+" 기준":"전체 판매자"}</span></div>
   <div class="m" style="display:grid;grid-template-columns:.8fr ${t.cols.map(()=>"1fr").join(" ")} 1.2fr;gap:4px;padding:0 6px 4px;font-size:12px"><span>월</span>${t.cols.map(c=>`<span>${nm(c)}</span>`).join("")}<span>판매가 합계</span></div>
@@ -1648,12 +1648,12 @@ function ledModelTrendData(kind,months){
 }
 function ledModelTrendCard(cur){
   const end=(ledM||cur),months=ledMonthsBack(end,6),kind=ledTrendKind,d=ledModelTrendData(kind,months);
-  const seg=(k,t)=>`<button type="button" class="pill" style="${kind===k?"background:#c8553d;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledTrendSet('${k}')">${t}</button>`;
+  const seg=(k,t)=>`<button type="button" class="pill" style="${kind===k?"background:#3a5a98;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="ledTrendSet('${k}')">${t}</button>`;
   const head=`<div class="row" style="gap:6px;padding:0 6px 6px;flex-wrap:wrap">${seg("mt","매트리스")}${seg("fr","프레임")}<span class="m">${ledSel?esc(ledSel)+" 기준":"전체 판매자"} · 최근 6개월(${months[0].slice(2).replace("-",".")}~${months[5].slice(2).replace("-",".")})</span></div>`;
   if(!d.rows.length)return `<div class="card"><h3>월별 모델 판매 추이</h3><div class="body" style="padding:6px 4px">${head}<div class="m" style="padding:6px">이 기간에 읽을 수 있는 ${kind==="mt"?"매트리스":"프레임"} 판매가 없어요.</div></div></div>`;
   const key="trend"+kind,open=!!ledSalesOpen[key],list=open?d.rows:d.rows.slice(0,8),max=Math.max(1,...d.rows.flatMap(o=>months.map(m=>o.by[m]||0)));
   const g=`display:grid;grid-template-columns:1.5fr repeat(6,.5fr) .6fr;gap:3px;align-items:center;font-size:12px;padding:7px 6px;border-top:.5px solid var(--sep)`;
-  const cell=q=>`<span style="text-align:center;border-radius:6px;padding:3px 0;${q?`background:rgba(200,85,61,${Math.round(Math.min(.55,.12+q/max*.43)*100)/100})`:"color:#bbb"}">${q||"·"}</span>`;
+  const cell=q=>`<span style="text-align:center;border-radius:6px;padding:3px 0;${q?`background:rgba(58,90,152,${Math.round(Math.min(.55,.12+q/max*.43)*100)/100})`:"color:#bbb"}">${q||"·"}</span>`;
   const last=months[5],prev=months[4];
   return `<div class="card"><h3>월별 모델 판매 추이 <span class="m sub" style="margin:0">달별 판매 수량(개)</span></h3><div class="body" style="padding:6px 4px">${head}
   <div class="m" style="display:grid;grid-template-columns:1.5fr repeat(6,.5fr) .6fr;gap:3px;padding:0 6px 4px;font-size:11px"><span>모델</span>${months.map(m=>`<span style="text-align:center">${m.slice(5)}월</span>`).join("")}<span style="text-align:center">합계</span></div>
@@ -1819,7 +1819,7 @@ function ledPayCards(m,mo,monthAll){
   const ms=[...new Set(ent.map(e=>String(e.date||"").slice(0,7)).filter(Boolean))].sort().reverse().slice(0,12);
   const g6="display:grid;grid-template-columns:.8fr 1.1fr 1fr 1fr 1fr 1fr;gap:4px;align-items:center;font-size:12px;padding:7px 6px;border-top:.5px solid var(--sep)";
   const trend=ms.length?`<div class="card"><h3>월별 수금 추이 <span class="m sub" style="margin:0">결제일 기준 · 최근 12개월</span></h3><div class="body" style="padding:6px 4px"><div class="m" style="display:grid;grid-template-columns:.8fr 1.1fr 1fr 1fr 1fr 1fr;gap:4px;padding:0 6px 4px;font-size:11px"><span>월</span><span>순수금</span><span>카드</span><span>현금·영수증</span><span>계좌·기타</span><span>취소·환불</span></div>
-  ${ms.map(k=>{const a=ent.filter(e=>String(e.date).startsWith(k)),t=tot(a),c=tot(a.filter(e=>e.method==="카드")).net,h=tot(a.filter(e=>e.method==="현금"||e.method==="현금영수증")).net,o=tot(a.filter(e=>e.method==="계좌이체"||e.method==="기타")).net;return `<div style="${g6}${k===m?";background:rgba(200,85,61,.14);border-radius:8px":""}"><b>${k.slice(2).replace("-",".")}</b><b>${ledSigned(t.net)}</b><span>${ledSigned(c)}</span><span>${ledSigned(h)}</span><span>${ledSigned(o)}</span><span style="${t.O?"color:var(--red)":""}">${t.O?"−"+won(t.O):"–"}</span></div>`}).join("")}</div></div>`:"";
+  ${ms.map(k=>{const a=ent.filter(e=>String(e.date).startsWith(k)),t=tot(a),c=tot(a.filter(e=>e.method==="카드")).net,h=tot(a.filter(e=>e.method==="현금"||e.method==="현금영수증")).net,o=tot(a.filter(e=>e.method==="계좌이체"||e.method==="기타")).net;return `<div style="${g6}${k===m?";background:rgba(58,90,152,.14);border-radius:8px":""}"><b>${k.slice(2).replace("-",".")}</b><b>${ledSigned(t.net)}</b><span>${ledSigned(c)}</span><span>${ledSigned(h)}</span><span>${ledSigned(o)}</span><span style="${t.O?"color:var(--red)":""}">${t.O?"−"+won(t.O):"–"}</span></div>`}).join("")}</div></div>`:"";
   const book=inM.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||0);
   const ledg=`<div class="card"><h3>${mo}월 결제 원장 <span class="m sub" style="margin:0">회계 장부 · 날짜순</span></h3><div class="body">${book.map(e=>`<div class="row" style="gap:8px;padding:7px 0;border-top:.5px solid var(--sep)"><div class="grow"><div class="t" style="font-size:14px">${esc(String(e.date).slice(5))} · ${esc(e.kind)} · ${esc(e.method)}</div><div class="m">${esc(e.x.cname||"(고객 미입력)")} · ${esc(e.x.item||"(제품 미입력)")}</div></div><b style="${e.kind==="취소"?"color:var(--red)":""}">${e.kind==="취소"?"−":"+"}${won(amt(e))}</b><button class="icon" style="width:30px;height:30px" onclick="ledOpen('${e.x.id}')" aria-label="기록 열기">✎</button></div>`).join("")||'<div class="m">이 달 결제 내역이 없어요.</div>'}</div></div>`;
   const dn=ledDueCfg(),ps=D.set.push&&D.set.push.pub,subN=(D.pushsubs||[]).filter(s=>s&&s.name==="관리자").length;
@@ -1859,7 +1859,7 @@ function llHtml(){
 function llTotal(){llSync();return LL.reduce((a,l)=>a+(+l.price||0)*Math.max(1,Math.round(+l.qty||1)),0)}
 function llBundleHtml(){
   const P=llTotal(),on=LLB.on,fin=+LLB.final>0?Math.round(+LLB.final):(P&&+LLB.disc>0?P-Math.round(P*Math.min(100,+LLB.disc)/100):""),rate=+LLB.final>0&&P>0?Math.round((P-Math.round(+LLB.final))/P*10000)/100:LLB.disc;
-  const seg=(v,t)=>`<button type="button" class="pill" style="${(on?1:0)===v?"background:#c8553d;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="llBundle(${v})">${t}</button>`;
+  const seg=(v,t)=>`<button type="button" class="pill" style="${(on?1:0)===v?"background:#3a5a98;color:#fff":"background:rgba(0,0,0,.08)"}" onclick="llBundle(${v})">${t}</button>`;
   return `<div class="m" style="margin-top:8px"><b>할인 방식</b></div><div class="row" style="gap:6px;margin:4px 0">${seg(0,"제품별 할인")}${seg(1,"합산 할인 (묶음)")}</div>
   ${on?`<div class="card" style="margin:6px 0;box-shadow:none;border:1px solid var(--sep)"><div class="body" style="padding:10px"><div class="m sub" style="margin-bottom:6px">제품을 한꺼번에 사실 때, 위 판매가 합계(${won(P)})에 할인을 한 번에 적용해요. 할인율을 넣거나 묶음 최종 판매액을 넣으면 나머지가 자동 계산돼요.</div>
   <div class="filters"><label class="m">합산 할인율 (%)<input id="llbd" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${esc(rate)}" oninput="llBDisc(this.value)"></label><label class="m">묶음 최종 판매액 (원)<input id="llbf" type="number" min="0" inputmode="numeric" value="${esc(fin)}" oninput="llBFinal(this.value)"></label></div></div></div>`:""}`;
@@ -3562,7 +3562,7 @@ views.proto=()=>{
 (function invMigrate(){
   try{D.stock.forEach(s=>{const id="s-"+s.id;if(!D.inv.some(x=>x.id===id)&&!D.del[id])D.inv.push({id,name:s.name,cat:"가구",qty:+s.qty||0,unit:"개",min:+s.min||0,loc:"",memo:""})})}catch{}
 })();
-const INV_ST=[["요청","#a8660c"],["주문","#566688"],["입고","#4f7f62"],["반려","#7f7167"]];
+const INV_ST=[["요청","#a8660c"],["주문","#566688"],["입고","#4f7f62"],["반려","#677184"]];
 /* 에이스침대 매장 재고: 프레임 · 매트리스 · 기타 가구 · 사은품 (분류는 4개로 고정) */
 const INV_TABS=[["frame","프레임"],["mat","매트리스"],["furn","기타 가구"],["gift","사은품"]];
 const invCatOf=x=>{const c=String(x.cat||"");return /사은|증정/.test(c)?"사은품":/프레임|침대틀/.test(c)?"프레임":/매트리스|메트리스/.test(c)?"매트리스":/^기타 가구$/.test(c)?"기타 가구":"기타 가구"};
@@ -3697,10 +3697,11 @@ views.inventory=()=>{
 /* ---------- 브랜드 디자인 (포인트 색 · 제목 글꼴) ----------
    선택값은 D.set.brand 에 저장돼 클라우드 동기화로 모든 기기에 같이 적용돼요.
    기본값(블루)이면 아무것도 덮어쓰지 않고, 다크 모드에서는 자동으로 조금 밝게 보정해요. */
-const BRAND_DEFAULT="#c8553d";
-const BRAND_PRESETS=[["테라코타(기본)","#c8553d"],["블루","#007aff"],["그린","#1f7a52"],["인디고","#5856d6"],["로즈","#d6457a"],["슬레이트","#475569"]];
-const brandNow=()=>({c:(D.set.brand&&D.set.brand.c)||BRAND_DEFAULT,h:(D.set.brand&&D.set.brand.h)||"sans"});
-const hex2rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h));if(!m)return[200,85,61];const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]};
+const BRAND_DEFAULT="#3a5a98";
+const BRAND_OLD="#c8553d"; /* 예전 기본색을 저장해 둔 곳도 새 기본색으로 보여요 */
+const BRAND_PRESETS=[["네이비(기본)","#3a5a98"],["테라코타","#b85a3e"],["블루","#007aff"],["그린","#1f7a52"],["인디고","#5856d6"],["로즈","#d6457a"],["슬레이트","#475569"]];
+const brandNow=()=>({c:(D.set.brand&&D.set.brand.c&&D.set.brand.c.toLowerCase()!==BRAND_OLD&&D.set.brand.c)||BRAND_DEFAULT,h:(D.set.brand&&D.set.brand.h)||"sans"});
+const hex2rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h));if(!m)return[58,90,152];const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]};
 const rgb2hex=a=>"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
 const lumOf=rgb=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(rgb[0])+.7152*f(rgb[1])+.0722*f(rgb[2])};
 const isDarkNow=()=>{const t=CFG.theme||"light";return t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)};
@@ -3901,9 +3902,9 @@ function homeToday(){
 
 /* ---------- 일정표 (월간 달력 · 날짜별 일정 · 컨텐츠/업무 마감 겹쳐 보기) ----------
    일정은 D.events 에 저장되고 기존 클라우드 동기화로 항목 단위로 합쳐져요. */
-const SCH_CATS=[["event","일정","#3b7a70"],["meet","회의","#7d5a86"],["consult","고객상담","#566688"],["delivery","제품배송","#b4472f"],["shoot","촬영·여행","#a8660c"],["pub","발행","#5f7d5c"],["leave","휴가","#a8506a"]];
+const SCH_CATS=[["event","일정","#3b7a70"],["meet","회의","#7d5a86"],["consult","고객상담","#2f7f93"],["delivery","제품배송","#b0603f"],["shoot","촬영·여행","#a8660c"],["pub","발행","#5f7d5c"],["leave","휴가","#a8506a"]];
 const schCat=k=>SCH_CATS.find(c=>c[0]===k)||SCH_CATS[0];
-const SCH_PAL=["#3b7a70","#566688","#7d5a86","#a8506a","#b3202c","#a8660c","#c99a2e","#5f7d5c","#4a8a94","#8a5a3c","#94867b","#2b221d"];
+const SCH_PAL=["#3b7a70","#2f7f93","#7d5a86","#a8506a","#b3202c","#a8660c","#c99a2e","#5f7d5c","#4a8a94","#8a5a3c","#7d8798","#1b2333"];
 /* 예전에 고른 원색은 저장값을 그대로 두고, 보일 때만 LINUS 색으로 바꿔요 */
 const SCH_OLD=["#007aff","#5856d6","#af52de","#ff2d55","#ff3b30","#ff9500","#ffcc00","#34c759","#30b0c7","#a2845e","#8e8e93","#1c1c1e"],schHue=c=>{const i=SCH_OLD.indexOf(String(c||"").toLowerCase());return i<0?c:SCH_PAL[i]};
 const evColor=e=>/^#[0-9a-f]{6}$/i.test(e.color||"")?schHue(e.color):schCat(e.cat)[2];
@@ -4098,12 +4099,12 @@ const ddUpEvents=()=>{const t=today(),end=addDays(60);return D.events.filter(e=>
 /* 위젯 화면·아이콘 숫자에 쓸 목록: 고정한 디데이 → 없으면 다가오는 일정 */
 function ddWidgetItems(){
   const pins=ddList().filter(o=>o.x.pin&&o.i.n>=0||o.x.pin&&o.x.type==="since");
-  if(pins.length)return pins.slice(0,4).map(o=>({title:o.x.title,color:o.x.color||"#c8553d",label:o.i.label,sub:o.i.sub}));
+  if(pins.length)return pins.slice(0,4).map(o=>({title:o.x.title,color:o.x.color||"#3a5a98",label:o.i.label,sub:o.i.sub}));
   return ddUpEvents().slice(0,3).map(e=>{const i=ddInfo({date:e.date,type:"to"});return{title:e.title,color:evColor(e),label:i.label,sub:ddFmt(e.date)}});
 }
-let ddEdit="",ddColor="#c8553d",ddNew=false;
-function ddNewOpen(){ddEdit="";ddNew=true;ddColor="#c8553d";render()}
-function ddEditOpen(id){const x=D.dday.find(y=>y.id===id);if(!x)return;ddEdit=id;ddNew=true;ddColor=x.color||"#c8553d";render()}
+let ddEdit="",ddColor="#3a5a98",ddNew=false;
+function ddNewOpen(){ddEdit="";ddNew=true;ddColor="#3a5a98";render()}
+function ddEditOpen(id){const x=D.dday.find(y=>y.id===id);if(!x)return;ddEdit=id;ddNew=true;ddColor=x.color||"#3a5a98";render()}
 function ddCancel(){ddEdit="";ddNew=false;render()}
 function ddSetColor(c){ddColor=c;const b=$("#ddCol");if(b)b.value=c;document.querySelectorAll(".ddsw").forEach(e=>e.style.outline=e.dataset.c===c?"3px solid var(--tx)":"none")}
 function ddSave(){
@@ -4156,10 +4157,10 @@ views.dday=()=>{
     <label class="m" style="display:flex;gap:6px;align-items:center"><input id="ddY" type="checkbox" style="width:auto" ${ed&&ed.yearly?"checked":""}> 매년 반복 (생일·기념일)</label>
     <div class="m">색상</div><input type="hidden" id="ddCol" value="${esc(ddColor)}"><div class="row" style="gap:8px;flex-wrap:wrap">${SCH_PAL.map(c=>`<button type="button" class="ddsw" data-c="${c}" aria-label="색 ${c}" onclick="ddSetColor('${c}')" style="width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:${c};padding:0;outline:${c===ddColor?"3px solid var(--tx)":"none"}"></button>`).join("")}</div>
     <div class="row" style="gap:8px"><button class="btn grow" onclick="ddSave()">${ed?"저장":"추가"}</button><button class="btn ghost" onclick="ddCancel()">취소</button></div></div>`:"";
-  const row=o=>`<div class="ddrow"><i class="bar" style="background:${o.x.color||"#c8553d"}"></i><div class="grow" style="min-width:0"><div class="t" style="font-weight:600">${esc(o.x.title)}</div><div class="m">${esc(o.i.sub)}</div></div><div class="dn" style="color:${o.x.color||"#c8553d"}">${esc(o.i.label)}</div><button class="icon" title="위젯·아이콘에 고정" aria-label="고정" onclick="ddPin('${o.x.id}')" style="${o.x.pin?"color:#ff9500":""}">${o.x.pin?"★":"☆"}</button><button class="icon" aria-label="수정" onclick="ddEditOpen('${o.x.id}')">✎</button><button class="icon del" aria-label="삭제" onclick="ddDel('${o.x.id}')">✕</button></div>`;
+  const row=o=>`<div class="ddrow"><i class="bar" style="background:${o.x.color||"#3a5a98"}"></i><div class="grow" style="min-width:0"><div class="t" style="font-weight:600">${esc(o.x.title)}</div><div class="m">${esc(o.i.sub)}</div></div><div class="dn" style="color:${o.x.color||"#3a5a98"}">${esc(o.i.label)}</div><button class="icon" title="위젯·아이콘에 고정" aria-label="고정" onclick="ddPin('${o.x.id}')" style="${o.x.pin?"color:#ff9500":""}">${o.x.pin?"★":"☆"}</button><button class="icon" aria-label="수정" onclick="ddEditOpen('${o.x.id}')">✎</button><button class="icon del" aria-label="삭제" onclick="ddDel('${o.x.id}')">✕</button></div>`;
   const pins=list.filter(o=>o.x.pin).slice(0,2);
   return `<h1>디데이</h1><div class="sub">중요한 날까지 며칠 남았는지 한눈에 봐요. ★ 로 고정하면 홈 화면 위젯 화면과 앱 아이콘 숫자에 나와요</div>
-  ${pins.map(o=>ddCard(o.i.label,o.x.title,o.i.sub,o.x.color||"#c8553d")).join("")}
+  ${pins.map(o=>ddCard(o.i.label,o.x.title,o.i.sub,o.x.color||"#3a5a98")).join("")}
   <div class="card"><h3>내 디데이 <button class="pill" style="background:var(--make);float:right" onclick="ddNewOpen()">＋ 추가</button></h3><div class="body">${list.map(row).join("")||'<div class="empty">아직 없어요. ＋ 추가로 첫 디데이를 만들어 보세요</div>'}${form}</div></div>
   <div class="card"><h3>다가오는 일정 <span class="m sub" style="margin:0">일정표에서 자동</span></h3><div class="body">${ev.map(e=>{const i=ddInfo({date:e.date,type:"to"});return `<div class="ddrow"><i class="bar" style="background:${evColor(e)}"></i><div class="grow" style="min-width:0"><div class="t" style="font-weight:600">${esc(e.title)}</div><div class="m">${esc(ddFmt(e.date))}${e.time?" "+esc(e.time):""}</div></div><div class="dn" style="color:${evColor(e)}">${esc(i.label)}</div><button class="pill" style="background:var(--g)" onclick="ddFromEv('${e.id}')">디데이로</button></div>`}).join("")||'<div class="empty">60일 안에 일정이 없어요</div>'}</div></div>
   <div class="card"><h3>📱 스마트폰에서 위젯처럼 쓰기</h3><div class="body"><div class="m" style="line-height:1.6">웹앱은 진짜 위젯을 만들 수 없어서 두 가지로 대신해요.<br>① <b>위젯 화면</b>: 큰 숫자만 보여 주는 전용 화면이에요. 열어 둔 채 <b>홈 화면에 추가</b>(아이폰: 공유 → 홈 화면에 추가 / 안드로이드: ⋮ → 홈 화면에 추가)하면 아이콘을 눌러 바로 볼 수 있어요.<br>② <b>앱 아이콘 숫자</b>: 홈 화면에 추가한 앱 아이콘에 가장 가까운 고정 디데이의 남은 날(99일 이내)을 숫자로 띄워요. <span class="m sub">(지원하는 기기·설정에서만 보여요. 아이폰은 알림 권한이 필요해요)</span></div>
