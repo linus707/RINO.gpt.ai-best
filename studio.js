@@ -86,7 +86,9 @@ function fit(ctx,text,font,maxW,maxLines,px,min){
   for(let s=px;s>=min;s-=2){ctx.font=font(s);const ls=wrap(ctx,text,maxW);if(ls.length<=maxLines)return{px:s,lines:ls,over:false}}
   ctx.font=font(min);const ls=wrap(ctx,text,maxW);return{px:min,lines:ls.slice(0,maxLines),over:true}
 }
-function cover(ctx,img,w,h){const r=Math.max(w/img.width,h/img.height),iw=img.width*r,ih=img.height*r;ctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
+/* 사진을 칸에 꽉 채워요. 위치(px·py 0~1)와 확대(pz 1~3)는 장마다 따로 기억해요 */
+let PIC=null;
+function cover(ctx,img,w,h,sl){const f=sl||{},r=Math.max(w/img.width,h/img.height)*(f.pz||1),iw=img.width*r,ih=img.height*r,m=ctx.getTransform();ctx.drawImage(img,(w-iw)*(f.px??.5),(h-ih)*(f.py??.5),iw,ih);PIC={x:m.e,y:m.f,w,h,iw,ih}}
 function glow(ctx,x,y,r,rgb,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function archPath(ctx,x,y,w,h){const r=w/2;ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,0);ctx.lineTo(x+w,y+h);ctx.closePath()}
 function grain(ctx,w,h,R,n,rgb,a){for(let i=0;i<n;i++){const x=R()*w,y=R()*h;ctx.fillStyle=`rgba(${rgb},${a*R()})`;ctx.fillRect(x,y,1+R()*2,1+R()*2)}}
@@ -159,7 +161,7 @@ function magPaint(ctx,w,h,sl,o){
   const setLS=px=>{try{ctx.letterSpacing=px+"px"}catch{}},sf=(s,wt)=>`${wt} ${s}px ${SR}`,ss=(s,wt)=>`${wt} ${s}px ${SF}`;
   ctx.textBaseline="alphabetic";
   const fill=(c,x=0,y=0,ww=w,hh=h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,ww,hh)};
-  const pic=(x,y,ww,hh)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,ww,hh);ctx.clip();ctx.translate(x,y);if(photo)cover(ctx,photo,ww,hh);else(SCENE[o.sc]||SCENE.room)(ctx,ww,hh,R);ctx.restore()};
+  const pic=(x,y,ww,hh)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,ww,hh);ctx.clip();ctx.translate(x,y);if(photo)cover(ctx,photo,ww,hh,sl);else(SCENE[o.sc]||SCENE.room)(ctx,ww,hh,R);ctx.restore()};
   const foot=(x,y,c,al="left")=>{ctx.textAlign=al;ctx.font=ss(28,700);setLS(1.5);ctx.fillStyle=c;ctx.fillText(b.footer,x,y);setLS(0)};
   const folio=(x,y,c)=>{if(cov||!no)return;ctx.textAlign="right";ctx.font=ss(30,700);ctx.fillStyle=c;ctx.fillText(String(no),x,y)};
   /* 제목 → 본문을 한 칸 안에 넣어요. 넘치면 전체를 조금씩 줄여요 */
@@ -219,7 +221,7 @@ function paint(cv,sl,opt){
   ctx.save();if(film){ctx.beginPath();ctx.rect(M,M,w-2*M,h-2*M);ctx.clip();ctx.translate(M,M)}
   const iw=film?w-2*M:w,ih=film?h-2*M:h;
   let dark;
-  if(photo){cover(ctx,photo,iw,ih);dark=true;
+  if(photo){cover(ctx,photo,iw,ih,sl);dark=true;
     const g=ctx.createLinearGradient(0,0,0,ih);g.addColorStop(0,ace?"rgba(44,30,20,.62)":"rgba(0,0,0,.55)");g.addColorStop(.5,ace?"rgba(44,30,20,.12)":"rgba(0,0,0,.35)");g.addColorStop(1,"rgba(0,0,0,.35)");ctx.fillStyle=g;ctx.fillRect(0,0,iw,ih)}
   else{(SCENE[sc[0]]||SCENE.room)(ctx,iw,ih,R);dark=DARK.has(sc[0]);
     const g=ctx.createLinearGradient(0,0,0,ih);g.addColorStop(0,dark?"rgba(0,0,0,.28)":"rgba(255,248,236,.28)");g.addColorStop(.6,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,iw,ih);
@@ -330,7 +332,7 @@ function stSave(){
   if(ex){Object.assign(ex,rec);ex.u=Date.now()}else{S.cid=uid();D.contents.unshift({id:S.cid,stage:"make",due:"",by:curName(),report:"",brand:"",...rec})}
   save();toast("컨텐츠에 저장했어요 (사진은 저장되지 않아요. 다시 열면 사진만 다시 올려 주세요)");render();
 }
-function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";go("studio");scrollTo(0,0)}
+function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";MV=false;go("studio");scrollTo(0,0)}
 
 /* ── 점검 (기계가 확인할 수 있는 것만) ── */
 function stCheck(sl,over){
@@ -348,7 +350,7 @@ function stCheck(sl,over){
 }
 
 /* ── 화면: 잡지 편집실 (첫 화면 = 표지 한 권 / 편집 화면 = 배열표 + 큰 지면 + 도구 / 넘겨 보기) ── */
-let CSS=0,TAB="copy",DZONE=false;
+let CSS=0,TAB="copy",DZONE=false,MV=false;
 function css(){if(CSS)return;CSS=1;const s=document.createElement("style");s.textContent=`
 .stx{container-type:inline-size;padding-bottom:96px;--desk:color-mix(in srgb,var(--accent) 9%,var(--fill2));--serif:${SR.replace(/"/g,"'")}}
 .stx button{font:inherit;color:inherit}.stx :is(button,summary,.stfile):focus-visible,.stbook button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -376,6 +378,8 @@ function css(){if(CSS)return;CSS=1;const s=document.createElement("style");s.tex
 .stdesk{background:var(--desk);border-radius:6px;padding:22px 8px 10px;min-width:0}.stpg{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}.stpg canvas{justify-self:center;width:min(100%,calc(var(--ph,46vh)*var(--ar)));height:auto;box-shadow:0 1px 2px rgba(20,30,55,.25),0 20px 40px -16px rgba(20,30,55,.45)}
 .stnv{width:44px;height:60px;border:0;background:none;display:grid;place-items:center;color:var(--accent)!important}.stnv:disabled{opacity:.25}
 .sttl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 4px;margin-top:12px}.sttl b{font-size:15px;padding:0 8px;font-variant-numeric:tabular-nums}.sttl .tx{font-size:14px}.sttl .dg{color:var(--red)}
+.stmv{display:grid;gap:4px;justify-items:center;margin-top:12px;font-size:15px}.stmv p{margin:0;text-align:center;color:var(--mut);font-size:14px;line-height:1.5}.stmv label{display:flex;align-items:center;gap:12px;width:min(100%,340px);white-space:nowrap}.stx .stmv input{flex:1;min-width:0;border:0;background:none;padding:0;box-shadow:none;min-height:44px}.stmv{scroll-margin-bottom:110px}.stmv div{display:flex;gap:8px;margin-top:6px}
+.stpg canvas.mvp{cursor:grab}.stpg canvas.mvp:active{cursor:grabbing}.stpg canvas.mvt{touch-action:none;outline:3px solid var(--accent)}
 .sttabs{display:flex;border-bottom:1px solid var(--sep);margin-bottom:16px}.sttabs button{flex:1;border:0;background:none;padding:0 2px;min-height:46px;font-size:15px;color:var(--mut);box-shadow:none;white-space:nowrap}.sttabs button.on{color:var(--tx);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}.sttabs em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px;padding:1px 6px;border-radius:9px;background:#a8660c;color:#fff}.sttabs em:empty{display:none}
 .stscn{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:10px}.stscn button,.stlay button{border:0;background:none;padding:0;text-align:center;font-size:13px;line-height:1.35;color:var(--mut);min-width:0}.stscn canvas{width:100%;height:auto;margin-bottom:6px}.stscn .on canvas,.stlay .on svg{outline:3px solid var(--accent)}.stscn .on,.stlay .on{color:var(--tx);font-weight:600}
 .stdz{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:start}.stdz button{border:0;background:none;padding:0;font-size:13px;line-height:1.35;color:var(--mut);min-width:0}.stdz canvas{width:100%;height:auto;margin-bottom:7px;box-shadow:0 0 0 1px var(--sep)}.stdz .on{color:var(--tx);font-weight:600}.stdz .on canvas{outline:3px solid var(--accent)}
@@ -430,7 +434,7 @@ views.studio=()=>{
   <label class="stlb" for="stH">제목${S.brand==="ace"?" <small>한글 12~18자, 2줄 이내</small>":""}</label><input id="stH" value="${esc(sl.headline)}" oninput="stUp('headline',this.value)">
   <label class="stlb" for="stBd">본문 <small>목록과 2열은 줄을 바꿔 나눠요</small></label><textarea id="stBd" rows="5" oninput="stUp('body',this.value)">${esc(sl.body)}</textarea>
   <label class="stlb" for="stRev">AI에게 이 장만 고쳐 달라고 하기</label><div style="display:flex;gap:8px"><input id="stRev" style="flex:1;min-width:0;width:auto" placeholder="예: 제목을 더 짧게" onkeydown="if(event.key==='Enter'&&!event.isComposing)stRevise()"><button class="bt g" ${busy?"disabled":""} onclick="stRevise()">${busy==="rev"?"고치는 중":"고치기"}</button></div>`,
-  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>
+  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stMv(true)">사진 위치 옮기기</button><button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>
   ${sl.note?`<p class="stnote">추천 사진: ${esc(sl.note)}</p>`:""}
   <span class="stlb">자동 배경${IMG.get(sl)?" <small>사진을 빼면 보여요</small>":""}</span><div class="stscn">${b.scenes.map((s,i)=>`<button type="button" class="${i===sl.scene?"on":""}" aria-pressed="${i===sl.scene}" onclick="stUp('scene',${i},1)"><canvas data-sc="${i}"></canvas>${esc(s[1].split(" · ").pop())}</button>`).join("")}</div>
   <details${S.promptOut?" open":""}><summary>외부 이미지 AI용 지시문</summary><p class="stnote" style="margin:0 0 10px">ChatGPT 같은 이미지 AI에 붙여넣어 배경을 만들고, 그 사진을 위에서 넣으세요.${S.brand==="ace"?" 침대는 AI로 만들지 말고 실제 모델 사진을 쓰세요.":""}</p>${S.promptOut?`<textarea rows="7" id="stPo" aria-label="지시문">${esc(S.promptOut)}</textarea>`:""}<div class="stacts" style="margin-top:8px"><button class="bt g" ${busy?"disabled":""} onclick="stPromptGo()">${busy==="prm"?"쓰는 중":S.promptOut?"다시 쓰기":"지시문 만들기"}</button>${S.promptOut?`<button class="bt g" onclick="stCopy('stPo')">지시문 복사</button>`:""}</div></details>`,
@@ -449,7 +453,7 @@ views.studio=()=>{
   ${S.concept?`<p class="stcon">${esc(S.concept)}</p>`:""}
   <div class="stfp" role="group" aria-label="배열표">${spreads(n).map(p=>`<div class="stsp">${p.map(pgb).join("")}</div>`).join("")}<button type="button" class="stplus" style="height:${Math.round(68*f.h/f.w)}px" onclick="stAdd()">장 추가</button></div>
   <div class="stwk"><div class="stdesk"><div class="stpg" style="--ar:${f.w/f.h}"><button class="stnv" id="stPrev" aria-label="이전 장" ${S.i?"":"disabled"} onclick="stGo(${S.i-1})">${chev(-1)}</button><canvas id="stPv" role="img" aria-label="${S.i+1}쪽 미리보기"></canvas><button class="stnv" id="stNext" aria-label="다음 장" ${S.i<n-1?"":"disabled"} onclick="stGo(${S.i+1})">${chev(1)}</button></div>
-  <div class="sttl"><button class="tx" ${S.i?"":"disabled style='opacity:.35'"} onclick="stMove(-1)">앞으로 옮기기</button><b>${S.i+1} / ${n}</b><button class="tx" ${S.i<n-1?"":"disabled style='opacity:.35'"} onclick="stMove(1)">뒤로 옮기기</button><button class="tx dg" onclick="stDel()">지우기</button></div></div>
+  ${MV&&IMG.get(sl)?`<div class="stmv"><p>사진을 끌어서 옮기세요. <br>확대하면 모든 방향으로 움직여요.</p><label for="stZ">확대<input type="range" id="stZ" min="1" max="3" step="0.05" value="${sl.pz||1}" oninput="stPz(this.value)"></label><div><button class="bt g" onclick="stPc()">처음 위치로</button><button class="bt" id="stMvX" onclick="stMv(false)">완료</button></div></div>`:`<div class="sttl"><button class="tx" ${S.i?"":"disabled style='opacity:.35'"} onclick="stMove(-1)">앞으로 옮기기</button><b>${S.i+1} / ${n}</b><button class="tx" ${S.i<n-1?"":"disabled style='opacity:.35'"} onclick="stMove(1)">뒤로 옮기기</button><button class="tx dg" onclick="stDel()">지우기</button>${IMG.get(sl)?`<button class="tx" onclick="stMv(true)">사진 위치</button>`:""}</div>`}</div>
   <div><div class="sttabs" role="tablist">${[["copy","글"],["bg","배경"],["lay","배치"],["chk","검수"],["out","내보내기"]].map(([k,l])=>`<button type="button" role="tab" id="stT-${k}" aria-selected="${TAB===k}" class="${TAB===k?"on":""}" onclick="stTab('${k}')">${l}${k==="chk"?`<em id="stCkN"></em>`:""}</button>`).join("")}</div><div role="tabpanel" aria-labelledby="stT-${TAB}">${pane[TAB]()}</div></div></div>
   <details><summary>처음 쓴 내용으로 다시 만들기</summary><div style="max-width:640px">${brief()}</div></details>${guide()}</div>`;
 };
@@ -466,7 +470,7 @@ function thumb(c,sl,p){ // p: brand, fmt, design, no, slot
 }
 function stAfter(){
   const fp=$(".stfp"),on=fp&&fp.querySelector(".on");if(on){const a=on.getBoundingClientRect(),z=fp.getBoundingClientRect();fp.scrollLeft+=a.left-z.left-(z.width-a.width)/2;dnd(fp)}
-  stReady().then(()=>{if(page==="studio")stPaintAll()});
+  mvBind();stReady().then(()=>{if(page==="studio")stPaintAll()});
 }
 function stPaintAll(){
   const cv=$("#stCv");if(cv)paint(cv,coverSlide(),{seed:"cover",design:S.design});
@@ -479,6 +483,20 @@ function stPaintAll(){
   const ck=stCheck(sl,stPaintOver),e=$("#stCk"),m=$("#stCkN"),bad=ck.filter(x=>x[0]==="warn"||x[0]==="bad").length;
   if(m)m.textContent=bad||"";
   if(e)e.innerHTML=`<span class="stlb">자동 점검, ${S.i+1}쪽</span>`+ck.map(([k,t])=>`<div class="ck ${k}"><span>${esc(t)}</span></div>`).join("");
+}
+/* 큰 지면에서 사진 끌기: 마우스는 바로, 손가락은 '사진 위치'를 눌렀을 때만(화면 스크롤을 막지 않게). 두 손가락으로 확대 */
+let mvRaf=0;const r3=v=>Math.round(v*1000)/1000,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
+function mvDraw(end){cancelAnimationFrame(mvRaf);mvRaf=requestAnimationFrame(()=>{const pv=$("#stPv"),sl=S.slides[S.i];if(!pv||!sl)return;if(end)stPaintAll();else paint(pv,sl);const z=$("#stZ");if(z)z.value=sl.pz||1})}
+function mvBy(sl,dx,dy){if(!PIC)return;const a=PIC.iw-PIC.w,b=PIC.ih-PIC.h;if(a>1)sl.px=r3(lim((sl.px??.5)-dx/a,0,1));if(b>1)sl.py=r3(lim((sl.py??.5)-dy/b,0,1))}
+function mvBind(){
+  const pv=$("#stPv"),sl=S.slides[S.i];if(!pv||!sl||!IMG.get(sl))return;pv.classList.add("mvp");if(MV){pv.classList.add("mvt");pv.tabIndex=0;pv.setAttribute("aria-label",`${S.i+1}쪽 사진 위치. 화살표 키로 옮겨요`)}
+  const P=new Map();let gap=0,moved=false;const k=()=>pv.width/pv.getBoundingClientRect().width,dist=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  pv.onpointerdown=e=>{if(!MV&&e.pointerType!=="mouse"||e.button)return;if(!P.size){paint(pv,sl);const r=pv.getBoundingClientRect(),x=(e.clientX-r.left)*k(),y=(e.clientY-r.top)*k();if(!PIC||x<PIC.x||y<PIC.y||x>PIC.x+PIC.w||y>PIC.y+PIC.h)return}
+    e.preventDefault();P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{pv.setPointerCapture(e.pointerId)}catch{}if(P.size===2)gap=dist()};
+  pv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved=true;
+    if(P.size===2){const d=dist();if(gap>0)sl.pz=r3(lim((sl.pz||1)*d/gap,1,3));gap=d}else mvBy(sl,dx*k(),dy*k());mvDraw()};
+  pv.onpointerup=pv.onpointercancel=e=>{if(!P.delete(e.pointerId))return;gap=0;if(!P.size&&moved){moved=false;mvDraw(true)}};
+  pv.onkeydown=e=>{const d={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];if(!MV||!d)return;e.preventDefault();mvBy(sl,d[0],d[1]);mvDraw(true)};
 }
 /* 배열표에서 끌어서 순서 바꾸기 (손가락으로는 '옮기기' 버튼) */
 function dnd(fp){let from=-1;const at=e=>e.target.closest("button[data-i]"),clr=()=>fp.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));
@@ -523,6 +541,9 @@ Object.assign(window,{
   stTyped(v){S.prompt=v;if($("#stCv")){clearTimeout(tm);tm=setTimeout(stPaintAll,160)}},
   stBrand(k){if(S.brand===k)return;if(S.slides.length&&!confirm("브랜드를 바꾸면 배경 장면 이름과 말투 기준이 달라져요. 지금 카드는 그대로 두고 디자인만 바뀌어요. 바꿀까요?"))return;S.brand=k;if(!S.slides.length&&!S.dzSet)S.design=DZDEF[k];redraw()},
   stDz(k){S.dzSet=1;if(S.slides.length&&DZONE)S.slides[S.i].dz=k;else{S.design=k;S.slides.forEach(s=>delete s.dz)}redraw()},stDzOne(on){DZONE=on},
+  stMv(on){MV=on;redraw();if(on)stReady().then(()=>requestAnimationFrame(()=>{const e=$("#stPv"),m=$(".stmv");if(!e||!m)return;m.scrollIntoView({block:"end"});e.focus({preventScroll:true})}))},
+  stPz(v){const s=S.slides[S.i];if(!s)return;s.pz=lim(+v||1,1,3);mvDraw();clearTimeout(tm);tm=setTimeout(stPaintAll,200)},
+  stPc(){const s=S.slides[S.i];if(!s)return;delete s.px;delete s.py;delete s.pz;mvDraw(true)},
   stFmt(v){S.fmt=v;redraw()},
   stEx(i){S.prompt=B().ex[i];redraw()},
   stBlank(){S.slides=[{...sl0("cover"),kicker:B().series[0],headline:"제목을 쓰세요",body:"한 줄 프레이즈"},{...sl0("body"),kicker:B().series[1],headline:"",body:""}];S.i=0;S.title=S.title||"새 카드뉴스";TAB="copy";render();scrollTo(0,0)},
@@ -532,12 +553,12 @@ Object.assign(window,{
   stAdd(){const b=B();S.slides.splice(S.i+1,0,{...sl0("body"),kicker:b.series[(S.i+1)%4],scene:(S.i+1)%4});S.i++;TAB="copy";redraw()},
   stDel(){if(S.slides.length<2){alert("마지막 한 장은 지울 수 없어요");return}if(!confirm("이 장을 지울까요?"))return;S.slides.splice(S.i,1);S.i=Math.min(S.i,S.slides.length-1);redraw()},
   stMove(d){const j=S.i+d;if(j<0||j>=S.slides.length)return;[S.slides[S.i],S.slides[j]]=[S.slides[j],S.slides[S.i]];S.i=j;redraw()},
-  stReset(){if(S.slides.length&&!confirm("지금 작업을 닫고 새로 시작할까요? (저장하지 않은 내용은 사라져요)"))return;const{brand,fmt}=S;S=blank();S.brand=brand;S.design=DZDEF[brand];S.fmt=fmt;DZONE=false;TAB="copy";render();scrollTo(0,0)},
+  stReset(){if(S.slides.length&&!confirm("지금 작업을 닫고 새로 시작할까요? (저장하지 않은 내용은 사라져요)"))return;const{brand,fmt}=S;S=blank();S.brand=brand;S.design=DZDEF[brand];S.fmt=fmt;DZONE=MV=false;TAB="copy";render();scrollTo(0,0)},
   stPromptGo:stPrompt,
   stCopy(id){const e=document.getElementById(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value).then(()=>toast("복사했어요"),()=>{document.execCommand("copy");toast("복사했어요")})}catch{document.execCommand("copy");toast("복사했어요")}},
   stPhoto(inp,all){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
     const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      const t=new Image();t.onload=()=>{(all?S.slides:[S.slides[S.i]]).forEach(s=>IMG.set(s,t));redraw()};t.src=c.toDataURL("image/jpeg",.88)};im.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽지 못했어요")};im.src=u},
+      const t=new Image();t.onload=()=>{(all?S.slides:[S.slides[S.i]]).forEach(s=>{if(IMG.has(s)){delete s.px;delete s.py;delete s.pz}IMG.set(s,t)});redraw()};t.src=c.toDataURL("image/jpeg",.88)};im.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽지 못했어요")};im.src=u},
   stPhotoOff(){IMG.delete(S.slides[S.i]);redraw()}
 });
 
