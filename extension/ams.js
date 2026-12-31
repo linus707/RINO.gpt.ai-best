@@ -64,7 +64,7 @@
     if (show && !btn) {
       btn = document.createElement("button");
       btn.id = "linus-ams-btn"; btn.type = "button"; btn.textContent = "📋 단가표에 담기";
-      btn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#c8553d;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 15px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer";
+      btn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#3a5a98;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 15px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer";
       btn.onclick = async () => {
         const r = await collect();
         toast(r.added ? `${r.added}개를 담았어요 · 누적 ${r.total}개. 확장 프로그램 아이콘에서 앱으로 보내세요` : `새로 담을 제품이 없어요 · 누적 ${r.total}개`);

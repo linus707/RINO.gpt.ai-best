@@ -26,7 +26,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       {({ pressed }) => (
         <>
           {variant === 'cta' && !off ? (
-            <LinearGradient colors={['#5AAEFF', color.action]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={['#8FA6D0', color.action]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
           ) : null}
           {pressed && variant !== 'primary' ? <View style={[StyleSheet.absoluteFill, s.pressLayer]} /> : null}
           {loading ? <ActivityIndicator color={fg} /> : (

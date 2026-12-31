@@ -1,7 +1,7 @@
-/* 여행 홈(ellttoong.trip) — 테라코타 배너 + 흰 검색 판. 테라코타는 배너와 누르는 것, 황토는 평점에만 써요(LINUS 색). */
+/* 여행 홈(ellttoong.trip) — 네이비 배너 + 흰 검색 판. 네이비는 배너와 누르는 것, 황토는 평점에만 써요(LINUS 색). */
 :root{
-  --brand:#c8553d;--logo:#b4472f;--act:#b4472f;--act2:#a5402a;--act50:#fdf4f0;--act100:#fbeae3;--act200:#f3d5c9;
-  --ink:#2b221d;--mut:#6f625a;--ph:#75685f;--line:#e9dfd6;--line2:#ddd1c6;--soft:#f8f4ef;--paper:#fff;--rate:#e5ab5c;--sale:#b3202c;--focus:#7a2e1e;
+  --brand:#3a5a98;--logo:#2f4a7d;--act:#2f4a7d;--act2:#2f4a7d;--act50:#f3f6fb;--act100:#e6ecf6;--act200:#d3def0;
+  --ink:#1b2333;--mut:#5d6779;--ph:#5d6779;--line:#dde2ea;--line2:#d5dbe5;--soft:#f5f7fa;--paper:#fff;--rate:#e5ab5c;--sale:#b3202c;--focus:#182848;
   --ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --title:"Bagel Fat One","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --r4:4px;--r8:8px;--r12:12px;--r16:16px;--gut:20px;--sh:0 4px 16px rgba(0,0,0,.08);--sh2:0 16px 40px rgba(0,0,0,.16)}
@@ -105,7 +105,7 @@ body:has(#v-trip[hidden]) .lc-home{display:none}
 .st-empty{border-radius:var(--r16);background:var(--soft);padding:24px 22px}.st-empty b{display:block;font-size:16px}.st-empty small{display:block;font-size:14px;color:var(--mut);margin:4px 0 16px}
 
 /* 이달의 날씨(어두운 추천 판) */
-.wx{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--r16);overflow:hidden;background:#2b221d;color:#fff}
+.wx{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--r16);overflow:hidden;background:#1b2333;color:#fff}
 .wx-img{min-height:200px;background:#556 center/cover}
 .wx-copy{padding:26px 24px 24px;display:flex;flex-direction:column;align-items:flex-start}
 .wx-label{font-size:14px;font-weight:700;color:var(--rate);margin-bottom:12px}

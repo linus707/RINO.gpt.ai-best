@@ -74,8 +74,8 @@
     const svg = $('rc-map'), r = svg.getBoundingClientRect(), asp = (r.width || 340) / (r.height || 164);
     const [x, y] = P(sel), [ox, oy] = P(O);
     svg.setAttribute('viewBox', viewFor([O, sel], 60, asp)); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#b4472f" stroke-width="3" fill="none" class="rc-path"/>
-      <circle cx="${ox}" cy="${oy}" r="6" fill="#ffffff" stroke="#b4472f" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#b4472f" stroke="#ffffff" stroke-width="2"/>`;
+    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#2f4a7d" stroke-width="3" fill="none" class="rc-path"/>
+      <circle cx="${ox}" cy="${oy}" r="6" fill="#ffffff" stroke="#2f4a7d" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#2f4a7d" stroke="#ffffff" stroke-width="2"/>`;
     draw(svg.querySelector('.rc-path'), 900);
   }
   function draw(path, ms) { if (!path || reduce) return; const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L; path.getBoundingClientRect(); path.style.transition = `stroke-dashoffset ${ms}ms cubic-bezier(.3,.7,.2,1)`; path.style.strokeDashoffset = 0; }
@@ -89,8 +89,8 @@
     svg.setAttribute('viewBox', vb); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     /* 화면 1px이 지도에서 몇 칸인지(slice라 더 많이 확대된 쪽 기준) — 글자·점 크기를 화면 기준으로 맞춰요 */
     const V = vb.split(' ').map(Number), s = 1 / Math.max((r.width || 400) / V[2], (r.height || 800) / V[3]);
-    const pin = (c, n, on) => { const [x, y] = P(c); return `<g class="ct${on ? ' on' : ''}" data-id="${c.id || ''}" style="cursor:${c.id ? 'pointer' : 'default'}">${on ? `<circle cx="${x}" cy="${y}" r="${34 * s}" fill="#b4472f" opacity=".14"/>` : ''}<circle cx="${x}" cy="${y}" r="${(on ? 11 : 8) * s}" fill="${on ? '#b4472f' : '#ffffff'}" stroke="#b4472f" stroke-width="${2.5 * s}"/>${n ? `<text x="${x}" y="${y + 3.5 * s}" text-anchor="middle" style="font-size:${9 * s}px;fill:${on ? '#fff' : '#b4472f'};font-family:inherit;font-weight:700">${n}</text>` : ''}${on || !c.id ? `<text x="${x + 16 * s}" y="${y - 4 * s}" style="font-size:${17 * s}px">${esc(c.name)}</text><text class="sub" x="${x + 16 * s}" y="${y + 12 * s}" style="font-size:${10 * s}px">${esc(c.code || '')}${c.id ? ' · ' + fmt(km(O, c)) + 'KM' : ' · 출발'}</text>` : ''}</g>`; };
-    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#b4472f" stroke-width="${3.2 * s}" fill="none" class="big-path"/>
+    const pin = (c, n, on) => { const [x, y] = P(c); return `<g class="ct${on ? ' on' : ''}" data-id="${c.id || ''}" style="cursor:${c.id ? 'pointer' : 'default'}">${on ? `<circle cx="${x}" cy="${y}" r="${34 * s}" fill="#2f4a7d" opacity=".14"/>` : ''}<circle cx="${x}" cy="${y}" r="${(on ? 11 : 8) * s}" fill="${on ? '#2f4a7d' : '#ffffff'}" stroke="#2f4a7d" stroke-width="${2.5 * s}"/>${n ? `<text x="${x}" y="${y + 3.5 * s}" text-anchor="middle" style="font-size:${9 * s}px;fill:${on ? '#fff' : '#2f4a7d'};font-family:inherit;font-weight:700">${n}</text>` : ''}${on || !c.id ? `<text x="${x + 16 * s}" y="${y - 4 * s}" style="font-size:${17 * s}px">${esc(c.name)}</text><text class="sub" x="${x + 16 * s}" y="${y + 12 * s}" style="font-size:${10 * s}px">${esc(c.code || '')}${c.id ? ' · ' + fmt(km(O, c)) + 'KM' : ' · 출발'}</text>` : ''}</g>`; };
+    svg.innerHTML = `${land}<path d="${curve(O, sel)}" stroke="#2f4a7d" stroke-width="${3.2 * s}" fill="none" class="big-path"/>
       ${cities.filter((c) => c !== sel).map((c) => `<path d="${curve(O, c)}" stroke="#8b8b8b" stroke-width="${1.4 * s}" stroke-dasharray="${2 * s} ${6 * s}" fill="none"/>`).join('')}
       ${pin(O, '', false)}${cities.map((c, i) => (c === sel ? '' : pin(c, i + 1, false))).join('')}${pin(sel, cities.indexOf(sel) + 1, true)}`;
     draw(svg.querySelector('.big-path'), 1300);
