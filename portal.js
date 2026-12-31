@@ -1,6 +1,6 @@
 /* ════════ 홈 v4: 검색 포털형 홈 ════════
    · 위: 검색 링 + 바로가기 8개. 검색은 앱 통합 검색(이 기기의 자료)에서 찾고, 네이버·구글 검색은 눌렀을 때만 새 창으로 열어요
-   · 아래: 날씨(homemap.js 의 Open-Meteo) · 새 소식(컨텐츠) · 매장 · 오늘 일정 · 할 일. 모두 실제 자료만 보여요
+   · 아래: 날씨(homemap.js 의 Open-Meteo) · 새 소식(컨텐츠) · 매장 블로그 최근 글 · 오늘 일정 · 할 일. 모두 실제 자료만 보여요
    · 배송 분포 지도(homemap.js)는 설정 > 화면에 보관. CFG.homeMap=1 이면 이 기기의 홈을 지도로 써요
    구성은 검색 포털(검색 링·카드)을 따르고, 색·로고·이름은 우리 것(LINUS)만 써요. */
 (function(){
@@ -63,12 +63,17 @@ function news(){
   const L=live().slice().sort((a,b)=>(b.u||0)-(a.u||0)).slice(0,5);
   return head("새 소식",'<span class="np-tag s">MY</span>',"전체 보기","go('contents')")+(L.length?`<ul>${L.map(c=>`<li><button onclick="openDoc('${sid(c.id)}')"><b>${esc(c.title)}</b><small>${[stInfo(c.stage)[1],c.by,ago(c.u)].filter(Boolean).map(esc).join(" · ")}</small></button></li>`).join("")}</ul>`:`<div class="np-no">직원에게 지시하면 결과가 여기에 올라와요. <button class="np-lk" onclick="go('office')">첫 지시 보내기 ›</button></div>`);
 }
+/* 매장 블로그: 배포할 때 만들어 둔 blog/blog.json(scripts/blog-feed.mjs)을 읽어요. 30분마다 새 글을 확인해요 */
+const BLOG="https://blog.naver.com/acebed_daejeon";let BP=null,BT=0,BF=0;
+function blogLoad(force){
+  if(!force&&Date.now()-BT<6e5)return;BT=Date.now();
+  fetch("blog/blog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{BP=(Array.isArray(j.posts)?j.posts:[]).filter(p=>p&&/^\d+$/.test(p.id)&&p.title);BF=0}).catch(()=>{BF=1;BT=Date.now()-54e4}).then(()=>{const e=$("#npBlog");if(e)e.innerHTML=shop()});
+}
 function shop(){
-  const E=window.aihErpData?window.aihErpData():{m:0,diff:null,low:[]},t=today(),mo=t.slice(0,7),n=D.ledger.filter(x=>String(x.date).startsWith(mo)).length,sh=D.ledger.filter(x=>x.shipDate&&x.shipDate>=t).sort((a,b)=>a.shipDate.localeCompare(b.shipDate));
-  const by={},from=ymd(new Date(Date.now()-90*864e5));D.ledger.forEach(x=>{if(String(x.date)<from)return;(x.lines&&x.lines.length?x.lines:[x]).forEach(l=>{const k=String(l.item||"").trim();if(k)by[k]=(by[k]||0)+(+l.qty||1)})});
-  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3),see=!!CFG.homeMoney;
-  return head("우리 매장",E.low.length?`<span class="np-tag r">재고 부족 ${E.low.length}</span>`:"","ERP 열기","go('erp')")+`<div class="np-hero"><div><small>${+mo.slice(5)}월 매출${see&&E.diff!=null?` · 지난달보다 ${E.diff>=0?"▲":"▼"}${Math.abs(E.diff)}%`:""}</small><strong>${see?man(E.m)+"원":"금액 숨김"}</strong><span>판매 ${n}건 · 배송 예정 ${sh.length}건${sh[0]?` (다음 ${md(sh[0].shipDate)})`:""}</span></div><button onclick="npMoney()" aria-pressed="${see}" aria-label="매출 금액 ${see?"숨기기":"보기"}">${sv("eye",20)}</button></div>
-  ${top.length?`<div class="np-pr">${top.map(([k,v])=>`<button onclick="hmLed()"><span>${sv("bed",26,1.6)}</span><b>${esc(k)}</b><small>최근 90일 ${v}개</small></button>`).join("")}</div>`:'<div class="np-no">장부에 판매를 적으면 많이 팔린 제품이 보여요</div>'}`;
+  const day=d=>{const a=new Date(ymd(new Date(d))+"T00:00"),n=Math.round((new Date(today()+"T00:00")-a)/864e5);return n<=0?"오늘":n===1?"어제":n<7?n+"일 전":md(ymd(a))};
+  const h=head("우리 매장",'<span class="np-tag g">블로그</span>',"블로그 열기","npBlogGo()");
+  if(!BP||!BP.length)return h+`<div class="np-no">${BP||BF?'블로그 글을 불러오지 못했어요. <button class="np-lk" onclick="npBlogRe()">다시 시도 ›</button>':"블로그 글을 불러오는 중이에요"}</div>`;
+  return h+`<ul class="np-bl">${BP.slice(0,4).map(p=>`<li><a href="${BLOG}/${p.id}" target="_blank" rel="noopener noreferrer">${/^\d+\.\w+$/.test(p.img||"")?`<img src="blog/${p.img}" alt="" width="64" height="64" loading="lazy">`:`<i>${sv("bed",24,1.6)}</i>`}<span><b>${esc(p.title)}</b><small>${Date.now()-new Date(p.date)<3*864e5?"<em>NEW</em>":""}${esc([p.cat,day(p.date)].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ul>`;
 }
 function plan(){
   const t=today(),L=schItems(t);let nx="";if(!L.length)for(let i=1;i<15&&!nx;i++){const n=new Date(),d=ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i)),q=schItems(d)[0];if(q)nx=`다음 일정은 ${md(d)} ${esc(q.title||"")}`}
@@ -87,18 +92,19 @@ function now(){
 function portal(){
   css();const keep=document.activeElement&&document.activeElement.id==="npQ"; /* 쓰는 중에 화면이 다시 그려져도 커서를 지켜요 */
   const W=window.hmWxApi,u=msgUnreadAll(),dark=!isGlass()&&isDarkNow();
-  setTimeout(()=>{if(W)W.load(WXCITY);const i=$("#npQ");if(keep&&i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}},0);
+  setTimeout(()=>{blogLoad();if(W)W.load(WXCITY);const i=$("#npQ");if(keep&&i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}},0);
   const dt=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
   return `<div id="npt" class="${dark?"dk":""}"><nav class="np-top" aria-label="홈 위쪽"><span>${dt}</span><div><button class="np-pay" onclick="hmErp('pos')">L POS</button><button class="np-ut" onclick="go('messenger')" aria-label="메신저${u?`, 안 읽음 ${u}개`:""}">${sv("bell",18)}${u?"<i></i>":""}</button></div></nav>
   <section class="np-h"><h1>LINUS</h1><p>검색부터 업무까지, 오늘의 일을 한곳에서</p>
   <div class="np-sw"><form class="np-s" role="search" onsubmit="npSend();return false"><span aria-hidden="true">L</span><input id="npQ" type="search" value="${esc(Q)}" placeholder="무엇을 찾으세요?" aria-label="검색어" role="combobox" aria-expanded="false" aria-controls="npRes" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="npIn(this.value)" onfocus="npFocus(1)" onblur="npFocus(0)" onkeydown="npKey(event)"><button type="button" id="npX" onmousedown="event.preventDefault()" onclick="npClear()" aria-label="지우기" ${Q?"":"hidden"}>${sv("x",18,2)}</button><button aria-label="검색" onmousedown="event.preventDefault()">${sv("find",22,2.2)}</button></form><div id="npRes" role="listbox" aria-label="검색 결과" hidden></div></div>
   <div class="np-sc">${shorts().map(s=>`<button onclick="${s[2]}"><span style="--c:${s[3]}">${ic(s[0],24)}${s[4]?`<i>${s[4]>99?"99+":s[4]}</i>`:""}</span>${s[1]}</button>`).join("")}</div></section>
-  ${now()}<section class="np-f"><article id="npWx">${wx()}</article><article>${news()}</article><article>${shop()}</article></section>
+  ${now()}<section class="np-f"><article id="npWx">${wx()}</article><article>${news()}</article><article id="npBlog">${shop()}</article></section>
   <section class="np-f two"><article>${plan()}</article><article>${todo()}</article></section></div>`;
 }
 window.npWeek=()=>{WEEK=WEEK?0:1;wxDraw()};
 window.npWx=()=>{window.hmWxApi.load(WXCITY,1)};
-window.npMoney=()=>{CFG.homeMoney=CFG.homeMoney?0:1;saveCfg();render()};
+window.npBlogGo=()=>{window.open(BLOG,"_blank","noopener,noreferrer")};
+window.npBlogRe=()=>{BF=0;BP=null;$("#npBlog").innerHTML=shop();blogLoad(1)};
 const wxDraw=()=>{const e=$("#npWx");if(e)e.innerHTML=wx()};
 window.addEventListener("hm-wx",wxDraw);
 
@@ -109,7 +115,7 @@ views.map=()=>css()||`<div class="mapback"><button class="btn ghost" onclick="se
 window.npHome=v=>{if(v)CFG.homeMap=1;else delete CFG.homeMap;saveCfg();render();toast(v?"이 기기의 홈이 지도로 바뀌었어요":"이 기기의 홈이 검색 화면으로 바뀌었어요")};
 window.homeCard=()=>`<div class="card"><h3>🗺️ 배송 분포 지도 <span class="m sub" style="margin:0">${CFG.homeMap?"홈에서 사용 중":"보관 중"}</span></h3><div class="body"><div class="m sub">예전 홈의 지도예요. 배송지 분포, 지역별 순위, 날씨와 7일 일정이 그대로 있어요. 홈으로 되돌리는 것은 이 기기에만 적용돼요.</div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="go('map')">지도 열기</button><button class="btn ghost" onclick="npHome(${CFG.homeMap?0:1})">${CFG.homeMap?"홈을 검색 화면으로":"홈을 지도로 되돌리기"}</button></div></div></div>`;
-const tick=()=>{if(!document.hidden&&page==="home"&&isAdmin()&&!CFG.homeMap&&window.hmWxApi)window.hmWxApi.load(WXCITY)};
+const tick=()=>{if(!document.hidden&&page==="home"&&isAdmin()&&!CFG.homeMap){blogLoad();if(window.hmWxApi)window.hmWxApi.load(WXCITY)}};
 setInterval(tick,120000);document.addEventListener("visibilitychange",tick);
 if(page==="home"&&me()&&isAdmin())setTimeout(()=>{if(page==="home")render()},0);
 
@@ -139,10 +145,9 @@ body:has(#npt) #bgph,body:has(#npt) #fab,body:has(#npt) #chatfab,body:has(.mapba
 .np-wm{display:flex;align-items:center;gap:16px;margin:16px 0 18px}.np-wi{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;flex:none;color:#4c6a8a;background:#e8eff6}.np-wi.sun,.np-wi.part{color:#a86a00;background:#FFF1BF}.np-wm strong{font:800 42px/1 NSN,Pretendard,sans-serif;letter-spacing:-.04em}#npt .np-wm p{margin-top:8px;color:var(--t3);font-size:14px;font-weight:600}.np-wt{padding-top:14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--l2)}#npt .np-nx{margin-top:12px;font-size:13px;color:var(--t2)}.np-src{display:block;margin-top:12px;font-size:11px;color:var(--t3)}#npt .np-src a{color:inherit}
 .np-wk{display:grid;grid-template-columns:repeat(7,1fr);padding-top:14px;border-top:1px solid var(--l2);text-align:center;font-size:12px}.np-wk small,.np-wk b,.np-wk span{display:block;font-size:12px}.np-wk svg{margin:6px auto;color:var(--t2)}.np-wk span{color:var(--t3)}
 #npt article ul{margin-top:8px}#npt article li{border-bottom:1px solid var(--l2)}#npt article li:last-child{border:0}#npt article li>button{display:block;width:100%;padding:10px 0;min-height:44px}#npt article li b{display:block;font-size:14px;font-weight:650;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#npt article li small{display:block;margin-top:2px;font-size:12px;color:var(--t3)}#npt article li .ln{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;cursor:pointer}.ln time{flex:none;min-width:40px;font:700 13px/1 Pretendard,sans-serif;color:var(--gt)}#npt .ln b{flex:1;min-width:0}#npt .ln input{width:22px!important;height:22px!important;min-width:22px;margin:0;padding:0;flex:none;appearance:none;-webkit-appearance:none;box-sizing:border-box;border:2px solid #8a8a90!important;border-radius:6px!important;background:transparent!important}#npt .ln input:checked{background:#2f4a7d!important;border-color:#2f4a7d!important}
-.np-hero{margin-top:14px;padding:16px;border-radius:8px;color:#fff;background:linear-gradient(135deg,#2f4a7d,#182848);display:flex;align-items:center;gap:8px}.np-hero>div{flex:1;min-width:0}.np-hero small,.np-hero span{display:block;font-size:12.5px;font-weight:600}.np-hero strong{display:block;font:800 23px/1.3 NSN,Pretendard,sans-serif;margin:3px 0 5px}#npt .np-hero button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16)}#npt .np-hero button[aria-pressed=true]{background:rgba(255,255,255,.34)}
-.np-pr{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#npt .np-pr button{min-width:0}.np-pr span{display:grid;place-items:center;height:58px;border-radius:8px;color:#3d5a47;background:linear-gradient(145deg,#E4EEE6,#B9D2C1)}.np-pr button:nth-child(2) span{color:#7a4a30;background:linear-gradient(145deg,#F8E6DB,#E3BCA5)}.np-pr button:nth-child(3) span{color:#3c5280;background:linear-gradient(145deg,#E1E9F8,#B0C3E4)}.np-pr b{display:block;margin-top:6px;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np-pr small{font-size:11.5px;color:var(--t3)}
+#npt .np-bl a{display:flex;align-items:center;gap:12px;padding:10px 0;color:inherit;text-decoration:none}.np-bl img,.np-bl i{width:64px;height:64px;flex:none;border-radius:8px;object-fit:cover;background:var(--b2)}.np-bl i{display:grid;place-items:center;color:var(--gt)}.np-bl span{flex:1;min-width:0}#npt .np-bl b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#npt .np-bl small{margin-top:4px}.np-bl em{margin-right:6px;font:800 11px/1 NSN,sans-serif;color:var(--gt)}
 .np-no{padding:18px 0 8px;font-size:14px;line-height:1.65;color:var(--t3)}.mapback{margin:0 0 10px}
-@media(hover:hover){.np-sc button:hover span{transform:translateY(-2px)}#npt li>button:hover b,#npt .np-lk:hover{color:var(--gt)}#npt .np-now:hover{border-color:var(--l3)}}
+@media(hover:hover){.np-sc button:hover span{transform:translateY(-2px)}#npt li>button:hover b,#npt li>a:hover b,#npt .np-lk:hover{color:var(--gt)}#npt .np-now:hover{border-color:var(--l3)}}
 @media(prefers-reduced-motion:reduce){.np-sc span{transition:none}}
 @media(max-width:1180px){.np-f:not(.two){grid-template-columns:repeat(2,minmax(0,1fr))}.np-f:not(.two) article:nth-child(3){grid-column:1/-1}}
 @media(max-width:720px){.np-h{padding:28px 12px 20px}.np-sc{grid-template-columns:repeat(4,1fr);gap:16px 4px}.np-f,.np-f.two,.np-f:not(.two){grid-template-columns:minmax(0,1fr);gap:10px}.np-f{margin-top:10px}#npt .np-now{margin-top:10px}.np-f article{padding:16px}.np-s{height:54px;padding-left:17px}#npRes{top:61px}}
