@@ -170,7 +170,7 @@ async function wxLoad(r,force){
     const d=j.daily;WX[r]={at:Date.now(),c:[j.current.temperature_2m,j.current.apparent_temperature,j.current.relative_humidity_2m,j.current.weather_code,j.current.wind_speed_10m].map(Number),d:d.time.map((t,i)=>[String(t).slice(0,10),+d.weather_code[i],Math.round(d.temperature_2m_max[i]),Math.round(d.temperature_2m_min[i]),d.precipitation_probability_max[i]==null?null:+d.precipitation_probability_max[i]])};
     delete WXF[r];try{localStorage.setItem(WK,JSON.stringify(WX))}catch{}
   }catch{WXF[r]=Date.now()}
-  delete WXB[r];const el=document.querySelector("#hmR");if(el)el.innerHTML=right();
+  delete WXB[r];const el=document.querySelector("#hmR");if(el)el.innerHTML=right();window.dispatchEvent(new Event("hm-wx"));
 }
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function wxBox(S){
@@ -275,11 +275,13 @@ function css(){
 .hm.sm .hm-side{display:flex}.hm.sm .hm-m{display:flex;flex-direction:column;padding:22px 16px 16px}.hm.sm .hm-c h1{font-size:29px}.hm.sm .hm-c>p{margin-top:6px}.hm.sm .hm-p{margin-top:14px}.hm.sm .hm-p button{padding:10px 14px}.hm.sm .hm-t{margin-top:14px}.hm.sm .hm-t strong{font-size:38px}.hm.sm .hm-map{margin-top:8px}.hm.sm #hmSc{flex:none}.hm.sm #hmSc svg{max-height:none;max-height:min(620px,78vh)}.hm.sm .hm-r{padding:12px 0}.hm.sm .hm-rk{margin-top:16px}.hm.sm .hm-z button{width:44px;height:44px}.hm.sm .hm-w{padding:22px 16px 18px}.hm.sm .hm-s{padding:20px 16px}.hm.sm .hm-l{grid-template-columns:minmax(0,1fr)}.hm.sm .hm-l .lead{padding:14px 16px}.hm.sm .lead br{display:none}.hm.sm .hm-l nav{grid-template-columns:repeat(2,minmax(0,1fr));border-left:1px solid var(--ln)}.hm.sm .hm-l nav button{padding:10px 12px;font-size:14px;gap:10px}.hm.sm .hm-u{padding:18px 16px}.hm.sm .hm-u>button{grid-template-columns:78px minmax(0,1fr) auto;font-size:13px;padding:13px 0}.hm.sm .hm-sh button{padding:11px 0}
 `;document.head.appendChild(s);
 }
+/* 지금 홈은 portal.js 가 그리고, 이 지도는 설정 > 화면에서 열어요(기기별로 홈으로 되돌릴 수도 있어요) */
+window.hmHome=home;window.hmWxApi={get:wxOk,load:wxLoad,failed:r=>!!WXF[r],code:WC,icon:wi};
+const onMap=()=>isAdmin()&&(page==="map"||(page==="home"&&!!CFG.homeMap));
 const _h=views.home;
 views.home=function(){return isAdmin()?home():_h.apply(this,arguments)};
 /* 이 파일은 첫 화면이 그려진 뒤에 붙어요. 이미 홈이 떠 있으면 바로 지도 홈으로 바꿔 그려요 */
-if(page==="home"&&me()&&isAdmin())setTimeout(()=>{if(page==="home")render()},0);
 /* 날씨는 홈을 보고 있을 때만 30분마다 새로 받아요 */
-setInterval(()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())},120000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())});
+setInterval(()=>{if(!document.hidden&&onMap())wxLoad(wxR())},120000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&onMap())wxLoad(wxR())});
 })();

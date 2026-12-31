@@ -466,7 +466,7 @@ window.addEventListener("aih3d-ready",()=>{if(!window.AIH3D)window.AIH3D_OFF=1;i
 window.aihPickName=n=>{const a=byName(decodeURIComponent(n));if(a)aihPick(a.agent)};
 window.aihStart=async id=>{await startNow(id);render()};
 /* AI 스튜디오 페이지(사이드 메뉴): 사무실 + 업무 보드. 홈 화면은 homemap.js 가 그려요 */
-window.aihCss=css;
+window.aihCss=css;window.aihErpData=erpData;
 views.office=function(){return A().length?studioHome():'<h1>AI 스튜디오</h1><div class="card"><div class="body">아직 등록된 AI 직원이 없어요.</div></div>'};
 views.erp=function(){return erpHome()+(ERPTAB==="dash"&&isAdmin()?`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`:"")};
 /* 홈을 보는 동안 30초마다 지시함 결과 확인 */
