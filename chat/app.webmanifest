@@ -1,0 +1,16 @@
+{
+  "id": "/chat/",
+  "name": "AI auto chat",
+  "short_name": "AI auto chat",
+  "description": "대화방, 사진, 메모를 갖춘 나만의 AI 채팅",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bacee0",
+  "theme_color": "#bacee0",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

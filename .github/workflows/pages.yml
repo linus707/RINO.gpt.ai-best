@@ -39,6 +39,7 @@ jobs:
           cp -r travel _site/travel
           cp -r fonts _site/fonts
           cp -r geo _site/geo
+          cp -r chat _site/chat
           cp -r travel-app/dist _site/trip
           cp 404.html _site/
           if [ -f ads.txt ]; then cp ads.txt _site/; fi
