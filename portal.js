@@ -1,5 +1,5 @@
 /* ════════ 홈 v4: 검색 포털형 홈 ════════
-   · 위: 검색 링 + 바로가기 8개. 검색은 앱 통합 검색(이 기기의 자료)에서 찾고, 네이버·구글 검색은 눌렀을 때만 새 창으로 열어요
+   · 위: 검색 링 + 바로가기 9개. 검색은 앱 통합 검색(이 기기의 자료)에서 찾고, 네이버·구글 검색은 눌렀을 때만 새 창으로 열어요
    · 아래: 날씨(homemap.js 의 Open-Meteo) · 새 소식(컨텐츠) · 매장 블로그 최근 글 · 오늘 일정 · 할 일. 모두 실제 자료만 보여요
    · 배송 분포 지도(homemap.js)는 설정 > 화면에 보관. CFG.homeMap=1 이면 이 기기의 홈을 지도로 써요
    구성은 검색 포털(검색 링·카드)을 따르고, 색·로고·이름은 우리 것(LINUS)만 써요. */
@@ -18,7 +18,7 @@ const checks=()=>vtasks().filter(t=>!t.done&&t.res).length;
 /* 바로가기: [아이콘, 이름, 할 일, 색, 알림 수] */
 function shorts(){
   return [["pos","매장 POS","hmErp('pos')","#2f4a7d"],["revenue","판매 장부","hmLed()","#a8660c"],["office","AI 스튜디오","go('office')","#7d5a86",checks()],["aichat","AI chat","go('aichat')","#2f7f93"],
-    ["contents","컨텐츠","go('contents')","#3b7a70"],["schedule","일정","go('schedule')","#5f7d5c"],["messenger","메신저","go('messenger')","#a8506a",msgUnreadAll()],["travelmap","ellttoong","location.href='travel/'","#8a5a3c"]];
+    ["contents","컨텐츠","go('contents')","#3b7a70"],["schedule","일정","go('schedule')","#5f7d5c"],["messenger","메신저","go('messenger')","#a8506a",msgUnreadAll()],["travelmap","ellttoong","location.href='travel/'","#8a5a3c"],["bed","에이스침대","npAce()","#2f4a7d"]];
 }
 
 /* ── 검색 ── */
@@ -26,7 +26,7 @@ const ORD=["메뉴","직원","장부","컨텐츠","일정","할 일","업무","�
 function find(q){ /* 자료 찾기는 앱의 통합 검색(gSearchIndex)을 그대로 써요 */
   const k=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!k.length)return [];
   const by={},put=(kind,t,s,a)=>{const L=by[kind]=by[kind]||[];if(L.length<4)L.push({k:kind,t,s,a})},hit=x=>k.every(w=>x.includes(w));
-  [["배송 분포 지도","go('map')"],["월 손익","hmErp('pnl')"]].forEach(x=>{if(hit(x[0]))put("메뉴",x[0],"",x[1])});
+  [["배송 분포 지도","go('map')"],["월 손익","hmErp('pnl')"],["에이스침대 홈페이지","npAce()"]].forEach(x=>{if(hit(x[0]))put("메뉴",x[0],"",x[1])});
   D.set.agents.forEach(g=>{if(hit([g.name,g.dept,g.title].join(" ").toLowerCase()))put("직원",g.name,g.dept,`npStaff('${sid(g.agent)}')`)});
   gSearchIndex().forEach(r=>{if(hit(r.text))put(r.kind,r.title,r.kind==="메뉴"?"":r.sub,r.act)});
   return ORD.flatMap(x=>by[x]||[]).slice(0,16);
@@ -97,12 +97,13 @@ function portal(){
   return `<div id="npt" class="${dark?"dk":""}"><nav class="np-top" aria-label="홈 위쪽"><span>${dt}</span><div><button class="np-pay" onclick="hmErp('pos')">L POS</button><button class="np-ut" onclick="go('messenger')" aria-label="메신저${u?`, 안 읽음 ${u}개`:""}">${sv("bell",18)}${u?"<i></i>":""}</button></div></nav>
   <section class="np-h"><h1>LINUS</h1><p>검색부터 업무까지, 오늘의 일을 한곳에서</p>
   <div class="np-sw"><form class="np-s" role="search" onsubmit="npSend();return false"><span aria-hidden="true">L</span><input id="npQ" type="search" value="${esc(Q)}" placeholder="무엇을 찾으세요?" aria-label="검색어" role="combobox" aria-expanded="false" aria-controls="npRes" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="npIn(this.value)" onfocus="npFocus(1)" onblur="npFocus(0)" onkeydown="npKey(event)"><button type="button" id="npX" onmousedown="event.preventDefault()" onclick="npClear()" aria-label="지우기" ${Q?"":"hidden"}>${sv("x",18,2)}</button><button aria-label="검색" onmousedown="event.preventDefault()">${sv("find",22,2.2)}</button></form><div id="npRes" role="listbox" aria-label="검색 결과" hidden></div></div>
-  <div class="np-sc">${shorts().map(s=>`<button onclick="${s[2]}"><span style="--c:${s[3]}">${ic(s[0],24)}${s[4]?`<i>${s[4]>99?"99+":s[4]}</i>`:""}</span>${s[1]}</button>`).join("")}</div></section>
+  <div class="np-sc">${shorts().map(s=>`<button onclick="${s[2]}"><span style="--c:${s[3]}">${I[s[0]]?sv(s[0],24):ic(s[0],24)}${s[4]?`<i>${s[4]>99?"99+":s[4]}</i>`:""}</span>${s[1]}</button>`).join("")}</div></section>
   ${now()}<section class="np-f"><article id="npWx">${wx()}</article><article>${news()}</article><article id="npBlog">${shop()}</article></section>
   <section class="np-f two"><article>${plan()}</article><article>${todo()}</article></section></div>`;
 }
 window.npWeek=()=>{WEEK=WEEK?0:1;wxDraw()};
 window.npWx=()=>{window.hmWxApi.load(WXCITY,1)};
+window.npAce=()=>{window.open("https://www.acebed.com/main/index.do","_blank","noopener,noreferrer")};
 window.npBlogGo=()=>{window.open(BLOG,"_blank","noopener,noreferrer")};
 window.npBlogRe=()=>{BF=0;BP=null;$("#npBlog").innerHTML=shop();blogLoad(1)};
 const wxDraw=()=>{const e=$("#npWx");if(e)e.innerHTML=wx()};
@@ -137,7 +138,7 @@ body:has(#npt) #bgph,body:has(#npt) #fab,body:has(#npt) #chatfab,body:has(.mapba
 .np-s>span{color:var(--g5);font:900 21px/1 NSN,sans-serif}#npt .np-s input{flex:1;min-width:0;width:auto;height:50px;margin:0;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;outline:0;color:var(--t1)!important;font:600 17px/1.3 Pretendard,sans-serif;appearance:none;-webkit-appearance:none}#npt .np-s input::placeholder{color:var(--t3);opacity:1}#npt .np-s input::-webkit-search-cancel-button{display:none}
 #npt .np-s button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--g5)}#npt .np-s button[hidden]{display:none}#npt #npX{color:var(--t3);width:36px}
 #npRes{position:absolute;left:0;right:0;top:66px;z-index:20;max-height:min(420px,55vh);overflow:auto;background:var(--b1);border:1px solid var(--l1);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.16)}#npRes[hidden]{display:none}#npRes>div{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;cursor:pointer;font-size:14px}#npRes>div.on,#npRes>div:hover{background:var(--b2)}#npRes em{flex:none;min-width:46px;text-align:center;font:700 11px/20px NSN,Pretendard,sans-serif;color:var(--gt);background:var(--gb);border-radius:4px;padding:0 5px;box-sizing:border-box}#npRes em.w{color:var(--t2);background:var(--b2);box-shadow:inset 0 0 0 1px var(--l1)}#npRes b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#npRes span{flex:none;font-size:12px;color:var(--t3)}
-.np-sc{width:min(760px,100%);margin:26px auto 0;display:grid;grid-template-columns:repeat(8,1fr);gap:14px 6px}#npt .np-sc button{text-align:center;font-size:12.5px;font-weight:700;white-space:nowrap;min-width:0}.np-sc span{position:relative;width:48px;height:48px;margin:0 auto 7px;display:grid;place-items:center;border-radius:14px;color:var(--c);background:var(--b2);border:1px solid var(--l2);transition:transform .2s cubic-bezier(.4,0,.2,1)}#npt.dk .np-sc span{filter:brightness(1.25)}.np-sc i{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#b3202c;color:#fff;font:700 11px/20px Pretendard,sans-serif}
+.np-sc{width:min(760px,100%);margin:26px auto 0;display:grid;grid-template-columns:repeat(9,1fr);gap:14px 6px}#npt .np-sc button{text-align:center;font-size:12.5px;font-weight:700;white-space:nowrap;min-width:0}.np-sc span{position:relative;width:48px;height:48px;margin:0 auto 7px;display:grid;place-items:center;border-radius:14px;color:var(--c);background:var(--b2);border:1px solid var(--l2);transition:transform .2s cubic-bezier(.4,0,.2,1)}#npt.dk .np-sc span{color:color-mix(in srgb,var(--c) 45%,#fff)}.np-sc i{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#b3202c;color:#fff;font:700 11px/20px Pretendard,sans-serif}
 #npt .np-now{width:100%;min-height:50px;margin-top:14px;padding:8px 16px;display:flex;align-items:center;gap:9px;background:var(--b1);border:1px solid var(--l1);border-radius:12px;font-size:14px;box-sizing:border-box}.np-now em{font:900 13px/1 NSN,sans-serif;color:var(--gt)}.np-now i{width:6px;height:6px;border-radius:50%;background:#3a5a98;flex:none}.np-now b{flex:1;font-weight:700;min-width:0}.np-now svg{color:var(--t3);flex:none}
 .np-f{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.np-f.two{grid-template-columns:repeat(2,minmax(0,1fr))}.np-f article{min-width:0;padding:18px 20px;border:1px solid var(--l1);border-radius:12px;background:var(--b1);box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .np-hd{display:flex;align-items:center;gap:8px;min-height:32px}#npt h2{font:800 17px/1.3 NSN,Pretendard,sans-serif;color:var(--t1);letter-spacing:-.02em}#npt .np-lk{color:var(--t3);font-size:13px;font-weight:700;padding:8px 0}#npt .np-hd .np-lk{margin-left:auto;white-space:nowrap}#npt .np-lk.m{padding:10px 0 0}
@@ -150,7 +151,7 @@ body:has(#npt) #bgph,body:has(#npt) #fab,body:has(#npt) #chatfab,body:has(.mapba
 @media(hover:hover){.np-sc button:hover span{transform:translateY(-2px)}#npt li>button:hover b,#npt li>a:hover b,#npt .np-lk:hover{color:var(--gt)}#npt .np-now:hover{border-color:var(--l3)}}
 @media(prefers-reduced-motion:reduce){.np-sc span{transition:none}}
 @media(max-width:1180px){.np-f:not(.two){grid-template-columns:repeat(2,minmax(0,1fr))}.np-f:not(.two) article:nth-child(3){grid-column:1/-1}}
-@media(max-width:720px){.np-h{padding:28px 12px 20px}.np-sc{grid-template-columns:repeat(4,1fr);gap:16px 4px}.np-f,.np-f.two,.np-f:not(.two){grid-template-columns:minmax(0,1fr);gap:10px}.np-f{margin-top:10px}#npt .np-now{margin-top:10px}.np-f article{padding:16px}.np-s{height:54px;padding-left:17px}#npRes{top:61px}}
+@media(max-width:720px){.np-h{padding:28px 12px 20px}.np-sc{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 2px}#npt .np-sc button{font-size:11.5px;letter-spacing:-.04em}.np-f,.np-f.two,.np-f:not(.two){grid-template-columns:minmax(0,1fr);gap:10px}.np-f{margin-top:10px}#npt .np-now{margin-top:10px}.np-f article{padding:16px}.np-s{height:54px;padding-left:17px}#npRes{top:61px}}
 `;document.head.appendChild(s);
 }
 })();
