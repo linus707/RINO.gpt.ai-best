@@ -10,7 +10,7 @@
   const cu = (u) => esc(String(u).replace(/['()\\]/g, (c) => '%' + c.charCodeAt(0).toString(16)));
   const fmt = (n) => Number(n).toLocaleString('ko-KR');
   const TMC = window.TRAVEL_MAP_CONFIG || {};
-  const PALETTE = ['#1d8bff', '#c8553d', '#5c6fb0', '#c08a2a', '#8e6cc9', '#3a86c8'];
+  const PALETTE = ['#b4472f', '#3b7a70', '#566688', '#a8660c', '#7d5a86', '#5f7d5c'];
 
   // ───────── 시트 읽기 (숙소 지도 app.js 와 같은 규칙) ─────────
   function parseCSV(text) {

@@ -14,29 +14,29 @@ document.addEventListener("securitypolicyviolation",function(e){if(e.effectiveDi
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1512" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Linus Company">
 <style>
 :root{color-scheme:light dark;
 --accent:#c8553d;--g:var(--accent);--g-soft:rgba(200,85,61,.12);
---bg:#f2f2f7;--tx:#1c1c1e;--mut:#6c6c70;--sep:rgba(60,60,67,.16);--fill:rgba(120,120,128,.14);--fill2:rgba(120,120,128,.08);
+--bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:rgba(80,56,40,.16);--fill:rgba(140,112,92,.14);--fill2:rgba(140,112,92,.08);
 --mat:rgba(255,255,255,.74);--mat-nav:rgba(249,249,251,.8);--mat-side:rgba(246,246,248,.78);--mat-sheet:rgba(255,255,255,.92);
---red:#ff3b30;--green:#34c759;--orange:#ff9500;--purple:#af52de;--indigo:#5856d6;
---idea:#ff9500;--make:#c8553d;--review:#af52de;--ready:#5856d6;--done:#34c759;
+--red:#b3202c;--green:#4f7f62;--orange:#a8660c;--purple:#7d5a86;--indigo:#566688;
+--idea:#a8660c;--make:#c8553d;--review:#7d5a86;--ready:#566688;--done:#4f7f62;
 --card:var(--mat);--line:var(--sep);--glass:var(--mat);--glass-b:var(--sep);--serif:inherit;--side:240px;
 --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
---accent:#d47a68;--bg:#000;--tx:#f5f5f7;--mut:#98989f;--sep:rgba(84,84,88,.55);--fill:rgba(120,120,128,.28);--fill2:rgba(120,120,128,.16);
---mat:rgba(28,28,30,.74);--mat-nav:rgba(22,22,24,.8);--mat-side:rgba(28,28,30,.78);--mat-sheet:rgba(36,36,38,.94);
---red:#ff453a;--green:#30d158;--orange:#ff9f0a;--purple:#bf5af2;--indigo:#5e5ce6;--idea:#ff9f0a;--make:#d47a68;--review:#bf5af2;--ready:#5e5ce6;--done:#30d158;
+--accent:#e28a70;--bg:#1a1512;--tx:#f7f0e9;--mut:#b5a79c;--sep:rgba(120,98,84,.42);--fill:rgba(140,112,92,.28);--fill2:rgba(140,112,92,.16);
+--mat:rgba(39,32,28,.9);--mat-nav:rgba(32,26,22,.94);--mat-side:rgba(39,32,28,.94);--mat-sheet:rgba(46,38,33,.97);
+--red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#e28a70;--review:#c49ccc;--ready:#9fb0d4;--done:#8fbf9c;
 --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4)}}
 :root[data-theme=dark]{color-scheme:dark;
---accent:#d47a68;--bg:#000;--tx:#f5f5f7;--mut:#98989f;--sep:rgba(84,84,88,.55);--fill:rgba(120,120,128,.28);--fill2:rgba(120,120,128,.16);
---mat:rgba(28,28,30,.74);--mat-nav:rgba(22,22,24,.8);--mat-side:rgba(28,28,30,.78);--mat-sheet:rgba(36,36,38,.94);
---red:#ff453a;--green:#30d158;--orange:#ff9f0a;--purple:#bf5af2;--indigo:#5e5ce6;--idea:#ff9f0a;--make:#d47a68;--review:#bf5af2;--ready:#5e5ce6;--done:#30d158;
+--accent:#e28a70;--bg:#1a1512;--tx:#f7f0e9;--mut:#b5a79c;--sep:rgba(120,98,84,.42);--fill:rgba(140,112,92,.28);--fill2:rgba(140,112,92,.16);
+--mat:rgba(39,32,28,.9);--mat-nav:rgba(32,26,22,.94);--mat-side:rgba(39,32,28,.94);--mat-sheet:rgba(46,38,33,.97);
+--red:#ff7b74;--green:#8fbf9c;--orange:#e5ab5c;--purple:#c49ccc;--indigo:#9fb0d4;--idea:#e5ab5c;--make:#e28a70;--review:#c49ccc;--ready:#9fb0d4;--done:#8fbf9c;
 --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4)}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -197,8 +197,8 @@ input[type=file]{padding:9px 10px}
 .tabs{display:flex;gap:2px;background:var(--fill);border-radius:9px;padding:2px;margin:12px 0;overflow:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tabs button{flex:1;border:0;background:none;padding:7px 12px;border-radius:7px;white-space:nowrap;color:var(--tx);font-size:14px;font-weight:500}
 .tabs button.on{background:#fff;color:#1c1c1e;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
-:root[data-theme=dark] .tabs button.on{background:#636366;color:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button.on{background:#636366;color:#fff}}
+:root[data-theme=dark] .tabs button.on{background:var(--g-soft);color:var(--accent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button.on{background:var(--g-soft);color:var(--accent)}}
 .chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .chips button{border:0;background:var(--fill);border-radius:999px;padding:6px 13px;font-size:14px}.chips button:active{opacity:.6}
 .chips button.on{background:var(--accent);color:#fff}
@@ -264,7 +264,7 @@ body.photo-on .dhead,body.photo-on .dhead .m{color:#fff;text-shadow:0 1px 12px r
 .bubble{border-radius:20px;padding:10px 14px;max-width:86%}
 h1,.logo,.idt{font-family:var(--hfont,inherit)}
 .hgrid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}.hgrid .card{margin:0}@media(min-width:760px){.hgrid{grid-template-columns:1fr 1fr}}
-.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#ff3b30}
+.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.swd{text-align:center;font-size:12px;opacity:.6;padding:4px 0}.sun{color:#b3202c}
 .sday{min-height:58px;border-radius:12px;padding:5px 3px 4px;background:var(--fill);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:inherit;cursor:pointer;min-width:0}.sday.empty0{background:none;cursor:default}
 .sday.sel{border-color:var(--accent)}.sday .sn{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.sday.td .sn{background:var(--accent);color:#fff}
 .sdots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.sdots i{width:6px;height:6px;border-radius:50%;display:block}.schs{display:none;width:100%;gap:2px;flex-direction:column}
@@ -285,7 +285,7 @@ h1,.logo,.idt{font-family:var(--hfont,inherit)}
 .bubble.sys{align-self:flex-start;background:var(--fill);border-bottom-left-radius:6px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .composer{border-radius:20px;padding:12px;display:grid;gap:8px;margin-top:6px;box-shadow:var(--shadow)}
 /* FAB */
-.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(0,122,255,.38);z-index:6;display:none;align-items:center;justify-content:center;transition:transform .12s}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(127,50,34,.28);z-index:6;display:none;align-items:center;justify-content:center;transition:transform .12s}
 .fab:active{transform:scale(.94)}
 .fab svg{width:26px;height:26px}
 .fab.chat{background:var(--mat-sheet);color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -307,8 +307,8 @@ body.staff .del{display:none}
 #tabbar button{background:none;border:0;color:var(--mut);font-size:10px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;padding:4px 0}
 #tabbar button svg{width:25px;height:25px}
 #tabbar button.on{color:var(--accent)}
-#tabbar button{position:relative}.tbb{position:absolute;top:0;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ff3b30;color:#fff;font:600 10px/16px inherit;font-style:normal;text-align:center}
-.navgrp{font-size:12px;font-weight:600;opacity:.55;padding:12px 10px 4px}.nbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b30;color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center}
+#tabbar button{position:relative}.tbb{position:absolute;top:0;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#b3202c;color:#fff;font:600 10px/16px inherit;font-style:normal;text-align:center}
+.navgrp{font-size:12px;font-weight:600;opacity:.55;padding:12px 10px 4px}.nbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#b3202c;color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center}
 @media(max-width:899px){
  #menu{display:none}#tabbar{display:flex}body.out #tabbar{display:none}
  #drawer{z-index:12}
@@ -361,97 +361,95 @@ body.out #bgph,body.out header{display:none!important}
 .auth h1,.auth .lead{word-break:keep-all}
 @media(max-width:480px){.auth{margin:28px 14px;padding:34px 22px 28px}.auth h1{font-size:23px}}
 .docimg{max-width:100%;border-radius:12px;margin:8px 0;display:block;background:#f4efe9;min-height:40px}
-/* ===== 삼성닷컴 느낌(밝은 화면): 흰 바탕·검정 글씨·넓은 여백·굵은 제목·알약 버튼·밑줄 탭 =====
-   삼성의 로고·사진·글꼴 파일은 쓰지 않고 디자인 느낌(색·여백·모서리·버튼 모양)만 따라 했어요. 어두운 화면은 그대로예요 */
-:root[data-theme=light]{--accent:#000;--g:#000;--g-soft:#f4f4f4;--bg:#fff;--tx:#000;--mut:#666;--sep:#e5e5e5;--fill:#f4f4f4;--fill2:#f8f8f8;
- --mat:#fff;--mat-nav:rgba(255,255,255,.96);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#000}
+/* ===== LINUS 색(밝은 화면): 무명천 바탕 + 에스프레소 글씨 + 테라코타 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
+:root[data-theme=light]{--accent:#b4472f;--g:var(--accent);--g-soft:#fbeae3;--bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:#e9dfd6;--fill:#f1e9e1;--fill2:#f6f0ea;
+ --mat:#fff;--mat-nav:rgba(255,253,251,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#b4472f}
 :root[data-theme=light] body{letter-spacing:-.02em}
-:root[data-theme=light] #bgph .bgdim{background:#fff!important}
+:root[data-theme=light] #bgph .bgdim{background:#f8f4ef!important}
 :root[data-theme=light] .glass,:root[data-theme=light] .card,:root[data-theme=light] .form,:root[data-theme=light] .doc,:root[data-theme=light] .tile,:root[data-theme=light] .lock,:root[data-theme=light] .stat,:root[data-theme=light] .chathead,:root[data-theme=light] .composer,:root[data-theme=light] .chatlist,:root[data-theme=light] header.x,:root[data-theme=light] #tabbar{-webkit-backdrop-filter:none;backdrop-filter:none}
-:root[data-theme=light] h1{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
+:root[data-theme=light] h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
 :root[data-theme=light] .sub,:root[data-theme=light] .m.sub{font-size:15px;margin-bottom:20px}
-:root[data-theme=light] .card{background:#f7f7f7;border-radius:24px;margin:20px 0;box-shadow:none}
+:root[data-theme=light] .card{background:#fff;border:1px solid #e9dfd6;border-radius:16px;margin:20px 0;box-shadow:none}
 :root[data-theme=light] .card h3{font-size:20px;font-weight:700;padding:20px 22px 8px;letter-spacing:-.03em}
 :root[data-theme=light] .card .body{padding:0 22px 20px}
-:root[data-theme=light] .item{border-bottom:1px solid #e5e5e5}
-:root[data-theme=light] .stat{background:#f7f7f7;border-radius:20px;padding:18px 20px;box-shadow:none}
+:root[data-theme=light] .item{border-bottom:1px solid #e9dfd6}
+:root[data-theme=light] .stat{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px;box-shadow:none}
 :root[data-theme=light] .stat b{font-weight:800;letter-spacing:-.04em}
-:root[data-theme=light] .stat.hl{background:#000;color:#fff}
-:root[data-theme=light] .tile{background:#f7f7f7;border-radius:20px;padding:18px 20px}
-:root[data-theme=light] .form{background:#f7f7f7;border-radius:20px;padding:18px}
-:root[data-theme=light] .btn{background:#000;color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
-:root[data-theme=light] .btn:hover{background:#222}
-:root[data-theme=light] .btn.ghost{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}
-:root[data-theme=light] .btn.ghost:hover{background:#f4f4f4}
-:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;box-shadow:inset 0 0 0 1px #d0d0d0;border-radius:12px;padding:13px 14px}
-:root[data-theme=light] input:focus,:root[data-theme=light] select:focus,:root[data-theme=light] textarea:focus{box-shadow:inset 0 0 0 2px #000}
-:root[data-theme=light] input[type=checkbox]{border-color:#999}
-:root[data-theme=light] .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e5e5e5;margin:18px 0}
-:root[data-theme=light] .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#666;border-bottom:3px solid transparent;margin-bottom:-1px}
-:root[data-theme=light] .tabs button.on{background:transparent;color:#000;font-weight:700;box-shadow:none;border-bottom-color:#000}
-:root[data-theme=light] .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d0d0d0;color:#000;padding:8px 16px}
-:root[data-theme=light] .chips button.on{background:#000;color:#fff;box-shadow:none}
+:root[data-theme=light] .stat.hl{border-color:transparent;background:var(--accent);color:#fff}
+:root[data-theme=light] .tile{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px}
+:root[data-theme=light] .form{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px}
+:root[data-theme=light] .btn{background:var(--accent);color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
+:root[data-theme=light] .btn:hover{filter:brightness(.92)}
+:root[data-theme=light] .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+:root[data-theme=light] .btn.ghost:hover{background:#f6f0ea}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;border-radius:12px;padding:13px 14px}
+:root[data-theme=light] input:focus,:root[data-theme=light] select:focus,:root[data-theme=light] textarea:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+:root[data-theme=light] input[type=checkbox]{border-color:#a8988c}
+:root[data-theme=light] .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e9dfd6;margin:18px 0}
+:root[data-theme=light] .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#6f625a;border-bottom:3px solid transparent;margin-bottom:-1px}
+:root[data-theme=light] .tabs button.on{background:transparent;color:var(--accent);font-weight:700;box-shadow:none;border-bottom-color:var(--accent)}
+:root[data-theme=light] .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;color:#2b221d;padding:8px 16px}
+:root[data-theme=light] .chips button.on{background:var(--accent);color:#fff;box-shadow:none}
 :root[data-theme=light] .navbtn{border-radius:12px;padding:11px 12px;font-size:15px}
-:root[data-theme=light] .navbtn svg{color:#000}
-:root[data-theme=light] .navbtn:hover{background:#f4f4f4}
-:root[data-theme=light] .navbtn.on{background:#f4f4f4;color:#000;font-weight:800}
-:root[data-theme=light] .pill[style*="--fill"]{color:#000}
-:root[data-theme=light] .fab{background:#000;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-:root[data-theme=light] header.x{background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5}
-:root[data-theme=light] #tabbar{background:#fff;border-top:1px solid #e5e5e5}
+:root[data-theme=light] .navbtn svg{color:var(--accent)}
+:root[data-theme=light] .navbtn:hover{background:#f6f0ea}
+:root[data-theme=light] .navbtn.on{background:var(--g-soft);color:var(--accent);font-weight:800}
+:root[data-theme=light] .pill[style*="--fill"]{color:#2b221d}
+:root[data-theme=light] .fab{background:var(--accent);box-shadow:0 6px 18px rgba(127,50,34,.28)}
+:root[data-theme=light] header.x{background:rgba(248,244,239,.97);border-bottom:1px solid #e9dfd6}
+:root[data-theme=light] #tabbar{background:#fff;border-top:1px solid #e9dfd6}
 :root[data-theme=light] #posbox{background:#fff}
-@media(min-width:900px){:root[data-theme=light] body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e5e5e5}}
+@media(min-width:900px){:root[data-theme=light] body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e9dfd6}}
 :root[data-theme=light] #bgph{display:none!important}
-:root[data-theme=light] body.photo-on .setsec,:root[data-theme=light] body.photo-on .hero,:root[data-theme=light] body.photo-on main>h1,:root[data-theme=light] body.photo-on main>.sub,:root[data-theme=light] body.photo-on .dhead,:root[data-theme=light] body.photo-on .dhead .m,:root[data-theme=light] header.x,:root[data-theme=light] header.x *{color:#000;text-shadow:none}
+:root[data-theme=light] body.photo-on .setsec,:root[data-theme=light] body.photo-on .hero,:root[data-theme=light] body.photo-on main>h1,:root[data-theme=light] body.photo-on main>.sub,:root[data-theme=light] body.photo-on .dhead,:root[data-theme=light] body.photo-on .dhead .m,:root[data-theme=light] header.x,:root[data-theme=light] header.x *{color:#2b221d;text-shadow:none}
 :root[data-theme=light] .fab svg,:root[data-theme=light] .fab svg *{color:#fff;stroke:#fff}
 :root[data-theme=light] .posbar h1{font-size:28px;margin:6px 0}
-:root[data-theme=light] .posbar a{color:#000;text-decoration:underline}
+:root[data-theme=light] .posbar a{color:#2b221d;text-decoration:underline}
 @media(prefers-color-scheme:light){
-/* ===== 삼성닷컴 느낌(밝은 화면): 흰 바탕·검정 글씨·넓은 여백·굵은 제목·알약 버튼·밑줄 탭 =====
-   삼성의 로고·사진·글꼴 파일은 쓰지 않고 디자인 느낌(색·여백·모서리·버튼 모양)만 따라 했어요. 어두운 화면은 그대로예요 */
-:root:not([data-theme=dark]){--accent:#000;--g:#000;--g-soft:#f4f4f4;--bg:#fff;--tx:#000;--mut:#666;--sep:#e5e5e5;--fill:#f4f4f4;--fill2:#f8f8f8;
- --mat:#fff;--mat-nav:rgba(255,255,255,.96);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#000}
+/* ===== LINUS 색(밝은 화면): 무명천 바탕 + 에스프레소 글씨 + 테라코타 버튼. 색 이름과 쓰임은 docs/LINUS_색상설계.md ===== */
+:root:not([data-theme=dark]){--accent:#b4472f;--g:var(--accent);--g-soft:#fbeae3;--bg:#f8f4ef;--tx:#2b221d;--mut:#6f625a;--sep:#e9dfd6;--fill:#f1e9e1;--fill2:#f6f0ea;
+ --mat:#fff;--mat-nav:rgba(255,253,251,.97);--mat-side:#fff;--mat-sheet:#fff;--shadow:none;--make:#b4472f}
 :root:not([data-theme=dark]) body{letter-spacing:-.02em}
-:root:not([data-theme=dark]) #bgph .bgdim{background:#fff!important}
+:root:not([data-theme=dark]) #bgph .bgdim{background:#f8f4ef!important}
 :root:not([data-theme=dark]) .glass,:root:not([data-theme=dark]) .card,:root:not([data-theme=dark]) .form,:root:not([data-theme=dark]) .doc,:root:not([data-theme=dark]) .tile,:root:not([data-theme=dark]) .lock,:root:not([data-theme=dark]) .stat,:root:not([data-theme=dark]) .chathead,:root:not([data-theme=dark]) .composer,:root:not([data-theme=dark]) .chatlist,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) #tabbar{-webkit-backdrop-filter:none;backdrop-filter:none}
-:root:not([data-theme=dark]) h1{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
+:root:not([data-theme=dark]) h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:28px 2px 6px}
 :root:not([data-theme=dark]) .sub,:root:not([data-theme=dark]) .m.sub{font-size:15px;margin-bottom:20px}
-:root:not([data-theme=dark]) .card{background:#f7f7f7;border-radius:24px;margin:20px 0;box-shadow:none}
+:root:not([data-theme=dark]) .card{background:#fff;border:1px solid #e9dfd6;border-radius:16px;margin:20px 0;box-shadow:none}
 :root:not([data-theme=dark]) .card h3{font-size:20px;font-weight:700;padding:20px 22px 8px;letter-spacing:-.03em}
 :root:not([data-theme=dark]) .card .body{padding:0 22px 20px}
-:root:not([data-theme=dark]) .item{border-bottom:1px solid #e5e5e5}
-:root:not([data-theme=dark]) .stat{background:#f7f7f7;border-radius:20px;padding:18px 20px;box-shadow:none}
+:root:not([data-theme=dark]) .item{border-bottom:1px solid #e9dfd6}
+:root:not([data-theme=dark]) .stat{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px;box-shadow:none}
 :root:not([data-theme=dark]) .stat b{font-weight:800;letter-spacing:-.04em}
-:root:not([data-theme=dark]) .stat.hl{background:#000;color:#fff}
-:root:not([data-theme=dark]) .tile{background:#f7f7f7;border-radius:20px;padding:18px 20px}
-:root:not([data-theme=dark]) .form{background:#f7f7f7;border-radius:20px;padding:18px}
-:root:not([data-theme=dark]) .btn{background:#000;color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
-:root:not([data-theme=dark]) .btn:hover{background:#222}
-:root:not([data-theme=dark]) .btn.ghost{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}
-:root:not([data-theme=dark]) .btn.ghost:hover{background:#f4f4f4}
-:root:not([data-theme=dark]) input,:root:not([data-theme=dark]) select,:root:not([data-theme=dark]) textarea{background:#fff;box-shadow:inset 0 0 0 1px #d0d0d0;border-radius:12px;padding:13px 14px}
-:root:not([data-theme=dark]) input:focus,:root:not([data-theme=dark]) select:focus,:root:not([data-theme=dark]) textarea:focus{box-shadow:inset 0 0 0 2px #000}
-:root:not([data-theme=dark]) input[type=checkbox]{border-color:#999}
-:root:not([data-theme=dark]) .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e5e5e5;margin:18px 0}
-:root:not([data-theme=dark]) .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#666;border-bottom:3px solid transparent;margin-bottom:-1px}
-:root:not([data-theme=dark]) .tabs button.on{background:transparent;color:#000;font-weight:700;box-shadow:none;border-bottom-color:#000}
-:root:not([data-theme=dark]) .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d0d0d0;color:#000;padding:8px 16px}
-:root:not([data-theme=dark]) .chips button.on{background:#000;color:#fff;box-shadow:none}
+:root:not([data-theme=dark]) .stat.hl{border-color:transparent;background:var(--accent);color:#fff}
+:root:not([data-theme=dark]) .tile{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px 20px}
+:root:not([data-theme=dark]) .form{background:#fff;border:1px solid #e9dfd6;border-radius:16px;padding:18px}
+:root:not([data-theme=dark]) .btn{background:var(--accent);color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;letter-spacing:-.02em}
+:root:not([data-theme=dark]) .btn:hover{filter:brightness(.92)}
+:root:not([data-theme=dark]) .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+:root:not([data-theme=dark]) .btn.ghost:hover{background:#f6f0ea}
+:root:not([data-theme=dark]) input,:root:not([data-theme=dark]) select,:root:not([data-theme=dark]) textarea{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;border-radius:12px;padding:13px 14px}
+:root:not([data-theme=dark]) input:focus,:root:not([data-theme=dark]) select:focus,:root:not([data-theme=dark]) textarea:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+:root:not([data-theme=dark]) input[type=checkbox]{border-color:#a8988c}
+:root:not([data-theme=dark]) .tabs{background:transparent;border-radius:0;padding:0;gap:22px;border-bottom:1px solid #e9dfd6;margin:18px 0}
+:root:not([data-theme=dark]) .tabs button{flex:none;padding:12px 2px;border-radius:0;font-size:16px;font-weight:500;color:#6f625a;border-bottom:3px solid transparent;margin-bottom:-1px}
+:root:not([data-theme=dark]) .tabs button.on{background:transparent;color:var(--accent);font-weight:700;box-shadow:none;border-bottom-color:var(--accent)}
+:root:not([data-theme=dark]) .chips button{background:#fff;box-shadow:inset 0 0 0 1px #d9ccc1;color:#2b221d;padding:8px 16px}
+:root:not([data-theme=dark]) .chips button.on{background:var(--accent);color:#fff;box-shadow:none}
 :root:not([data-theme=dark]) .navbtn{border-radius:12px;padding:11px 12px;font-size:15px}
-:root:not([data-theme=dark]) .navbtn svg{color:#000}
-:root:not([data-theme=dark]) .navbtn:hover{background:#f4f4f4}
-:root:not([data-theme=dark]) .navbtn.on{background:#f4f4f4;color:#000;font-weight:800}
-:root:not([data-theme=dark]) .pill[style*="--fill"]{color:#000}
-:root:not([data-theme=dark]) .fab{background:#000;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-:root:not([data-theme=dark]) header.x{background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5}
-:root:not([data-theme=dark]) #tabbar{background:#fff;border-top:1px solid #e5e5e5}
+:root:not([data-theme=dark]) .navbtn svg{color:var(--accent)}
+:root:not([data-theme=dark]) .navbtn:hover{background:#f6f0ea}
+:root:not([data-theme=dark]) .navbtn.on{background:var(--g-soft);color:var(--accent);font-weight:800}
+:root:not([data-theme=dark]) .pill[style*="--fill"]{color:#2b221d}
+:root:not([data-theme=dark]) .fab{background:var(--accent);box-shadow:0 6px 18px rgba(127,50,34,.28)}
+:root:not([data-theme=dark]) header.x{background:rgba(248,244,239,.97);border-bottom:1px solid #e9dfd6}
+:root:not([data-theme=dark]) #tabbar{background:#fff;border-top:1px solid #e9dfd6}
 :root:not([data-theme=dark]) #posbox{background:#fff}
-@media(min-width:900px){:root:not([data-theme=dark]) body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e5e5e5}}
+@media(min-width:900px){:root:not([data-theme=dark]) body:not(.out) #drawer nav{background:#fff;border-right:1px solid #e9dfd6}}
 :root:not([data-theme=dark]) #bgph{display:none!important}
-:root:not([data-theme=dark]) body.photo-on .setsec,:root:not([data-theme=dark]) body.photo-on .hero,:root:not([data-theme=dark]) body.photo-on main>h1,:root:not([data-theme=dark]) body.photo-on main>.sub,:root:not([data-theme=dark]) body.photo-on .dhead,:root:not([data-theme=dark]) body.photo-on .dhead .m,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) header.x *{color:#000;text-shadow:none}
+:root:not([data-theme=dark]) body.photo-on .setsec,:root:not([data-theme=dark]) body.photo-on .hero,:root:not([data-theme=dark]) body.photo-on main>h1,:root:not([data-theme=dark]) body.photo-on main>.sub,:root:not([data-theme=dark]) body.photo-on .dhead,:root:not([data-theme=dark]) body.photo-on .dhead .m,:root:not([data-theme=dark]) header.x,:root:not([data-theme=dark]) header.x *{color:#2b221d;text-shadow:none}
 :root:not([data-theme=dark]) .fab svg,:root:not([data-theme=dark]) .fab svg *{color:#fff;stroke:#fff}
 :root:not([data-theme=dark]) .posbar h1{font-size:28px;margin:6px 0}
-:root:not([data-theme=dark]) .posbar a{color:#000;text-decoration:underline}
+:root:not([data-theme=dark]) .posbar a{color:#2b221d;text-decoration:underline}
 }
 
 /* ---------- 왼쪽 사이드바 숨김·자동 숨김 (900px 이상 화면) ----------
@@ -463,14 +461,32 @@ body.out #bgph,body.out header{display:none!important}
  body.side-off:not(.out) #drawer{transform:translateX(-102%);pointer-events:none}
  body.side-off:not(.out) header,body.side-off:not(.out) main{margin-left:0} /* 열리면(side-off 해제) 내용이 오른쪽으로 밀려 글씨를 가리지 않아요 */
  
- #sideTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9;width:22px;height:72px;border:0;border-radius:0 14px 14px 0;background:#000;color:#fff;font-size:13px;opacity:.55;transition:opacity .2s,width .15s;display:none;align-items:center;justify-content:center;padding:0}
+ #sideTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9;width:22px;height:72px;border:0;border-radius:0 14px 14px 0;background:var(--accent);color:#fff;font-size:13px;opacity:.55;transition:opacity .2s,width .15s;display:none;align-items:center;justify-content:center;padding:0}
  #sideTab:hover,#sideTab:active{opacity:1;width:28px}
  body.side-off:not(.out) #sideTab{display:flex}
  #sidemode{display:flex;gap:4px;margin:8px 4px 6px;padding:3px;border-radius:10px;background:var(--fill)}
  #sidemode button{flex:1;border:0;background:none;border-radius:8px;padding:6px 2px;font-size:12px;font-weight:500;color:var(--mut)}
- #sidemode button.on{background:#fff;color:#000;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+ #sidemode button.on{background:var(--mat-sheet);color:var(--tx);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 }
 
+
+/* 직원 지시 버튼은 흰 바탕으로 두어 ＋ 버튼과 구분해요 */
+:root[data-theme=light] .fab.chat{background:#fff;box-shadow:0 0 0 1px #e9dfd6,0 6px 18px rgba(80,50,35,.16)}
+:root[data-theme=light] .fab.chat svg,:root[data-theme=light] .fab.chat svg *{color:var(--accent);stroke:var(--accent)}
+
+/* 어두운 화면: 밝은 테라코타 버튼에는 진한 글씨, 배경 사진은 글라스에서만 */
+:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#2a1712}
+:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#2a1712!important}
+:root[data-theme=dark]:not([data-skin=glass]) #bgph{display:none!important}
+:root[data-theme=dark]:not([data-skin=glass]) #sidemode button.on{background:var(--fill)}
+:root[data-theme=dark]:not([data-skin=glass]) body:not(:has(#aih)) .sun{color:#ff8a83}
+@media(prefers-color-scheme:dark){
+:root[data-theme=auto] body:not(:has(#aih)) :is(.btn:not(.ghost),.chips button.on,.cstab button.on,.stat.hl,.stat.hl small,.stsel,.fab:not(.chat),.fab:not(.chat) svg,.fab:not(.chat) svg *){color:#2a1712}
+:root[data-theme=auto] body:not(:has(#aih)) .pill:not([style*="--fill"]):not([style*="#"]){color:#2a1712!important}
+:root[data-theme=auto] #bgph{display:none!important}
+:root[data-theme=auto] #sidemode button.on{background:var(--fill)}
+:root[data-theme=auto] body:not(:has(#aih)) .sun{color:#ff8a83}
+}
 
 /* ════════ 글라스 겨울 스킨 (2026-12 · 레퍼런스 영상 반영) ════════
    사진이 화면 전체를 채우고, 사이드바·카드·시트·탭바가 반투명 유리로 떠 있어요. 설정 › 화면 모드에서 「기본」으로 되돌릴 수 있어요. */
@@ -737,13 +753,13 @@ function sdRestore(){SD_IDS.forEach(id=>{const el=document.getElementById(id);if
 if(FRESH_BOOT&&!CFG.token&&!CFG.fresh){CFG.fresh=1;saveCfg()}
 const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist&&!CFG.persisted)navigator.storage.persist().then(ok=>{if(ok){CFG.persisted=1;saveCfg()}})}catch{}};
 askPersist();document.addEventListener("click",askPersist,{once:true});
-/* 글라스 겨울 스킨: CFG.skin이 "classic"이 아니면 켜져요(기본). 켜면 다크 색 바탕 위에 유리 재질로 그려요 */
-const isGlass=()=>CFG.skin!=="classic";
-function applyTheme(){const g=isGlass();document.documentElement.dataset.skin=g?"glass":"";document.documentElement.dataset.theme=g?"dark":(CFG.theme||"auto");document.body&&document.body.classList.toggle("gskin",g);document.body&&document.body.classList.toggle("glite",g&&(()=>{try{return (navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4}catch{return false}})());try{applyBrand()}catch{}try{gSnowSet()}catch{}}
+/* 글라스 겨울 스킨: 설정에서 고른 기기만 켜져요(CFG.look="glass"). 기본은 LINUS 색이에요. 켜면 다크 색 바탕 위에 유리 재질로 그려요 */
+const isGlass=()=>CFG.look==="glass";
+function applyTheme(){const g=isGlass();document.documentElement.dataset.skin=g?"glass":"";document.documentElement.dataset.theme=g?"dark":(CFG.theme||"light");document.body&&document.body.classList.toggle("gskin",g);document.body&&document.body.classList.toggle("glite",g&&(()=>{try{return (navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4}catch{return false}})());try{applyBrand()}catch{}try{gSnowSet()}catch{}}
 applyTheme();
 function setTheme(v){CFG.theme=v;saveCfg();applyTheme();render()}
-function setSkin(v){CFG.skin=v;saveCfg();applyTheme();try{applyBg()}catch{}render()}
-const themeCard=()=>`<div class="card"><h3>화면 모드</h3><div class="body"><div class="m" style="margin-bottom:6px">스타일</div><div class="tabs">${[["glass","글라스 (겨울 숲)"],["classic","기본"]].map(([k,n])=>`<button class="${(isGlass()?"glass":"classic")===k?"on":""}" onclick="setSkin('${k}')">${n}</button>`).join("")}</div><div class="m sub">글라스는 사진이 화면 전체에 깔리고 메뉴·카드가 반투명 유리로 떠요. 글라스를 쓰는 동안은 어두운 글자 배경이 고정이에요.</div><div class="m" style="margin:10px 0 6px">밝기 (기본 스타일)</div><div class="tabs">${[["auto","자동"],["light","라이트"],["dark","다크"]].map(([k,n])=>`<button class="${(CFG.theme||"auto")===k?"on":""}" onclick="setTheme('${k}')">${n}</button>`).join("")}</div><div class="m sub" style="margin-bottom:0">자동은 기기의 라이트·다크 설정을 따라가요.</div></div></div>`;
+function setSkin(v){CFG.look=v;saveCfg();applyTheme();try{applyBg()}catch{}render()}
+const themeCard=()=>`<div class="card"><h3>화면 모드</h3><div class="body"><div class="m" style="margin-bottom:6px">스타일</div><div class="tabs">${[["linus","LINUS (기본)"],["glass","글라스 (겨울 숲)"]].map(([k,n])=>`<button class="${(isGlass()?"glass":"linus")===k?"on":""}" onclick="setSkin('${k}')">${n}</button>`).join("")}</div><div class="m sub">LINUS는 모든 화면이 같은 테라코타 색이에요. 글라스는 사진이 화면 전체에 깔리고 메뉴·카드가 반투명 유리로 떠요. 글라스를 쓰는 동안은 어두운 글자 배경이 고정이에요.</div><div class="m" style="margin:10px 0 6px">밝기 (LINUS 스타일)</div><div class="tabs">${[["auto","자동"],["light","라이트"],["dark","다크"]].map(([k,n])=>`<button class="${(CFG.theme||"light")===k?"on":""}" onclick="setTheme('${k}')">${n}</button>`).join("")}</div><div class="m sub" style="margin-bottom:0">자동은 기기의 라이트·다크 설정을 따라가요.</div></div></div>`;
 const setSync=t=>{const e=$("#sync");if(e)e.textContent=t};
 const gh=(path,opt={})=>fetch("https://api.github.com"+path,{...opt,headers:{Authorization:"Bearer "+CFG.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}});
 const LISTS=["contents","tasks","stock","sop","revenue","expenses","msgs","events","inv","invreq","invlog","proto","protorun","pushsubs","ledger","ledtrash","prices","dday","todo"];
@@ -3352,7 +3368,7 @@ function setSection(k){
   const adm=isAdmin(),x=staffParts();
   if(k==="people")return `${adm?`<h3 class="setsec">회원가입 승인</h3>${acctCard()}`:""}<h3 class="setsec">조직도</h3>${orgBody()}<h3 class="setsec">직원 명단 · AI 직원 · 초대</h3>${x.roster}${x.agents}${x.invite}`;
   if(k==="link")return `${connCard()}${vaultCard()}${syncCardUi()}${repoCardUi()}${adm?inboxCard():""}${adm?pushCard():""}${adm?calCard():""}${adm?cloudCard():""}${aiCardUi()}`;
-  if(k==="look")return `${adm&&window.homeCard?window.homeCard():""}${bgCard()}${adm?brandCard():""}${themeCard()}${adm?brandLinkCard():""}`;
+  if(k==="look")return `${adm&&window.homeCard?window.homeCard():""}${isGlass()?bgCard():""}${adm?brandCard():""}${themeCard()}${adm?brandLinkCard():""}`;
   if(k==="data")return `${adm?dataProtectCard():""}${adm?ledExportCard():""}${backupCardUi()}${importCardUi()}${skillCard()}`;
   return `${x.login}${bioCard()}`;
 }
@@ -3546,7 +3562,7 @@ views.proto=()=>{
 (function invMigrate(){
   try{D.stock.forEach(s=>{const id="s-"+s.id;if(!D.inv.some(x=>x.id===id)&&!D.del[id])D.inv.push({id,name:s.name,cat:"가구",qty:+s.qty||0,unit:"개",min:+s.min||0,loc:"",memo:""})})}catch{}
 })();
-const INV_ST=[["요청","#ff9500"],["주문","#007aff"],["입고","#34c759"],["반려","#8e8e93"]];
+const INV_ST=[["요청","#a8660c"],["주문","#566688"],["입고","#4f7f62"],["반려","#7f7167"]];
 /* 에이스침대 매장 재고: 프레임 · 매트리스 · 기타 가구 · 사은품 (분류는 4개로 고정) */
 const INV_TABS=[["frame","프레임"],["mat","매트리스"],["furn","기타 가구"],["gift","사은품"]];
 const invCatOf=x=>{const c=String(x.cat||"");return /사은|증정/.test(c)?"사은품":/프레임|침대틀/.test(c)?"프레임":/매트리스|메트리스/.test(c)?"매트리스":/^기타 가구$/.test(c)?"기타 가구":"기타 가구"};
@@ -3673,7 +3689,7 @@ views.inventory=()=>{
   return head+`<div class="row" style="gap:8px;margin-bottom:8px"><button class="btn grow" onclick="invOpen('new')">＋ ${cat} 추가</button></div>${invEdit?form:""}
   <div class="filters"><input placeholder="${cat} 검색" value="${esc(invQ)}" oninput="invQ=this.value;render(true)"></div>
   <div class="chips"><button class="${invLow?"on":""}" onclick="invLow=!invLow;render()">부족한 것만</button></div>
-  ${list.map(x=>{const low=x.qty<=x.min;return `<div class="item"><div class="row" style="flex-wrap:wrap"><div class="grow"><div class="t">${esc(x.name)} ${low?'<span class="pill" style="background:#ff3b30">부족</span>':""}</div><div class="m">${[x.spec,x.color,x.loc].filter(Boolean).map(esc).join(" · ")}${x.spec||x.color||x.loc?" · ":""}부족 기준 ${x.min}${esc(x.unit)}${x.memo?" · "+esc(x.memo):""}</div></div>
+  ${list.map(x=>{const low=x.qty<=x.min;return `<div class="item"><div class="row" style="flex-wrap:wrap"><div class="grow"><div class="t">${esc(x.name)} ${low?'<span class="pill" style="background:#b3202c">부족</span>':""}</div><div class="m">${[x.spec,x.color,x.loc].filter(Boolean).map(esc).join(" · ")}${x.spec||x.color||x.loc?" · ":""}부족 기준 ${x.min}${esc(x.unit)}${x.memo?" · "+esc(x.memo):""}</div></div>
     <div class="qty"><button onclick="invAdj('${x.id}',-1)" aria-label="${minus} 1">−</button><b class="${low?"low":""}">${x.qty}${esc(x.unit)}</b><button onclick="invAdj('${x.id}',1)" aria-label="${plus} 1">＋</button></div></div>
     <div class="row" style="gap:6px;margin-top:6px"><span class="m" style="margin:0">− ${minus} · ＋ ${plus}</span><span class="grow"></span><button class="pill" style="background:var(--g)" onclick="invOpen('${x.id}')">수정</button>${isAdmin()?`<button class="pill" style="background:var(--mut)" onclick="invDel('${x.id}')">삭제</button>`:""}</div></div>`}).join("")||`<div class="empty">${q||invLow?"조건에 맞는 품목이 없어요":`등록된 ${cat} 품목이 없어요. 위의 추가 버튼으로 시작해 보세요`}</div>`}`;
 };
@@ -3687,12 +3703,12 @@ const brandNow=()=>({c:(D.set.brand&&D.set.brand.c)||BRAND_DEFAULT,h:(D.set.bran
 const hex2rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h));if(!m)return[200,85,61];const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]};
 const rgb2hex=a=>"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
 const lumOf=rgb=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(rgb[0])+.7152*f(rgb[1])+.0722*f(rgb[2])};
-const isDarkNow=()=>{const t=CFG.theme||"auto";return t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)};
+const isDarkNow=()=>{const t=CFG.theme||"light";return t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)};
 function brandFont(){if(document.getElementById("hfont-css"))return;const l=document.createElement("link");l.id="hfont-css";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap";document.head.appendChild(l)}
 function applyBrand(){
   const b=brandNow(),st=document.documentElement.style,rgb=hex2rgb(b.c);
-  if(b.c.toLowerCase()===BRAND_DEFAULT){["--accent","--g-soft","--make"].forEach(k=>st.removeProperty(k))}
-  else{const c=isDarkNow()?rgb2hex(rgb.map(v=>v+(255-v)*.22)):rgb2hex(rgb);st.setProperty("--accent",c);st.setProperty("--make",c);st.setProperty("--g-soft",`rgba(${rgb.join(",")},.14)`)}
+  if(b.c.toLowerCase()===BRAND_DEFAULT){["--accent","--g-soft","--make"].forEach(k=>st.removeProperty(k));st.removeProperty("--brand-l")}
+  else{const c=isDarkNow()?rgb2hex(rgb.map(v=>v+(255-v)*.22)):rgb2hex(rgb);st.setProperty("--accent",c);st.setProperty("--brand-l",rgb2hex(rgb));st.setProperty("--make",c);st.setProperty("--g-soft",`rgba(${rgb.join(",")},.14)`)}
   if(b.h==="serif"){st.setProperty("--hfont",'"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif');brandFont()}else st.removeProperty("--hfont");
 }
 function brandSet(k,v){if(!isAdmin())return;D.set.brand={...brandNow(),[k]:v};D.set.u=Date.now();save();applyBrand();render()}
@@ -3885,10 +3901,12 @@ function homeToday(){
 
 /* ---------- 일정표 (월간 달력 · 날짜별 일정 · 컨텐츠/업무 마감 겹쳐 보기) ----------
    일정은 D.events 에 저장되고 기존 클라우드 동기화로 항목 단위로 합쳐져요. */
-const SCH_CATS=[["event","일정","#007aff"],["meet","회의","#af52de"],["consult","고객상담","#30b0c7"],["delivery","제품배송","#a2845e"],["shoot","촬영·여행","#ff9500"],["pub","발행","#34c759"],["leave","휴가","#ff3b30"]];
+const SCH_CATS=[["event","일정","#3b7a70"],["meet","회의","#7d5a86"],["consult","고객상담","#566688"],["delivery","제품배송","#b4472f"],["shoot","촬영·여행","#a8660c"],["pub","발행","#5f7d5c"],["leave","휴가","#a8506a"]];
 const schCat=k=>SCH_CATS.find(c=>c[0]===k)||SCH_CATS[0];
-const SCH_PAL=["#007aff","#5856d6","#af52de","#ff2d55","#ff3b30","#ff9500","#ffcc00","#34c759","#30b0c7","#a2845e","#8e8e93","#1c1c1e"];
-const evColor=e=>/^#[0-9a-f]{6}$/i.test(e.color||"")?e.color:schCat(e.cat)[2];
+const SCH_PAL=["#3b7a70","#566688","#7d5a86","#a8506a","#b3202c","#a8660c","#c99a2e","#5f7d5c","#4a8a94","#8a5a3c","#94867b","#2b221d"];
+/* 예전에 고른 원색은 저장값을 그대로 두고, 보일 때만 LINUS 색으로 바꿔요 */
+const SCH_OLD=["#007aff","#5856d6","#af52de","#ff2d55","#ff3b30","#ff9500","#ffcc00","#34c759","#30b0c7","#a2845e","#8e8e93","#1c1c1e"],schHue=c=>{const i=SCH_OLD.indexOf(String(c||"").toLowerCase());return i<0?c:SCH_PAL[i]};
+const evColor=e=>/^#[0-9a-f]{6}$/i.test(e.color||"")?schHue(e.color):schCat(e.cat)[2];
 let schColor="";
 const SS=(()=>{try{return JSON.parse(localStorage.getItem("rino-sch"))||{}}catch{return{}}})();
 const schSaveSS=()=>{try{localStorage.setItem("rino-sch",JSON.stringify(SS))}catch{}};
@@ -3899,7 +3917,7 @@ const WD=["일","월","화","수","목","금","토"];
 function schItems(date){
   const out=[],L=schLay();
   D.events.forEach(e=>{const end=e.end&&e.end>=e.date?e.end:e.date;if(date>=e.date&&date<=end)out.push({src:"ev",id:e.id,title:e.title,time:e.time||"",color:evColor(e),label:schCat(e.cat)[1],e})});
-  if(L.content)D.contents.forEach(c=>{if(c.due===date)out.push({src:"ct",id:c.id,title:c.title,time:"",color:"#5ac8fa",label:"컨텐츠 마감",c})});
+  if(L.content)D.contents.forEach(c=>{if(c.due===date)out.push({src:"ct",id:c.id,title:c.title,time:"",color:"#4a8a94",label:"컨텐츠 마감",c})});
   return out.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
 }
 function schMove(n){const[y,m]=schM.split("-").map(Number),d=new Date(y,m-1+n,1);schM=d.getFullYear()+"-"+p2(d.getMonth()+1);schEdit="";render()}
@@ -3920,7 +3938,7 @@ function schDetail(src,id){
     else if(schCan(e))btns=`<button class="btn" onclick="closeModal();schPick('${esc(e.date)}');schEditOpen('${e.id}')">수정</button><button class="btn ghost" onclick="closeModal();schDel('${e.id}')">삭제</button>`;
   }else if(src==="ct"){
     const c=D.contents.find(x=>String(x.id)===nid);if(!c)return;
-    t=c.title;color="#5ac8fa";label="컨텐츠 마감";when=c.due||"";body=c.memo||"";const st=stInfo(c.stage);if(st)meta.push("단계 "+st[1]);if(c.by)meta.push("담당 "+dn(c.by));if(c.brand)meta.push(c.brand);
+    t=c.title;color="#4a8a94";label="컨텐츠 마감";when=c.due||"";body=c.memo||"";const st=stInfo(c.stage);if(st)meta.push("단계 "+st[1]);if(c.by)meta.push("담당 "+dn(c.by));if(c.brand)meta.push(c.brand);
     btns=`<button class="btn" onclick="closeModal();${c.body?`openDoc('${sid(c.id)}')`:"go('contents')"}">컨텐츠 열기</button>`;
   }else{
     const k=D.tasks.find(x=>String(x.id)===nid);if(!k)return;
@@ -4046,7 +4064,7 @@ views.schedule=()=>{
   const row=x=>`<div class="schrow" style="cursor:pointer" onclick="schDetail('${x.src}','${sid(x.id)}')"><i class="schbar" style="background:${x.color}"></i><div class="grow" style="min-width:0"><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div><div class="m">${x.time?esc(x.time)+" · ":""}${esc(x.label)}${x.src==="ev"&&x.e.end?` · ${x.e.date.slice(5)} ~ ${x.e.end.slice(5)}`:""}</div></div><span class="m" aria-hidden="true">›</span></div>`;
   let ed=schEdit==="new"?{date:schSel,end:"",time:"",cat:"event",title:"",memo:""}:D.events.find(x=>x.id===schEdit);
   if(ed&&schDraft){ed={...ed,title:schDraft.t,date:schDraft.d||ed.date,end:schDraft.e,time:schDraft.tm,cat:schDraft.c||ed.cat,memo:schDraft.m};schDraft=null}
-  const curCol=/^#[0-9a-f]{6}$/i.test(schColor)?schColor:(ed?schCat(ed.cat)[2]:"#007aff");
+  const curCol=/^#[0-9a-f]{6}$/i.test(schColor)?schColor:(ed?schCat(ed.cat)[2]:SCH_CATS[0][2]);
   const form=ed?`<div class="form"><input id="sT" placeholder="일정 제목 (필수)" value="${esc(ed.title)}" onkeydown="if(event.key==='Enter')schSave()">
     <div class="filters"><label class="m">시작일<input id="sD" type="date" value="${esc(ed.date)}"></label><label class="m">종료일 (선택)<input id="sE" type="date" value="${esc(ed.end||"")}"></label></div>
     <div class="filters"><label class="m">시간 (선택)<input id="sTm" type="time" value="${esc(ed.time||"")}"></label><label class="m">종류<select id="sC">${SCH_CATS.map(c=>`<option value="${c[0]}" ${ed.cat===c[0]?"selected":""}>${c[1]}</option>`).join("")}</select></label></div>

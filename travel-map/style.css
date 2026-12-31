@@ -1,16 +1,16 @@
 /* 여행 숙소 지도 — 밝은 테마
    원칙: 흰 바탕 + 검정 글자 + 1px 회색 선으로 나누고, 색은 두 가지만 칠해요.
-   남보라(primary) = 행동(버튼·선택), 초록(accent) = 긍정·강조(평점·태그). 그림자는 떠 있는 것에만. */
+   테라코타(primary) = 행동(버튼·선택), 초록(accent) = 긍정·강조(평점·태그). 그림자는 떠 있는 것에만. */
 :root {
-  --primary-100: #F5F5FB; --primary-200: #EDEDF7; --primary-300: #DCDDEF; --primary-400: #B9BBE0;
-  --primary-700: #5055B1; --primary-800: #474C98; --primary-900: #2C307C;
-  --green-100: #F4FAF2; --green-200: #EDF7E9; --green-700: #4DAC27; --green-800: #3C9A17; --green-900: #2A760C;
+  --primary-100: #fdf4f0; --primary-200: #fbeae3; --primary-300: #f3d5c9; --primary-400: #e0a48f;
+  --primary-700: #b4472f; --primary-800: #a5402a; --primary-900: #7a2e1e;
+  --green-100: #f3f7f2; --green-200: #e8f0e8; --green-700: #4f7f62; --green-800: #42705a; --green-900: #355c46;
   --error-bg: #FDF2F2; --error-fg: #EC1F2D;
-  --gray-100: #F7F7F7; --gray-200: #F2F2F2; --gray-300: #EAEAEA; --gray-400: #D5D5D5; --gray-500: #CCCCCC;
-  --gray-600: #999999; --gray-700: #767676; --gray-800: #595959; --gray-900: #292929;
-  --bg: #FFFFFF; --bg-subtle: #F7F7F7;
-  --text: #000000; --text-2: #595959; --text-3: #767676;
-  --line: #EAEAEA; --line-strong: #D5D5D5;
+  --gray-100: #f8f4ef; --gray-200: #f1e9e1; --gray-300: #e9dfd6; --gray-400: #d9ccc1; --gray-500: #cfc0b3;
+  --gray-600: #94867b; --gray-700: #6f625a; --gray-800: #5a4d45; --gray-900: #2b221d;
+  --bg: #FFFFFF; --bg-subtle: #f8f4ef;
+  --text: #2b221d; --text-2: #5a4d45; --text-3: #6f625a;
+  --line: #e9dfd6; --line-strong: #d9ccc1;
   --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px; --r-full: 9999px;
   --shadow-sm: 0 5px 10px rgba(0,0,0,.10); --shadow-lg: 0 20px 40px rgba(0,0,0,.10);
   --ease: cubic-bezier(.4, 0, .2, 1);
@@ -318,7 +318,7 @@ body.rank-mode { overflow-y: auto; }
 .card-rank.live { background: var(--primary-900); }
 .area-info { border-left: 4px solid var(--c, transparent); }
 .tab.has-dot::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 2px; }
-.landmark { background: #1f2a44; }
+.landmark { background: #2b221d; }
 
 /* ── 메인(여행 홈)으로 가는 집 버튼 ── */
 .home-btn { flex: none; width: 40px; height: 40px; border-radius: var(--r-full); border: 1px solid var(--line-strong); display: grid; place-items: center;

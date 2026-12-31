@@ -85,7 +85,7 @@
         this.gmap = gmap;
         if (!gmap) { this.parts.forEach((p) => p.setMap(null)); if (this.label) this.label.setMap(null); return; }
         const path = this.pts.map(([lat, lng]) => ({ lat, lng }));
-        const color = this.style.color || '#5055B1';
+        const color = this.style.color || '#b4472f';
         const fill = new Polygon({ paths: path, strokeOpacity: 0, fillColor: this.style.fillColor || color, fillOpacity: this.style.fillOpacity ?? 0.1, clickable: !!this.handlers.click, zIndex: 1 });
         const dash = { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: color, strokeWeight: this.style.weight || 2, scale: 3 };
         const line = new Polyline({ path: [...path, path[0]], strokeOpacity: 0, icons: [{ icon: dash, offset: '0', repeat: '12px' }], clickable: false, zIndex: 2 });
@@ -97,7 +97,7 @@
       _label() {
         if (!this.tip || !this.gmap) return;
         if (this.label) this.label.setMap(null);
-        const c = this.getBounds().getCenter(); const color = this.style.color || '#5055B1';
+        const c = this.getBounds().getCenter(); const color = this.style.color || '#b4472f';
         this.label = new HtmlMarker([c.lat, c.lng], { interactive: false, zIndexOffset: -200, icon: { html: `<div class="area-label" style="--c:${color}">${this.tip}</div>`, iconAnchor: [0, 0] } });
         this.label.div.style.transform = 'translate(-50%, -50%)'; this.label.setMap(this.gmap);
       }
