@@ -12,7 +12,7 @@
   }, window.TRAVEL_MAP_CONFIG || {});
   const SAMPLE_URL = 'data/sample.csv';
   // 동네별 색 (남보라 · 산호 · 청록 · 겨자 · 보라 · 하늘 · 벽돌 · 초록)
-  const PALETTE = ['#5055B1', '#E0656B', '#2A9D8F', '#E39B2D', '#8E6CC9', '#3A86C8', '#C8553D', '#4DAC27'];
+  const PALETTE = ['#b4472f', '#3b7a70', '#566688', '#a8660c', '#7d5a86', '#5f7d5c', '#a8506a', '#8a5a3c'];
   const ALL = '전체 보기';
   const NEARBY_MIN_ZOOM = 14;
   const $ = (id) => document.getElementById(id);
