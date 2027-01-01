@@ -5386,6 +5386,14 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&s
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script src="studio.js"></script>
+<script>
+/* 새 버전 알림: 앱을 켜 둔 기기는 예전 화면을 계속 쓰게 돼요. 화면을 다시 볼 때와 10분마다 서버의 파일 시각을 확인하고, 새 버전이면 안내해요(저절로 새로고침하지는 않아요: 쓰던 글이 사라질 수 있어서) */
+(()=>{const mine=Date.parse(document.lastModified)||0;let at=0,shown=false;
+  async function chk(){if(shown||document.hidden||!navigator.onLine||Date.now()-at<60000)return;at=Date.now();try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),t=r.ok&&Date.parse(r.headers.get("last-modified")||"");if(t&&mine&&t-mine>2000)show()}catch{}}
+  function show(){shown=true;const d=document.createElement("div");d.id="newver";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--sep);border-radius:12px;padding:8px 8px 8px 14px;font-size:15px;box-shadow:0 8px 24px rgba(20,30,55,.2)";
+    d.innerHTML='<span style="word-break:keep-all">새 버전이 나왔어요. 쓰던 글은 먼저 저장해 주세요</span><button class="btn" style="flex:none;min-height:44px">새로고침</button>';d.querySelector("button").onclick=async e=>{e.target.disabled=true;await Promise.all([location.pathname,...[...document.scripts].map(s=>s.getAttribute("src")).filter(Boolean)].map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));location.reload()};document.body.appendChild(d)}
+  window.verChk=chk;setTimeout(chk,8000);setInterval(chk,600000);document.addEventListener("visibilitychange",chk);window.addEventListener("pageshow",chk)})();
+</script>
 <script src="aihome.js"></script>
 <script src="homemap.js"></script>
 <script src="portal.js"></script>

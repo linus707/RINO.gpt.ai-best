@@ -63,36 +63,57 @@ let S=blank();
    작업마다 하나씩 만드는 비공개 gist(studio.pg). 본 동기화 파일에 넣으면 10초마다 사진까지 오가서 느려지므로 나눴어요 */
 const PH=new Map(),PHX=new Map();   // 번호 → 그림, 번호 → "load" | "miss"
 const IMG={get:s=>s&&s.ph?PH.get(s.ph):undefined};
-const phOk=t=>typeof t==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t),phIds=l=>[...new Set((l||[]).map(s=>s.ph).filter(x=>/^[a-z0-9]{6,20}$/.test(x||"")))];
+const PHD="data:image/jpeg;base64,",phOk=t=>typeof t==="string"&&t.length>40&&t.startsWith(PHD)&&!/[^A-Za-z0-9+/=]/.test(t.slice(PHD.length)),phIds=l=>[...new Set((l||[]).map(s=>s.ph).filter(x=>/^[a-z0-9]{6,20}$/.test(x||"")))];
 const phImg=t=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=t});
-const phDb=(mode,f)=>new Promise(ok=>{try{const r=indexedDB.open("rino-studio",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onerror=()=>ok(null);
+const phDb=(mode,f)=>new Promise(done=>{const tmr=setTimeout(()=>done(null),4000),ok=v=>{clearTimeout(tmr);done(v)};/* 아이폰에서 가끔 응답이 없어 4초만 기다려요 */try{const r=indexedDB.open("rino-studio",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onerror=()=>ok(null);
   r.onsuccess=()=>{const db=r.result;try{const t=db.transaction("p",mode),q=f(t.objectStore("p"));t.oncomplete=()=>{db.close();ok(mode==="readonly"?q.result||null:true)};t.onerror=t.onabort=()=>{db.close();ok(null)}}catch{db.close();ok(null)}}}catch{ok(null)}});
 const phGet=id=>phDb("readonly",o=>o.get(id)),phPut=r=>phDb("readwrite",o=>o.put(r)),phDel=ids=>ids.length?phDb("readwrite",o=>{ids.forEach(i=>o.delete(i))}):0;
 const phNet=()=>!!(CFG.token&&CFG.gistId),phPgOk=g=>/^[0-9a-f]{20,40}$/.test(g||"")&&g!==CFG.gistId,PHN=id=>"ph-"+id+".txt",PHM="rino-studio-photo";
+/* 보관함 주소(pg)가 작업에 없거나 틀려도 사진 번호로 찾아요: 다른 기기가 먼저 저장해 주소가 덮였을 때를 위한 것 */
+async function phFind(ids){for(let n=1;n<4;n++){const r=await gh("/gists?per_page=100&page="+n,{cache:"no-store"});if(!r.ok)throw new Error(r.status);const l=await r.json(),g=l.find(g=>g.description===PHM&&ids.some(id=>(g.files||{})[PHN(id)]));if(g&&phPgOk(g.id))return g.id;if(l.length<100)break}return""}
+let PHWHY="";
 async function phLoad(slides,cid,pg,net){
   let want=phIds(slides).filter(id=>!PH.has(id)),got=0;if(!want.length)return 0;if(net)want.forEach(id=>PHX.set(id,"load"));
-  for(const id of [...want]){const r=await phGet(id),im=r&&phOk(r.data)&&await phImg(r.data);if(im){PH.set(id,im);PHX.delete(id);got++;want=want.filter(x=>x!==id)}}
+  const drop=id=>{PHX.delete(id);got++;want=want.filter(x=>x!==id)};
+  for(const id of [...want]){const r=await phGet(id),im=r&&phOk(r.data)&&await phImg(r.data);if(im){PH.set(id,im);drop(id)}}
   if(!net||!want.length)return got;
-  if(phNet()&&phPgOk(pg))try{const r=await gh("/gists/"+pg,{cache:"no-store"});if(r.ok){const fs=(await r.json()).files||{};
-    for(const id of want){const f=fs[PHN(id)];if(!f)continue;const t=f.truncated?await(await fetch(f.raw_url)).text():f.content,im=phOk(t)&&await phImg(t);if(im){PH.set(id,im);PHX.delete(id);got++;await phPut({id,cid,data:t,up:pg})}}}}catch(e){console.warn(e)}
-  want.forEach(id=>{if(!PH.has(id))PHX.set(id,"miss")});return got;
+  const pull=async g=>{const r=await gh("/gists/"+g,{cache:"no-store"});if(r.status===404)return;if(!r.ok)throw new Error(r.status);const fs=(await r.json()).files||{};
+    for(const id of [...want]){const f=fs[PHN(id)];if(!f)continue;let t=f.content;if(f.truncated){const x=await fetch(f.raw_url);if(!x.ok)throw new Error(x.status);t=await x.text()}const im=phOk(t)&&await phImg(t);if(im){PH.set(id,im);drop(id);phPut({id,cid,data:t,up:g})}}};
+  PHWHY="";
+  if(!phNet())PHWHY="이 기기는 동기화가 연결되지 않았어요. 설정에서 동기화를 먼저 연결해 주세요";
+  else try{if(phPgOk(pg))await pull(pg);if(want.length){const g=await phFind(want);if(g&&g!==pg)await pull(g)}if(want.length)PHWHY="사진이 아직 올라오지 않았어요. 사진을 넣은 기기에서 이 작업을 열고 「배경」 탭의 안내를 확인해 주세요"}
+  catch(e){console.warn(e);PHWHY=/^\d+$/.test(e.message)?`GitHub에서 사진을 받지 못했어요 (오류 ${e.message})`:"인터넷 연결을 확인해 주세요"}
+  want.forEach(id=>PHX.set(id,"miss"));return got;
 }
+/* 작업의 사진 불러오기. 다른 기기가 아직 올리는 중일 수 있어 조금 뒤 세 번 더 확인해요 */
+let phTry=0;function phOpen(n){clearTimeout(phTry);const l=S.slides,cid=S.cid,c=D.contents.find(x=>x.id===cid);if(!phIds(l).some(x=>!PH.has(x)))return;
+  phLoad(l,cid,c&&c.studio&&c.studio.pg,true).then(()=>{if(S.cid!==cid)return;phShow();if(phNet()&&n<3&&phIds(S.slides).some(x=>!PH.has(x)))phTry=setTimeout(()=>{if(page==="studio"&&S.cid===cid)phOpen(n+1)},[6000,20000,60000][n])})}
+/* 「배경」 탭 안내: 이 작업의 사진이 어디까지 저장됐는지 */
+const PHE=new Map();
+function phState(){if(!phIds(S.slides).length)return"";const c=S.cid&&D.contents.find(x=>x.id===S.cid),p=(t,b)=>`<p class="m" role="status" id="stPhS" style="margin:10px 0 0">${t}${b?` <button class="bt g" onclick="stPhUp()">지금 올리기</button>`:""}</p>`;
+  const ids=phIds(c&&c.studio&&c.studio.slides);if(!c||phIds(S.slides).some(x=>!ids.includes(x)))return p("위의 저장을 누르면 사진도 함께 저장돼요");
+  if(!phNet())return p("사진이 이 기기에만 있어요. 설정에서 동기화를 연결하면 다른 기기에서도 열려요");
+  if(phPgOk(c.studio.pg)&&!phWait().includes(S.cid))return p("사진까지 저장됐어요. 다른 기기에서도 열려요");
+  return p(PHE.get(S.cid)==="up"?"사진을 올리는 중이에요. 화면을 닫지 마세요":"사진이 아직 이 기기에만 있어요"+(PHE.get(S.cid)?` (${esc(PHE.get(S.cid))})`:""),PHE.get(S.cid)!=="up")}
 /* 글자를 치는 중이면 입력이 끊기지 않게 그림만 먼저 바꾸고, 멈춘 뒤에 화면을 새로 그려요(커서 자리는 그대로) */
 let phKey=0,phT=0;["input","compositionstart","compositionupdate"].forEach(t=>document.addEventListener(t,()=>{if(page==="studio")phKey=Date.now()},true));
 function phShow(){clearTimeout(phT);if(page!=="studio"||BK)return;if(Date.now()-phKey<1500){stPaintAll();phT=setTimeout(phShow,1500);return}
   const a=document.activeElement,id=a&&a.id,at=a&&/^(text|textarea)$/.test(a.type)?[a.selectionStart,a.selectionEnd]:0;redraw();const e=at&&id&&document.getElementById(id);if(e)e.setSelectionRange(...at)}
 const phWait=()=>{try{return JSON.parse(localStorage["rino-st-up"]||"[]")}catch{return[]}},phWaitSet=(cid,on)=>{try{const l=phWait().filter(x=>x!==cid);if(on)l.push(cid);localStorage["rino-st-up"]=JSON.stringify(l)}catch{}};
 let phQ=Promise.resolve();
-const phPush=(cid,gone)=>phQ=phQ.then(()=>phUp(cid,gone||[])).catch(e=>{console.warn(e);return"fail"});
+const phPush=(cid,gone)=>phQ=phQ.then(()=>{PHE.set(cid,"up");return phUp(cid,gone||[])}).then(r=>{PHE.delete(cid);return r},e=>{console.warn(e);PHE.set(cid,/^\d+$/.test(e.message)?"GitHub 오류 "+e.message:"인터넷 연결 확인");return"fail"});
 async function phUp(cid,gone,again){
   const find=()=>D.contents.find(c=>c.id===cid&&c.studio),c=find();if(!c){phWaitSet(cid,false);return"none"}
   if(!phNet())return"local";phWaitSet(cid,true);
   let pg=phPgOk(c.studio.pg)?c.studio.pg:"";const send=async files=>{const r=await gh(pg?"/gists/"+pg:"/gists",{method:pg?"PATCH":"POST",body:JSON.stringify(pg?{files}:{description:PHM,public:false,files:{"info.txt":{content:PHM},...files}})});
-    if(pg&&r.status===404)return"lost";if(!r.ok)throw new Error("사진 보관 "+r.status);
+    if(pg&&r.status===404)return"lost";if(!r.ok)throw new Error(r.status);
     if(!pg){pg=(await r.json()).id;const n=find();if(n){n.studio={...n.studio,pg};save()}}return"ok"};
-  for(const id of phIds(c.studio.slides)){const r=await phGet(id)||{id,cid,data:(PH.get(id)||{}).src};if(!phOk(r.data)||pg&&r.up===pg)continue;
-    if(await send({[PHN(id)]:{content:r.data}})==="lost"){if(again)throw new Error("사진 보관함이 없어요");const n=find();if(n){n.studio={...n.studio};delete n.studio.pg}return phUp(cid,[],true)}
+  const ids=phIds(c.studio.slides),recs=[];for(const id of ids){const r=await phGet(id);recs.push(r&&phOk(r.data)?r:{id,cid,data:(PH.get(id)||{}).src})}
+  if(!pg&&!again&&recs.some(r=>r.up||!phOk(r.data))){pg=await phFind(ids);const n=pg&&find();if(n){n.studio={...n.studio,pg};save()}}
+  for(const r of recs){const id=r.id;if(!phOk(r.data)||pg&&r.up===pg)continue;
+    if(await send({[PHN(id)]:{content:r.data}})==="lost"){if(again)throw new Error(404);const n=find();if(n){n.studio={...n.studio};delete n.studio.pg}return phUp(cid,[],true)}
     await phPut({...r,up:pg})}
+  if(!pg&&ids.length){phWaitSet(cid,false);return"part"}
   if(pg&&gone.length)try{await send(Object.fromEntries(gone.map(id=>[PHN(id),null])))}catch(e){console.warn(e)}
   phWaitSet(cid,false);return"ok";
 }
@@ -379,9 +400,9 @@ async function stSave(){
   save();render();if(!ids.length&&!gone.length){toast("컨텐츠에 저장했어요");return}
   const cid=S.cid;toast("저장하는 중이에요");let kept=true;for(const id of ids){const im=PH.get(id),old=await phGet(id);if(im&&!old&&!await phPut({id,cid,data:im.src}))kept=false}
   await phDel(gone);const r=await phPush(cid,gone);
-  toast(!ids.length?"컨텐츠에 저장했어요":r==="ok"?"사진까지 저장했어요. 다른 기기에서도 열려요":!kept?"글만 저장했어요. 이 기기에 사진을 둘 자리가 없어요":r==="local"?"사진까지 이 기기에 저장했어요. 동기화를 연결하면 다른 기기에서도 열려요":"사진은 이 기기에 저장했어요. 인터넷이 연결되면 다른 기기에도 올릴게요");
+  toast(!ids.length?"컨텐츠에 저장했어요":r==="ok"?"사진까지 저장했어요. 다른 기기에서도 열려요":!kept?"글만 저장했어요. 이 기기에 사진을 둘 자리가 없어요":r==="part"?"저장했어요. 이 기기에 없는 사진은 넣은 기기에서 올려 주세요":r==="local"?"사진까지 이 기기에 저장했어요. 동기화를 연결하면 다른 기기에서도 열려요":"사진은 이 기기에 저장했어요. 인터넷이 연결되면 다른 기기에도 올릴게요");phShow();
 }
-function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";MV=false;const l=S.slides;go("studio");scrollTo(0,0);if(phIds(l).some(x=>!PH.has(x)))phLoad(l,id,s.pg,true).then(phShow)}
+function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";MV=false;go("studio");scrollTo(0,0);phOpen(0)}
 
 /* ── 점검 (기계가 확인할 수 있는 것만) ── */
 function stCheck(sl,over){
@@ -483,7 +504,7 @@ views.studio=()=>{
   <label class="stlb" for="stH">제목${S.brand==="ace"?" <small>한글 12~18자, 2줄 이내</small>":""}</label><input id="stH" value="${esc(sl.headline)}" oninput="stUp('headline',this.value)">
   <label class="stlb" for="stBd">본문 <small>목록과 2열은 줄을 바꿔 나눠요</small></label><textarea id="stBd" rows="5" oninput="stUp('body',this.value)">${esc(sl.body)}</textarea>
   <label class="stlb" for="stRev">AI에게 이 장만 고쳐 달라고 하기</label><div style="display:flex;gap:8px"><input id="stRev" style="flex:1;min-width:0;width:auto" placeholder="예: 제목을 더 짧게" onkeydown="if(event.key==='Enter'&&!event.isComposing)stRevise()"><button class="bt g" ${busy?"disabled":""} onclick="stRevise()">${busy==="rev"?"고치는 중":"고치기"}</button></div>`,
-  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stMv(true)">사진 위치·밝기 맞추기</button><button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>${sl.ph&&!IMG.get(sl)?`<p class="m" role="status" style="margin:10px 0 0">${PHX.get(sl.ph)==="load"?"사진을 불러오는 중이에요":`사진을 불러오지 못했어요. 인터넷과 동기화 연결을 확인해 주세요 <button class="bt g" onclick="stPhAgain()">다시 불러오기</button> <button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`}</p>`:""}
+  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stMv(true)">사진 위치·밝기 맞추기</button><button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>${sl.ph&&!IMG.get(sl)?`<p class="m" role="status" style="margin:10px 0 0">${PHX.get(sl.ph)==="load"?"사진을 불러오는 중이에요":`사진을 불러오지 못했어요. ${esc(PHWHY)} <button class="bt g" onclick="stPhAgain()">다시 불러오기</button> <button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`}</p>`:phState()}
   ${sl.note?`<p class="stnote">추천 사진: ${esc(sl.note)}</p>`:""}
   <span class="stlb">자동 배경${IMG.get(sl)?" <small>사진을 빼면 보여요</small>":""}</span><div class="stscn">${b.scenes.map((s,i)=>`<button type="button" class="${i===sl.scene?"on":""}" aria-pressed="${i===sl.scene}" onclick="stUp('scene',${i},1)"><canvas data-sc="${i}"></canvas>${esc(s[1].split(" · ").pop())}</button>`).join("")}</div>
   <details${S.promptOut?" open":""}><summary>외부 이미지 AI용 지시문</summary><p class="stnote" style="margin:0 0 10px">ChatGPT 같은 이미지 AI에 붙여넣어 배경을 만들고, 그 사진을 위에서 넣으세요.${S.brand==="ace"?" 침대는 AI로 만들지 말고 실제 모델 사진을 쓰세요.":""}</p>${S.promptOut?`<textarea rows="7" id="stPo" aria-label="지시문">${esc(S.promptOut)}</textarea>`:""}<div class="stacts" style="margin-top:8px"><button class="bt g" ${busy?"disabled":""} onclick="stPromptGo()">${busy==="prm"?"쓰는 중":S.promptOut?"다시 쓰기":"지시문 만들기"}</button>${S.promptOut?`<button class="bt g" onclick="stCopy('stPo')">지시문 복사</button>`:""}</div></details>`,
@@ -610,7 +631,8 @@ Object.assign(window,{
     const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
       const t=new Image(),pid=uid()+uid();t.onload=()=>{PH.set(pid,t);(all?S.slides:[S.slides[S.i]]).forEach(s=>{if(s.ph){delete s.px;delete s.py;delete s.pz;delete s.pb}s.ph=pid});redraw()};t.src=c.toDataURL("image/jpeg",.88)};im.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽지 못했어요")};im.src=u},
   stPhotoOff(){const s=S.slides[S.i];if(s)delete s.ph;redraw()},
-  stPhAgain(){const c=D.contents.find(x=>x.id===S.cid);phLoad(S.slides,S.cid,c&&c.studio&&c.studio.pg,true).then(phShow);redraw()}
+  stPhAgain(){phOpen(0);redraw()},
+  async stPhUp(){const cid=S.cid,q=phPush(cid);setTimeout(phShow,50);const r=await q;phShow();toast(r==="ok"?"사진을 올렸어요. 다른 기기에서도 열려요":"아직 올리지 못했어요. 안내를 확인해 주세요")}
 });
 
 /* 등록 — index.html 이 모두 올라온 뒤에 실행돼요 */
