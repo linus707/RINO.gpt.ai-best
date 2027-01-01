@@ -2132,15 +2132,15 @@ function prcParse(text){
   let ix={out:-1,name:0,price:1,cost:2,cat:3,code:-1,spec:-1,color:-1},start=0;const h=rows[0];
   const find=re=>h.findIndex(c=>re.test(c));
   if(h.some(c=>/제품|품명|상품|모델|품목/.test(c))||h.some(c=>/가격|판매가|소비자|정가/.test(c))){
-    start=1;const n=find(/제품|품명|상품|모델|품목/),pr=find(/판매가|소비자|정가|가격/),co=find(/납부|납품|공급|도매|원가|매입|단가/),ca=find(/분류|카테고리|구분|종류/),ou=find(/출고/);
+    start=1;const nm=find(/제품명|상품명|품명|모델명/),n=nm>=0?nm:h.findIndex(c=>/제품|상품|모델|품목/.test(c)&&!/코드|번호/.test(c)),pr=find(/판매가|소비자|정가|가격/),co=find(/납부|납품|공급|도매|원가|매입|단가/),c1=find(/분류|카테고리/),ca=c1>=0?c1:find(/구분|종류/),ou=find(/출고/);
     ix={out:ou,name:n>=0?n:0,price:pr>=0?pr:1,cost:co>=0&&co!==pr?co:-1,cat:ca>=0?ca:-1,code:find(/^코드$|상품코드|품번|code/i),spec:find(/규격|사이즈|크기/),color:find(/색상|컬러/)};
   }
   return rows.slice(start).map(r0=>{
-    const r=d===","?prcMergeNums(r0):r0,name=[r[ix.name],ix.spec>=0?r[ix.spec]:"",ix.color>=0?r[ix.color]:""].map(x=>(x||"").trim()).filter(Boolean).join(" · ").slice(0,80);
+    const r=d===","&&!(start&&r0.length<=h.length)?prcMergeNums(r0):r0,name=[r[ix.name],ix.spec>=0?r[ix.spec]:"",ix.color>=0?r[ix.color]:""].map(x=>(x||"").trim()).filter(Boolean).join(" · ").slice(0,80);
     let cost=ix.cost>=0?prcNum(r[ix.cost]):0,out=ix.out>=0?prcNum(r[ix.out]):0;
     if(cost&&!out)out=Math.round(cost*1.1);else if(out&&!cost)cost=Math.round(out/1.1);/* 출고가 = 공급가 + 부가세 10% */
     return {name,code:ix.code>=0?(r[ix.code]||"").slice(0,30):"",price:prcNum(r[ix.price]),cost,out,cat:ix.cat>=0?(r[ix.cat]||"").slice(0,20):""};
-  }).filter(x=>x.name&&x.price>0);
+  }).filter(x=>x.name&&(x.price>0||x.code&&x.cost>0)); /* 판매가가 없는 사은품·부속품도 원가가 있으면 담아요 */
 }
 /* 크롬 확장 프로그램이 AMS에서 담은 표를 보내오면 가져오기 창에 미리 채워 보여 줘요(저장은 내가 '가져오기'를 눌러야 해요). */
 let PENDING_PRC="";
@@ -2158,25 +2158,39 @@ function prcPending(){
 }
 function prcOpenImport(){
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="단가표 가져오기"><div class="row"><b class="grow" style="font-size:18px">단가표 가져오기</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
-  <div class="m sub">AMS의 <b>엑셀 변환 → TAB 포맷 변환</b> 결과(또는 제품 표)를 복사해 아래에 붙여 넣으세요. (CSV 포맷도 읽어요) 첫 줄이 제목(제품명·판매가·납부단가·분류)이면 자동으로 열을 찾고, 제목이 없으면 <b>제품명, 판매가, 납부단가, 분류</b> 순서로 읽어요. AMS 표(코드·분류명·상품명·판매가·출고가·공급가)도 그대로 읽어요. 출고가나 공급가 중 하나만 있으면 <b>출고가 = 공급가 × 1.1(부가세 10%)</b>로 계산해 채워요. 같은 제품명은 값이 갱신돼요.</div>
+  <div class="m sub">AMS의 <b>엑셀 변환 → TAB 포맷 변환</b> 결과(또는 제품 표)를 복사해 아래에 붙여 넣으세요. (CSV 포맷도 읽어요) 첫 줄이 제목(제품명·판매가·납부단가·분류)이면 자동으로 열을 찾고, 제목이 없으면 <b>제품명, 판매가, 납부단가, 분류</b> 순서로 읽어요. AMS 표(코드·분류명·상품명·판매가·출고가·공급가)도 그대로 읽어요. 출고가나 공급가 중 하나만 있으면 <b>출고가 = 공급가 × 1.1(부가세 10%)</b>로 계산해 채워요. 이미 있는 제품은 <b>판매가·출고가·공급가만</b> 바뀌고, 이름·분류와 파일에 없는 제품은 그대로예요.</div>
   <div class="form" style="border:0;padding:0"><textarea id="prci" rows="8" placeholder="제품명&#9;판매가&#9;납부단가&#10;퀸 매트리스&#9;1,500,000&#9;900,000" oninput="prcPrev()"></textarea>
   <div class="m" id="prcpv"></div>
   <label class="m">또는 CSV 파일 <input type="file" accept=".csv,.txt,text/csv,text/plain" onchange="prcFile(this)"></label>
   <button class="btn" onclick="prcImport()">가져오기</button></div></div>`;
   $("#modal").classList.add("open");
 }
-function prcPrev(){const r=prcParse(($("#prci")||{}).value),el=$("#prcpv");if(el)el.textContent=r.length?`제품 ${r.length}개를 읽었어요 · 첫 줄: ${r[0].name} / 판매가 ${won(r[0].price)}${r[0].cost?" / 납부 "+won(r[0].cost):""}`:"읽을 수 있는 제품이 아직 없어요"}
+function prcPrev(){const r=prcParse(($("#prci")||{}).value),el=$("#prcpv");if(el)el.textContent=r.length?`제품 ${r.length}개를 읽었어요 · 첫 줄: ${r[0].name} / 판매가 ${won(r[0].price)}${r[0].out?" / 출고가 "+won(r[0].out):""}${r[0].cost?" / 공급가 "+won(r[0].cost):""} · ${(p=>`새로 추가 ${p.add.length}개, 금액 바뀜 ${p.up.length}개`)(prcPlan(r))}`:"읽을 수 있는 제품이 아직 없어요"}
 async function prcFile(inp){
   const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
   const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);
   if(t.includes("�")){try{t=new TextDecoder("euc-kr").decode(buf)}catch{}}
   const e=$("#prci");if(e){e.value=t.replace(/^﻿/,"");prcPrev()}
 }
+/* 이미 있는 제품은 판매가·출고가·공급가만 바꿔요(이름·분류·숨김·메모는 그대로). 파일에 없는 제품도 그대로예요 */
+function prcPlan(rows){
+  const byC=new Map(),byN=new Map(),byN0=new Map(),seen=new Set(),up=[],add=[];
+  D.prices.forEach(x=>{if(x.code){if(!byC.has(x.code))byC.set(x.code,x)}else if(!byN0.has(x.name))byN0.set(x.name,x);if(!byN.has(x.name))byN.set(x.name,x)});
+  rows.forEach(r=>{const k=r.code||r.name;if(seen.has(k))return;seen.add(k);
+    const x=r.code?byC.get(r.code)||byN0.get(r.name):byN.get(r.name);if(!x){add.push(r);return}
+    const c={};if(r.price&&r.price!==x.price)c.price=r.price;if(r.cost&&r.cost!==x.cost)c.cost=r.cost;if(r.out&&r.out!==x.out)c.out=r.out;if(r.code&&!x.code)c.code=r.code;if(r.cat&&!x.cat)c.cat=r.cat;
+    if(Object.keys(c).length)up.push([x,c])});
+  return {up,add};
+}
 function prcImport(){
+  if(!isAdmin())return;
   const rows=prcParse(($("#prci")||{}).value);if(!rows.length){alert("읽을 수 있는 제품이 없어요. 제품명과 판매가 열이 있는지 확인해 주세요");return}
-  let add=0,upd=0;
-  rows.forEach(r=>{const x=r.code?(D.prices.find(q=>q.code===r.code)||D.prices.find(q=>!q.code&&q.name===r.name)):D.prices.find(q=>q.name===r.name);if(x){x.name=r.name;x.price=r.price;if(r.cost)x.cost=r.cost;if(r.out)x.out=r.out;if(r.cat)x.cat=r.cat;if(r.code)x.code=r.code;upd++}else{D.prices.push({id:uid(),...r});add++}});
-  closeModal();save();render();toast(`새 제품 ${add}개, 갱신 ${upd}개`);
+  const {up,add}=prcPlan(rows),news=add.map(r=>({id:uid(),...r}));
+  if(up.length||news.length)prcUndoPush([...up.map(a=>a[0]),...news.map(x=>({id:x.id,_new:1}))]);
+  up.forEach(([x,c])=>Object.assign(x,c));D.prices.push(...news);
+  /* 매장 POS에서 손으로 바꿔 둔 옛 가격이 새 판매가를 가리지 않게, 이 파일에 있는 코드만 풀어요 */
+  let pos=0;try{const k="buy.prices",o=JSON.parse(localStorage.getItem(k)||"{}")||{};rows.forEach(r=>{if(r.code&&r.price>0&&o[r.code]!==undefined&&o[r.code]!==r.price){delete o[r.code];pos++}});if(pos){localStorage.setItem(k,JSON.stringify(o));const f=document.querySelector("#posbox iframe");if(f)f.src=f.src}}catch{}
+  closeModal();save();render();toast(`새 제품 ${news.length}개, 금액 바뀐 제품 ${up.length}개${pos?` · POS에서 손으로 바꾼 가격 ${pos}개도 새 가격으로`:""}`);
 }
 function prcEdit(id){
   const x=id?D.prices.find(q=>q.id===id):{name:"",price:"",cost:"",cat:"",memo:""};if(!x)return;
