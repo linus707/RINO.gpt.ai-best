@@ -2901,7 +2901,7 @@ function renderProdPane(){
     +'<p class="hint" id="cloudInfo">'+esc(cloudInfoText())+'</p>'
     +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn" type="button" data-pp="cloudsync">지금 동기화</button><button class="btn outl" type="button" data-pp="cloudall">이 기기의 사진·설정 전부 올리기</button><button class="btn outl" type="button" data-pp="cloudcheck">연결·토큰 점검</button><button class="btn outl" type="button" data-pp="cloudforce">클라우드와 똑같이 맞추기(받기 우선)</button></div></section>'
     +'<section class="sh-sec"><h4>연결 안 된 사진 점검</h4><p class="hint">저장해 둔 사진인데 화면에 안 보일 때 눌러 보세요. 제품 이름이 바뀌어(타입 묶기·합치기·가격표 교체 등) 연결이 끊긴 사진을 찾아서, 가까운 제품에 다시 이어 줘요(사진 파일은 그대로 두고 연결 이름만 옮겨요).</p><div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="orph">사진 점검하기</button></div><ul class="mlist" id="orphList"></ul></section>'
-    +'<section class="sh-sec"><h4>사진 백업</h4><p class="hint">사진은 이 기기에만 저장돼요. 다른 태블릿으로 옮기거나 기기를 바꿀 때 백업 파일을 내보내 그 기기에서 불러와요. 예전 POS의 사진 백업 파일도 불러올 수 있어요. 지금 사진 '+PHOTO.size+'장.</p>'
+    +'<section class="sh-sec"><h4>사진·제품 설정 백업</h4><p class="hint">사진과 제품 설정(이름·옵션·삭제·바꾼 가격 등)을 파일로 내보내요. 기기를 바꾸거나 사진이 사라졌을 때 불러오면 비어 있는 것만 채워요. 출고가·공급가와 판매·상담 기록은 들어가지 않아요. 예전 POS의 사진 백업 파일도 불러올 수 있어요. 지금 사진 '+PHOTO.size+'장.</p>'
     +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="phexp">백업 내보내기</button><label class="btn outl" style="cursor:pointer"><input type="file" id="phImp" accept="application/json,.json" multiple hidden>백업 불러오기</label></div></section>'
     +'<section class="sh-sec"><h4>테스트 모드</h4><div class="srow"><span class="lb">테스트 모드'+(TEST?' (켜짐)':'')+'<small>연습·교육용이에요. 켜면 장바구니·견적·상담·판매 기록·가격 수정·사진을 실제와 따로 저장하고, 위쪽에 노란 「테스트 모드」 표시가 떠요. 처음 켤 때 지금 설정·가격표를 복사해 가요.</small></span><button class="tg" type="button" data-pp="test" aria-pressed="'+TEST+'" aria-label="테스트 모드"></button></div>'
     +(TEST?'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="testclear" style="color:var(--err);border-color:var(--err)">테스트 기록 모두 지우기</button></div>':'')+'</section>';
@@ -2950,15 +2950,37 @@ function exportPhotos(){
     rows=(rows||[]).filter(function(r){return r&&r.blob&&String(r.id).indexOf('th:')!==0});
     if(!rows.length){toast('저장된 사진이 없어요');return}
     return Promise.all(rows.map(function(r){return blobToData(r.blob).then(function(d){return {id:r.id,at:r.at||0,data:d}})})).then(function(out){
-      downloadBlob('pos-photos_'+localDate()+'.json',new Blob([JSON.stringify({kind:'pos-photos-v2',at:new Date().toISOString(),mph:SET.mph||{},photos:out})],{type:'application/json'}));
+      downloadBlob('pos-photos_'+localDate()+'.json',new Blob([JSON.stringify({kind:'pos-photos-v2',at:new Date().toISOString(),mph:SET.mph||{},cfg:cfgBackup(),photos:out})],{type:'application/json'}));
       toast('사진 '+out.length+'장을 백업 파일로 내보냈어요');
     });
   }).catch(function(){toast('사진을 내보내지 못했어요')});
+}
+/* 백업 파일에 함께 넣는 제품 설정: 이름·삭제·숨김·옵션·메뉴·직접 만든 제품·바꾼 가격. 출고가·공급가와 기록은 넣지 않아요 */
+function cfgBackup(){var o={set:{},prices:PRICES,custom:customList()};CL_KEYS.forEach(function(k){if(SET[k]!==undefined&&k!=='mph')o.set[k]=SET[k]});return o}
+/* 기기에서 비었거나 처음 값 그대로인 설정만 채워요. 이 기기에 이미 있는 설정은 덮어쓰지 않아요 */
+function cfgRestore(c){
+  if(!c||typeof c!=='object')return 0;
+  var n=0,isMap=function(v){return !!v&&typeof v==='object'&&!Array.isArray(v)},blank=function(v){return v==null||typeof v==='object'&&!Object.keys(v).length};
+  var fill=function(now,old){var out=Object.assign({},now),a=0;Object.keys(old).forEach(function(x){if(out[x]===undefined&&x!=='__proto__'){out[x]=old[x];a++}});return a?out:null};
+  var s=isMap(c.set)?c.set:{};
+  CL_KEYS.forEach(function(k){
+    var v=s[k],d=DEFAULT_SET[k];if(k==='mph'||k==='modeV'||blank(v)||JSON.stringify(v)===JSON.stringify(SET[k]))return;
+    if(d!=null&&(typeof v!==typeof d||Array.isArray(v)!==Array.isArray(d)))return; // 모양이 다른 값은 받지 않아요
+    if(blank(SET[k])||JSON.stringify(SET[k])===JSON.stringify(d)){SET[k]=v;n++}
+    else if(isMap(v)&&isMap(SET[k])){var m=fill(SET[k],v);if(m){SET[k]=m;n++}}
+  });
+  if(n)saveSet();
+  if(Array.isArray(c.custom)&&c.custom.length&&!customList().length&&saveCustom(c.custom))n++;
+  if(isMap(c.prices)){var ok={};Object.keys(c.prices).forEach(function(x){if(c.prices[x]>0)ok[x]=+c.prices[x]});var p=fill(PRICES,ok);if(p){PRICES=p;savePrices();n++}}
+  if(n&&SRC)rebuildAll(true);
+  return n;
 }
 function importPhotos(file){
   return file.text().then(function(t){
     var d=JSON.parse(t),out=[];
     if(!d||!Array.isArray(d.photos))throw 0;
+    var nset=d.kind==='pos-photos-v2'?cfgRestore(d.cfg):0;
+    if(d.cfg&&!d.photos.length){mphHeal(d.mph);if(VIEW==='list')renderList(false);admRefresh();renderProdPane();toast(nset?'제품 설정을 복원했어요':'이 기기 설정이 이미 백업과 같아서 바꾼 것이 없어요');return}
     d.photos.forEach(function(p){
       if(!p||!/^data:image\//.test(p.data))return;
       if(d.kind==='pos-photos-v2'&&/^(code|model|detail|mp):/.test(p.id)){out.push({id:p.id,blob:dataToBlob(p.data),at:p.at||Date.now()});return}
