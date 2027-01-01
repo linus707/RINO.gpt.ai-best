@@ -58,7 +58,51 @@ const FLOW=["요청 해석","요구사항 정리","모호성 확인","지시문 
 /* ── 상태 ── */
 const blank=()=>({brand:"ace",design:"B",dzSet:0,fmt:"45",prompt:"",count:5,title:"",concept:"",slides:[],caption:"",tags:"",brief:{},chk:[],i:0,cid:"",busy:"",promptOut:""});
 let S=blank();
-const IMG=new WeakMap();           // 슬라이드 → 업로드한 사진(저장 안 함)
+/* ── 사진 보관 ──
+   슬라이드에는 사진 번호(ph)만 적고 사진 자체는 따로 둬요: ① 화면용 PH(메모리) ② 이 기기 IndexedDB ③ 동기화가 켜져 있으면
+   작업마다 하나씩 만드는 비공개 gist(studio.pg). 본 동기화 파일에 넣으면 10초마다 사진까지 오가서 느려지므로 나눴어요 */
+const PH=new Map(),PHX=new Map();   // 번호 → 그림, 번호 → "load" | "miss"
+const IMG={get:s=>s&&s.ph?PH.get(s.ph):undefined};
+const phOk=t=>typeof t==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t),phIds=l=>[...new Set((l||[]).map(s=>s.ph).filter(x=>/^[a-z0-9]{6,20}$/.test(x||"")))];
+const phImg=t=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=t});
+const phDb=(mode,f)=>new Promise(ok=>{try{const r=indexedDB.open("rino-studio",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onerror=()=>ok(null);
+  r.onsuccess=()=>{const db=r.result;try{const t=db.transaction("p",mode),q=f(t.objectStore("p"));t.oncomplete=()=>{db.close();ok(mode==="readonly"?q.result||null:true)};t.onerror=t.onabort=()=>{db.close();ok(null)}}catch{db.close();ok(null)}}}catch{ok(null)}});
+const phGet=id=>phDb("readonly",o=>o.get(id)),phPut=r=>phDb("readwrite",o=>o.put(r)),phDel=ids=>ids.length?phDb("readwrite",o=>{ids.forEach(i=>o.delete(i))}):0;
+const phNet=()=>!!(CFG.token&&CFG.gistId),phPgOk=g=>/^[0-9a-f]{20,40}$/.test(g||"")&&g!==CFG.gistId,PHN=id=>"ph-"+id+".txt",PHM="rino-studio-photo";
+async function phLoad(slides,cid,pg,net){
+  let want=phIds(slides).filter(id=>!PH.has(id)),got=0;if(!want.length)return 0;if(net)want.forEach(id=>PHX.set(id,"load"));
+  for(const id of [...want]){const r=await phGet(id),im=r&&phOk(r.data)&&await phImg(r.data);if(im){PH.set(id,im);PHX.delete(id);got++;want=want.filter(x=>x!==id)}}
+  if(!net||!want.length)return got;
+  if(phNet()&&phPgOk(pg))try{const r=await gh("/gists/"+pg,{cache:"no-store"});if(r.ok){const fs=(await r.json()).files||{};
+    for(const id of want){const f=fs[PHN(id)];if(!f)continue;const t=f.truncated?await(await fetch(f.raw_url)).text():f.content,im=phOk(t)&&await phImg(t);if(im){PH.set(id,im);PHX.delete(id);got++;await phPut({id,cid,data:t,up:pg})}}}}catch(e){console.warn(e)}
+  want.forEach(id=>{if(!PH.has(id))PHX.set(id,"miss")});return got;
+}
+/* 글자를 치는 중이면 입력이 끊기지 않게 그림만 먼저 바꾸고, 멈춘 뒤에 화면을 새로 그려요(커서 자리는 그대로) */
+let phKey=0,phT=0;["input","compositionstart","compositionupdate"].forEach(t=>document.addEventListener(t,()=>{if(page==="studio")phKey=Date.now()},true));
+function phShow(){clearTimeout(phT);if(page!=="studio"||BK)return;if(Date.now()-phKey<1500){stPaintAll();phT=setTimeout(phShow,1500);return}
+  const a=document.activeElement,id=a&&a.id,at=a&&/^(text|textarea)$/.test(a.type)?[a.selectionStart,a.selectionEnd]:0;redraw();const e=at&&id&&document.getElementById(id);if(e)e.setSelectionRange(...at)}
+const phWait=()=>{try{return JSON.parse(localStorage["rino-st-up"]||"[]")}catch{return[]}},phWaitSet=(cid,on)=>{try{const l=phWait().filter(x=>x!==cid);if(on)l.push(cid);localStorage["rino-st-up"]=JSON.stringify(l)}catch{}};
+let phQ=Promise.resolve();
+const phPush=(cid,gone)=>phQ=phQ.then(()=>phUp(cid,gone||[])).catch(e=>{console.warn(e);return"fail"});
+async function phUp(cid,gone,again){
+  const find=()=>D.contents.find(c=>c.id===cid&&c.studio),c=find();if(!c){phWaitSet(cid,false);return"none"}
+  if(!phNet())return"local";phWaitSet(cid,true);
+  let pg=phPgOk(c.studio.pg)?c.studio.pg:"";const send=async files=>{const r=await gh(pg?"/gists/"+pg:"/gists",{method:pg?"PATCH":"POST",body:JSON.stringify(pg?{files}:{description:PHM,public:false,files:{"info.txt":{content:PHM},...files}})});
+    if(pg&&r.status===404)return"lost";if(!r.ok)throw new Error("사진 보관 "+r.status);
+    if(!pg){pg=(await r.json()).id;const n=find();if(n){n.studio={...n.studio,pg};save()}}return"ok"};
+  for(const id of phIds(c.studio.slides)){const r=await phGet(id)||{id,cid,data:(PH.get(id)||{}).src};if(!phOk(r.data)||pg&&r.up===pg)continue;
+    if(await send({[PHN(id)]:{content:r.data}})==="lost"){if(again)throw new Error("사진 보관함이 없어요");const n=find();if(n){n.studio={...n.studio};delete n.studio.pg}return phUp(cid,[],true)}
+    await phPut({...r,up:pg})}
+  if(pg&&gone.length)try{await send(Object.fromEntries(gone.map(id=>[PHN(id),null])))}catch(e){console.warn(e)}
+  phWaitSet(cid,false);return"ok";
+}
+/* 인터넷이 끊겨 못 올린 사진은 스튜디오를 열거나 다시 연결될 때 올려요 */
+let phAt=0;function phRetry(force){if(!phNet()||!force&&Date.now()-phAt<60000)return;phAt=Date.now();phWait().forEach(c=>phPush(c))}
+window.addEventListener("online",()=>phRetry(true));
+const SHT=new Set();async function phShelf(){phRetry();let n=0;for(const c of D.contents.filter(c=>c.studio).slice(0,20)){const s=(c.studio.slides||[])[0];if(!s||!s.ph||SHT.has(s.ph))continue;SHT.add(s.ph);n+=await phLoad([s],c.id,"",false)}if(n&&page==="studio")stPaintAll()}
+/* 휴지통에서도 완전히 지워진 작업의 사진 지우기. 되살린 작업이 아닌지, 우리가 만든 사진 보관함이 맞는지 확인한 뒤에만 지워요 */
+window.stPhDrop=recs=>setTimeout(async()=>{for(const r of recs){const st=r&&r.studio;if(!st||D.contents.some(c=>c.id===r.id)||D.ledtrash.some(t=>t.rec&&t.rec.id===r.id))continue;await phDel(phIds(st.slides));
+  if(SYNC_OK&&phNet()&&phPgOk(st.pg))try{const g=await gh("/gists/"+st.pg);if(g.ok&&(await g.json()).description===PHM)await gh("/gists/"+st.pg,{method:"DELETE"})}catch(e){console.warn(e)}}},4000);
 const sl0=(role="body")=>({role,kicker:"",headline:"",body:"",layout:role==="cover"?"top":role==="cta"?"cta":"top",scene:0,note:""});
 const B=()=>BR[S.brand];
 
@@ -327,14 +371,17 @@ function stMd(){
   const b=B();
   return `## 이미지 스튜디오 · ${b.name} · ${b.label}\n\n- 컨셉: ${S.concept||"-"}\n- 규격: ${FM[S.fmt].n}\n- 디자인: ${(DZ.find(x=>x[0]===S.design)||["","기본형"])[1]}\n\n`+S.slides.map((s,i)=>`### ${i+1}번 장 (${s.role} · ${s.layout})\n\n- 라벨: ${s.kicker||"-"}\n- 제목: ${s.headline}\n- 본문: ${(s.body||"-").replace(/\n/g,"\n  ")}\n- 사진·장면 방향: ${s.note||b.scenes[s.scene][1]}\n`).join("\n")+`\n## 캡션\n\n${S.caption||"-"}\n\n## 해시태그\n\n${S.tags||"-"}\n`;
 }
-function stSave(){
+async function stSave(){
   if(!S.slides.length)return;
   const rec={title:S.title||S.slides[0].headline||"이미지 스튜디오",ch:B().ch,memo:`${B().name} · 카드뉴스 ${S.slides.length}장 (이미지 스튜디오)`,body:stMd(),studio:{brand:S.brand,design:S.design,fmt:S.fmt,prompt:S.prompt,title:S.title,concept:S.concept,slides:S.slides,caption:S.caption,tags:S.tags,brief:S.brief,chk:S.chk}};
-  const ex=S.cid&&D.contents.find(c=>c.id===S.cid);
+  const ex=S.cid&&D.contents.find(c=>c.id===S.cid),had=ex&&ex.studio||{},ids=phIds(S.slides),gone=phIds(had.slides).filter(x=>!ids.includes(x));if(had.pg)rec.studio.pg=had.pg;rec.studio.slides=JSON.parse(JSON.stringify(S.slides));
   if(ex){Object.assign(ex,rec);ex.u=Date.now()}else{S.cid=uid();D.contents.unshift({id:S.cid,stage:"make",due:"",by:curName(),report:"",brand:"",...rec})}
-  save();toast("컨텐츠에 저장했어요 (사진은 저장되지 않아요. 다시 열면 사진만 다시 올려 주세요)");render();
+  save();render();if(!ids.length&&!gone.length){toast("컨텐츠에 저장했어요");return}
+  const cid=S.cid;toast("저장하는 중이에요");let kept=true;for(const id of ids){const im=PH.get(id),old=await phGet(id);if(im&&!old&&!await phPut({id,cid,data:im.src}))kept=false}
+  await phDel(gone);const r=await phPush(cid,gone);
+  toast(!ids.length?"컨텐츠에 저장했어요":r==="ok"?"사진까지 저장했어요. 다른 기기에서도 열려요":!kept?"글만 저장했어요. 이 기기에 사진을 둘 자리가 없어요":r==="local"?"사진까지 이 기기에 저장했어요. 동기화를 연결하면 다른 기기에서도 열려요":"사진은 이 기기에 저장했어요. 인터넷이 연결되면 다른 기기에도 올릴게요");
 }
-function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";MV=false;go("studio");scrollTo(0,0)}
+function stOpen(id){const c=D.contents.find(x=>x.id===id);if(!c||!c.studio)return;const s=c.studio;S={...blank(),brand:s.brand,design:s.design||"base",fmt:s.fmt,prompt:s.prompt||"",title:s.title||c.title,concept:s.concept||"",slides:JSON.parse(JSON.stringify(s.slides||[])),caption:s.caption||"",tags:s.tags||"",brief:s.brief||{},chk:s.chk||[],cid:id,count:(s.slides||[]).length||5};TAB="copy";MV=false;const l=S.slides;go("studio");scrollTo(0,0);if(phIds(l).some(x=>!PH.has(x)))phLoad(l,id,s.pg,true).then(phShow)}
 
 /* ── 점검 (기계가 확인할 수 있는 것만) ── */
 function stCheck(sl,over){
@@ -436,7 +483,7 @@ views.studio=()=>{
   <label class="stlb" for="stH">제목${S.brand==="ace"?" <small>한글 12~18자, 2줄 이내</small>":""}</label><input id="stH" value="${esc(sl.headline)}" oninput="stUp('headline',this.value)">
   <label class="stlb" for="stBd">본문 <small>목록과 2열은 줄을 바꿔 나눠요</small></label><textarea id="stBd" rows="5" oninput="stUp('body',this.value)">${esc(sl.body)}</textarea>
   <label class="stlb" for="stRev">AI에게 이 장만 고쳐 달라고 하기</label><div style="display:flex;gap:8px"><input id="stRev" style="flex:1;min-width:0;width:auto" placeholder="예: 제목을 더 짧게" onkeydown="if(event.key==='Enter'&&!event.isComposing)stRevise()"><button class="bt g" ${busy?"disabled":""} onclick="stRevise()">${busy==="rev"?"고치는 중":"고치기"}</button></div>`,
-  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stMv(true)">사진 위치·밝기 맞추기</button><button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>
+  bg:()=>`<span class="stlb">내 사진</span><div class="stacts" style="margin:0"><label class="bt stfile" style="flex:0 1 auto">이 장에 사진 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,0)"></label><label class="bt g stfile">모든 장에 넣기<input type="file" accept="image/*" hidden onchange="stPhoto(this,1)"></label>${IMG.get(sl)?`<button class="bt g" onclick="stMv(true)">사진 위치·밝기 맞추기</button><button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`:""}</div>${sl.ph&&!IMG.get(sl)?`<p class="m" role="status" style="margin:10px 0 0">${PHX.get(sl.ph)==="load"?"사진을 불러오는 중이에요":`사진을 불러오지 못했어요. 인터넷과 동기화 연결을 확인해 주세요 <button class="bt g" onclick="stPhAgain()">다시 불러오기</button> <button class="bt g" onclick="stPhotoOff()">사진 빼기</button>`}</p>`:""}
   ${sl.note?`<p class="stnote">추천 사진: ${esc(sl.note)}</p>`:""}
   <span class="stlb">자동 배경${IMG.get(sl)?" <small>사진을 빼면 보여요</small>":""}</span><div class="stscn">${b.scenes.map((s,i)=>`<button type="button" class="${i===sl.scene?"on":""}" aria-pressed="${i===sl.scene}" onclick="stUp('scene',${i},1)"><canvas data-sc="${i}"></canvas>${esc(s[1].split(" · ").pop())}</button>`).join("")}</div>
   <details${S.promptOut?" open":""}><summary>외부 이미지 AI용 지시문</summary><p class="stnote" style="margin:0 0 10px">ChatGPT 같은 이미지 AI에 붙여넣어 배경을 만들고, 그 사진을 위에서 넣으세요.${S.brand==="ace"?" 침대는 AI로 만들지 말고 실제 모델 사진을 쓰세요.":""}</p>${S.promptOut?`<textarea rows="7" id="stPo" aria-label="지시문">${esc(S.promptOut)}</textarea>`:""}<div class="stacts" style="margin-top:8px"><button class="bt g" ${busy?"disabled":""} onclick="stPromptGo()">${busy==="prm"?"쓰는 중":S.promptOut?"다시 쓰기":"지시문 만들기"}</button>${S.promptOut?`<button class="bt g" onclick="stCopy('stPo')">지시문 복사</button>`:""}</div></details>`,
@@ -472,7 +519,7 @@ function thumb(c,sl,p){ // p: brand, fmt, design, no, slot
 }
 function stAfter(){
   const fp=$(".stfp"),on=fp&&fp.querySelector(".on");if(on){const a=on.getBoundingClientRect(),z=fp.getBoundingClientRect();fp.scrollLeft+=a.left-z.left-(z.width-a.width)/2;dnd(fp)}
-  mvBind();stReady().then(()=>{if(page==="studio")stPaintAll()});
+  mvBind();if(!S.slides.length)phShelf();stReady().then(()=>{if(page==="studio")stPaintAll()});
 }
 function stPaintAll(){
   const cv=$("#stCv");if(cv)paint(cv,coverSlide(),{seed:"cover",design:S.design});
@@ -561,8 +608,9 @@ Object.assign(window,{
   stCopy(id){const e=document.getElementById(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value).then(()=>toast("복사했어요"),()=>{document.execCommand("copy");toast("복사했어요")})}catch{document.execCommand("copy");toast("복사했어요")}},
   stPhoto(inp,all){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
     const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      const t=new Image();t.onload=()=>{(all?S.slides:[S.slides[S.i]]).forEach(s=>{if(IMG.has(s)){delete s.px;delete s.py;delete s.pz;delete s.pb}IMG.set(s,t)});redraw()};t.src=c.toDataURL("image/jpeg",.88)};im.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽지 못했어요")};im.src=u},
-  stPhotoOff(){IMG.delete(S.slides[S.i]);redraw()}
+      const t=new Image(),pid=uid()+uid();t.onload=()=>{PH.set(pid,t);(all?S.slides:[S.slides[S.i]]).forEach(s=>{if(s.ph){delete s.px;delete s.py;delete s.pz;delete s.pb}s.ph=pid});redraw()};t.src=c.toDataURL("image/jpeg",.88)};im.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽지 못했어요")};im.src=u},
+  stPhotoOff(){const s=S.slides[S.i];if(s)delete s.ph;redraw()},
+  stPhAgain(){const c=D.contents.find(x=>x.id===S.cid);phLoad(S.slides,S.cid,c&&c.studio&&c.studio.pg,true).then(phShow);redraw()}
 });
 
 /* 등록 — index.html 이 모두 올라온 뒤에 실행돼요 */

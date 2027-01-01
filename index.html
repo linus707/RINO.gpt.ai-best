@@ -878,7 +878,9 @@ function trashPut(kind,e){
 }
 /* 보관 기간: 할 일 30일, 장부·일정·컨텐츠·수익 90일. 지난 것은 자동으로 사라져요 */
 const trashDays=k=>k==="tasks"?30:90;
-function trashPrune(){const n=D.ledtrash.length;D.ledtrash=D.ledtrash.filter(x=>x.at>Date.now()-trashDays(x.kind)*864e5);return n-D.ledtrash.length}
+function trashPrune(){const n=D.ledtrash.length,old=x=>!(x.at>Date.now()-trashDays(x.kind)*864e5);trashPics(D.ledtrash.filter(old));D.ledtrash=D.ledtrash.filter(x=>!old(x));return n-D.ledtrash.length}
+/* 완전히 지워지는 이미지 스튜디오 작업은 따로 보관한 사진도 함께 지워요(studio.js) */
+function trashPics(l){const r=l.filter(x=>x.kind==="contents"&&x.rec&&x.rec.studio).map(x=>x.rec);if(r.length&&window.stPhDrop)window.stPhDrop(r)}
 /* 할 일 완전 삭제: 휴지통에 남기지 않아요(되살릴 수 없음). ids=업무 id, tids=휴지통 id */
 function tasksPurge(ids,tids){
   if(dataGuard()||!isAdmin())return 0;
@@ -911,7 +913,7 @@ function ledRestoreTrash(id){
   if(kind==="ledger"){try{ledRevSync()}catch{}ledM=(r.date||today()).slice(0,7)}
   save();render();toast(SAFE_NAME[kind]+" 기록을 되살렸어요")
 }
-function ledPurgeTrash(id){if(dataGuard())return;if(!isAdmin()||!confirm("휴지통에서 완전히 지울까요? (되살릴 수 없어요)"))return;D.ledtrash=D.ledtrash.filter(x=>x.id!==id);save();render()}
+function ledPurgeTrash(id){if(dataGuard())return;if(!isAdmin()||!confirm("휴지통에서 완전히 지울까요? (되살릴 수 없어요)"))return;trashPics(D.ledtrash.filter(x=>x.id===id));D.ledtrash=D.ledtrash.filter(x=>x.id!==id);save();render()}
 const trashLabel=t=>{const r=t.rec||{},k=t.kind||"ledger";return k==="ledger"?(r.item||"(제품 미입력)")+(r.seller?" · "+r.seller:"")+" · 판매가 "+won(+r.price||0):k==="events"?(r.title||"(제목 없음)")+" · "+(r.date||""):k==="contents"||k==="tasks"?(r.title||"(제목 없음)")+(k==="tasks"?" · "+(r.who||""):""):(r.memo||"수익 기록")+" · "+won(+r.amount||0)};
 /* 데이터 잠금: 켜면 장부·일정·컨텐츠·수익 기록 등의 삭제와 전체 불러오기를 막아요. 풀 때 관리자 비밀번호가 필요해요 */
 const dataLocked=()=>!!CFG.dataLock;
