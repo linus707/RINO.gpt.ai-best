@@ -4747,7 +4747,7 @@ function cloudStatus(msg){
 function cloudBadge(){ // 화면 위쪽에 항상 보이는 동기화 상태(어디서 막혔는지 바로 알 수 있게)
   var b=document.getElementById('cloudBadge');if(!b)return;
   var c=cloudCfg(),m=cloudMeta();
-  if(!c.repo||!(c.rt||c.wt)){b.hidden=true;return}
+  if(!c.repo||!(c.rt||c.wt)){b.hidden=PHOTO.size>0;b.textContent='☁ 사진 연결 필요';b.style.color='#d92d20';b.title='눌러서 사진을 다시 받는 방법 보기';return}
   var q=m.q||{},pend=Object.keys(q.put||{}).length+Object.keys(q.del||{}).length+(m.setDirty?1:0),t,bad=false;
   if(!navigator.onLine){var pn=Object.keys((m.q||{}).put||{}).length+Object.keys((m.q||{}).del||{}).length+(m.setDirty?1:0);b.hidden=false;b.textContent='☁ 오프라인'+(pn?' · 올릴 것 '+pn+'건':'');b.style.color='#6b6b6b';b.title='인터넷이 연결되면 자동으로 이어져요';return}
   if(CL.busy)t='☁ '+(/올리는 중… \d+\/\d+/.test(CL.msg||'')?(CL.msg.match(/\d+\/\d+/)[0]+' 올리는 중'):'동기화 중…');
@@ -4775,9 +4775,27 @@ function utf8b64(t){return btoa(unescape(encodeURIComponent(t)))}
 function b64utf8(b){return decodeURIComponent(escape(atob(String(b||'').replace(/\s/g,''))))}
 function cloudGetManifest(){
   return ghFetch('/contents/'+encodeURI(CLOUD.dir)+'/index.json?ref='+CLOUD.br,{cache:'no-cache'}).then(function(r){
-    if(r.status===404)return {data:{v:1,photos:{}},sha:null};
+    if(r.status===404)return cloudIsNew().then(function(){return {data:{v:1,photos:{}},sha:null}});
     if(!r.ok)throw new Error('GitHub '+r.status+(r.status===401||r.status===403?' (토큰 권한을 확인해 주세요)':''));
-    return r.json().then(function(j){var d={};try{d=JSON.parse(b64utf8(j.content))}catch(e){}d.photos=d.photos||{};return {data:d,sha:j.sha}});
+    return r.json().then(function(j){
+      if(j.content)return {t:b64utf8(j.content),sha:j.sha};
+      return ghFetch('/contents/'+encodeURI(CLOUD.dir)+'/index.json?ref='+CLOUD.br,{cache:'no-cache',headers:{Accept:'application/vnd.github.raw+json'}}).then(function(x){if(!x.ok)throw new Error('사진 목록을 받지 못했어요 ('+x.status+')');return x.text()}).then(function(t){return {t:t,sha:j.sha}}); // 1MB가 넘으면 내용이 빠져서 와요
+    }).then(function(o){
+      var d;try{d=JSON.parse(o.t)}catch(e){d=null}
+      if(!d||typeof d.photos!=='object'||!d.photos)throw new Error('사진 목록을 읽지 못했어요. 이 기기 사진은 그대로 뒀어요'); // 못 읽은 것을 「사진 없음」으로 보면 기기 사진이 지워져요
+      return {data:d,sha:o.sha};
+    });
+  });
+}
+/* 목록이 404일 때: 정말 처음인지, 저장소가 안 보이는 것인지(비공개 저장소는 토큰이 안 맞아도 404) 가려요 */
+function cloudIsNew(){
+  return ghFetch('',{cache:'no-cache'}).then(function(r){
+    if(!r.ok)throw new Error('저장소를 볼 수 없어요. 앱 설정의 저장소 이름과 토큰을 확인해 주세요 ('+r.status+')');
+    return ghFetch('/contents/'+encodeURI(CLOUD.dir)+'?ref='+CLOUD.br,{cache:'no-cache'});
+  }).then(function(r){
+    if(r.status===404)return;
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    return r.json().then(function(a){if(Array.isArray(a)&&a.some(function(e){return e&&/\.jpg$/.test(e.name)}))throw new Error('사진은 있는데 목록을 찾지 못했어요. 잠시 뒤 다시 해 주세요')});
   });
 }
 function cloudList(){return ghFetch('/contents/'+encodeURI(CLOUD.dir)+'?ref='+CLOUD.br).then(function(r){return r.ok?r.json():[]}).then(function(a){return Array.isArray(a)?a:[]}).catch(function(){return []})}
@@ -4849,6 +4867,10 @@ function cloudPush(){
   return cloudEnsureBranch().then(function(){return cloudList()}).then(function(l){listed=l;return cloudGetManifest()}).then(function(mf){
     man=mf.data;man.photos=man.photos||{};var chain=Promise.resolve(),n=0,sincePut=0,msha=mf.sha,have={};
     listed.forEach(function(e){if(e&&e.name)have[e.name]=1});
+    var jpgs=listed.filter(function(e){return e&&/^p[\w]+\.jpg$/.test(e.name)}),used={};Object.keys(man.photos).forEach(function(id){used[man.photos[id].f]=1});
+    var spare=jpgs.filter(function(e){return !used[e.name]}).length;
+    if(jpgs.length>=5&&!Object.keys(man.photos).length)throw new Error('클라우드 목록이 비어 있어서 올리지 않고 멈췄어요. 사진 파일은 그대로 있어요');
+    var noClean=spare>=20&&spare>jpgs.length/2; // 목록에 없는 사진이 너무 많으면 목록 쪽이 이상한 것이라 정리하지 않아요
     function flushMan(){ // 올린 만큼 목록을 먼저 저장해 둬요(중간에 창을 닫아도 올린 사진이 사라지지 않고, 다른 기기도 바로 받기 시작해요)
       man.at=Date.now();
       return cloudPutFile(CLOUD.dir+'/index.json',utf8b64(JSON.stringify(man)),msha,'POS 사진 목록(진행 중)').then(function(r){
@@ -4876,7 +4898,7 @@ function cloudPush(){
     }).then(function(){
       var keep={'index.json':1};Object.keys(man.photos).forEach(function(id){keep[man.photos[id].f]=1});
       var t={};trash.forEach(function(x){t[x.f]=1});
-      listed.forEach(function(e){if(e&&e.type==='file'&&!keep[e.name]&&!t[e.name]&&/^p[\w]+\.jpg$/.test(e.name)&&Date.now()-parseInt(e.name.slice(1,9),36)>3600000)trash.push({f:e.name,s:e.sha})}); // 예전에 올리다 실패해 남은 파일
+      if(!noClean)listed.forEach(function(e){if(e&&e.type==='file'&&!keep[e.name]&&!t[e.name]&&/^p[\w]+\.jpg$/.test(e.name)&&Date.now()-parseInt(e.name.slice(1,9),36)>3600000)trash.push({f:e.name,s:e.sha})}); // 예전에 올리다 실패해 남은 파일
       var c2=Promise.resolve(),k=0;
       trash.slice(0,150).forEach(function(x){c2=c2.then(function(){return cloudDelFile(CLOUD.dir+'/'+x.f,x.s,'POS 안 쓰는 사진 정리').then(function(){k++}).catch(function(){})})});
       return c2; // 정리는 실패해도 괜찮아요
@@ -4917,6 +4939,7 @@ function cloudPull(manual){
     if(man.cfg&&(man.cfg.at||0)>(m.cfgAt||0)){cloudApplyCfg(man.cfg);m=cloudMeta();m.cfgAt=man.cfg.at;cloudMetaSave(m);changed=true}
     var need=Object.keys(man.photos||{}).filter(function(id){var e=man.photos[id];return !pend[id]&&(!PHOTO.has(id)||(PHOTO_AT[id]||0)!==(e.at||0))});
     var gone=Object.keys(m.synced||{}).filter(function(id){return !(man.photos||{})[id]&&!pend[id]&&PHOTO.has(id)});
+    var held=[];if(gone.length>=5&&gone.length>Object.keys(m.synced||{}).length/2){held=gone;gone=[]} // 한꺼번에 절반 넘게 사라지면 잘못된 목록일 수 있어서 기기 사진을 지우지 않아요
     var chain=Promise.resolve(),n=0;
     need.forEach(function(id){chain=chain.then(function(){
       var e=man.photos[id];
@@ -4927,12 +4950,12 @@ function cloudPull(manual){
     })});
     gone.forEach(function(id){chain=chain.then(function(){return phTx('readwrite',function(st){st.delete('th:'+id);return st.delete(id)},true)}).then(function(){changed=true})});
     return chain.then(function(){
-      var mm=cloudMeta();mm.synced={};Object.keys(man.photos||{}).forEach(function(id){mm.synced[id]=man.photos[id].at||0});cloudMetaSave(mm);
+      var mm=cloudMeta(),was=mm.synced||{};mm.synced={};Object.keys(man.photos||{}).forEach(function(id){mm.synced[id]=man.photos[id].at||0});held.forEach(function(id){mm.synced[id]=was[id]||0});cloudMetaSave(mm);
       return changed?loadPhotos():null;
     }).then(function(){
       if(changed){try{if(SRC)rebuildAll(true);if(VIEW==='admin')admRefresh();if(cur&&VIEW==='detail')render()}catch(e){}}
       var m9=cloudMeta();m9.cloudN=Object.keys(man.photos||{}).length;cloudMetaSave(m9);
-      cloudStatus(miss?('일부만 받았어요 · 클라우드에 없는 사진 '+miss+'장 (사진을 관리하는 PC에서 「이 기기의 사진·설정 전부 올리기」를 다시 눌러 주세요)'):(manual||changed)?('동기화 완료 · 클라우드 사진 '+Object.keys(man.photos||{}).length+'장'+(n?' (새로 받음 '+n+')':'')):'');
+      cloudStatus(held.length?('동기화 실패: 클라우드 목록에서 사진 '+held.length+'장이 한꺼번에 사라져서, 이 기기 사진은 지우지 않고 남겨 뒀어요'):miss?('일부만 받았어요 · 클라우드에 없는 사진 '+miss+'장 (사진을 관리하는 PC에서 「이 기기의 사진·설정 전부 올리기」를 다시 눌러 주세요)'):(manual||changed)?('동기화 완료 · 클라우드 사진 '+Object.keys(man.photos||{}).length+'장'+(n?' (새로 받음 '+n+')':'')):'');
     });
   }).catch(function(e){cloudStatus('동기화 실패: '+(e&&e.message||e))}).then(function(){CL.busy=false});
 }
@@ -4942,7 +4965,9 @@ function cloudAll(){ // 이 기기의 사진·설정을 전부 올릴 목록에 
   m.kat=m.kat||{};CFG_KEYS.forEach(function(k){m.kat[k]=Date.now()});m.setDirty=1;cloudMetaSave(m);cloudSchedule();cloudStatus('올릴 목록을 만들었어요 · 곧 올려요');
 }
 function cloudTick(){if(!navigator.onLine){cloudBadge();return Promise.resolve()}return cloudPush().then(function(){return cloudPull(false)}).then(function(){return recSync()}).then(cloudBadge)}
-setTimeout(function(){var b=document.getElementById('cloudBadge');if(b){b.addEventListener('click',function(){cloudStatus('확인 중…');cloudPush().then(function(){return cloudPull(true)})});cloudBadge()}},0);
+setTimeout(function(){var b=document.getElementById('cloudBadge');if(b){b.addEventListener('click',function(){
+  var c=cloudCfg();if(!c.repo||!(c.rt||c.wt)){alert('이 기기에 저장소 연결 정보가 없어서 사진을 받을 수 없어요. 사진은 클라우드에 따로 보관돼 있어요.\n\n1. Linus Company 앱을 열고 설정으로 가요\n2. 「스마트폰·다른 기기와 공유」에서 「보관본에서 복원」을 눌러요\n3. 관리자 비밀번호를 넣어요\n4. 이 화면을 다시 열면 사진이 자동으로 받아져요');return}
+  cloudStatus('확인 중…');cloudPush().then(function(){return cloudPull(true)}).then(function(){if(CL.msg)toast(CL.msg)})});cloudBadge()}},0);
 setTimeout(function(){cloudKeysInit();cloudTick()},3500);
 setInterval(function(){if(!document.hidden)cloudTick()},60*1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudTick()});
