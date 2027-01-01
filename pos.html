@@ -1382,8 +1382,20 @@ function loadPhotos(){
       if(String(r.id).indexOf('th:')===0){var k=r.id.slice(3);THUMB.set(k,URL.createObjectURL(r.blob));THUMB_SRC[k]=r.src||0}
       else{PHOTO.set(r.id,URL.createObjectURL(r.blob));PHOTO_AT[r.id]=r.at||0}
     });
-    setTimeout(makeThumbs,1200);
+    mphHeal();try{cloudBadge()}catch(e){}setTimeout(makeThumbs,1200);
   }).catch(function(){});
+}
+/* 사진은 있는데 순서 정보(SET.mph)가 없는 제품은 화면에 사진이 안 나와요. 넣은 순서대로 채워 줘요 */
+function mphHeal(order){
+  var by={},n=0;
+  PHOTO.forEach(function(u,id){if(id.indexOf('mp:')!==0)return;var i=id.lastIndexOf(':'),o=id.slice(3,i);(by[o]=by[o]||[]).push(id.slice(i+1))});
+  SET.mph=SET.mph||{};
+  Object.keys(by).forEach(function(o){
+    var now=Array.isArray(SET.mph[o])?SET.mph[o]:[];if(now.some(function(x){return by[o].indexOf(x)>=0}))return;
+    var w=order&&Array.isArray(order[o])?order[o].filter(function(x){return typeof x==='string'&&(x==='@m'||by[o].indexOf(x)>=0)}):[];
+    SET.mph[o]=w.concat(by[o].filter(function(x){return w.indexOf(x)<0}).sort());n++;
+  });
+  return n;
 }
 function makeThumbs(){
   if(thumbBusy)return;
@@ -2890,7 +2902,7 @@ function renderProdPane(){
     +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn" type="button" data-pp="cloudsync">지금 동기화</button><button class="btn outl" type="button" data-pp="cloudall">이 기기의 사진·설정 전부 올리기</button><button class="btn outl" type="button" data-pp="cloudcheck">연결·토큰 점검</button><button class="btn outl" type="button" data-pp="cloudforce">클라우드와 똑같이 맞추기(받기 우선)</button></div></section>'
     +'<section class="sh-sec"><h4>연결 안 된 사진 점검</h4><p class="hint">저장해 둔 사진인데 화면에 안 보일 때 눌러 보세요. 제품 이름이 바뀌어(타입 묶기·합치기·가격표 교체 등) 연결이 끊긴 사진을 찾아서, 가까운 제품에 다시 이어 줘요(사진 파일은 그대로 두고 연결 이름만 옮겨요).</p><div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="orph">사진 점검하기</button></div><ul class="mlist" id="orphList"></ul></section>'
     +'<section class="sh-sec"><h4>사진 백업</h4><p class="hint">사진은 이 기기에만 저장돼요. 다른 태블릿으로 옮기거나 기기를 바꿀 때 백업 파일을 내보내 그 기기에서 불러와요. 예전 POS의 사진 백업 파일도 불러올 수 있어요. 지금 사진 '+PHOTO.size+'장.</p>'
-    +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="phexp">백업 내보내기</button><label class="btn outl" style="cursor:pointer"><input type="file" id="phImp" accept="application/json,.json" hidden>백업 불러오기</label></div></section>'
+    +'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="phexp">백업 내보내기</button><label class="btn outl" style="cursor:pointer"><input type="file" id="phImp" accept="application/json,.json" multiple hidden>백업 불러오기</label></div></section>'
     +'<section class="sh-sec"><h4>테스트 모드</h4><div class="srow"><span class="lb">테스트 모드'+(TEST?' (켜짐)':'')+'<small>연습·교육용이에요. 켜면 장바구니·견적·상담·판매 기록·가격 수정·사진을 실제와 따로 저장하고, 위쪽에 노란 「테스트 모드」 표시가 떠요. 처음 켤 때 지금 설정·가격표를 복사해 가요.</small></span><button class="tg" type="button" data-pp="test" aria-pressed="'+TEST+'" aria-label="테스트 모드"></button></div>'
     +(TEST?'<div class="sh-foot" style="justify-content:flex-start"><button class="btn outl" type="button" data-pp="testclear" style="color:var(--err);border-color:var(--err)">테스트 기록 모두 지우기</button></div>':'')+'</section>';
 }
@@ -2938,13 +2950,13 @@ function exportPhotos(){
     rows=(rows||[]).filter(function(r){return r&&r.blob&&String(r.id).indexOf('th:')!==0});
     if(!rows.length){toast('저장된 사진이 없어요');return}
     return Promise.all(rows.map(function(r){return blobToData(r.blob).then(function(d){return {id:r.id,at:r.at||0,data:d}})})).then(function(out){
-      downloadBlob('pos-photos_'+localDate()+'.json',new Blob([JSON.stringify({kind:'pos-photos-v2',at:new Date().toISOString(),photos:out})],{type:'application/json'}));
+      downloadBlob('pos-photos_'+localDate()+'.json',new Blob([JSON.stringify({kind:'pos-photos-v2',at:new Date().toISOString(),mph:SET.mph||{},photos:out})],{type:'application/json'}));
       toast('사진 '+out.length+'장을 백업 파일로 내보냈어요');
     });
   }).catch(function(){toast('사진을 내보내지 못했어요')});
 }
 function importPhotos(file){
-  file.text().then(function(t){
+  return file.text().then(function(t){
     var d=JSON.parse(t),out=[];
     if(!d||!Array.isArray(d.photos))throw 0;
     d.photos.forEach(function(p){
@@ -2960,10 +2972,13 @@ function importPhotos(file){
       })});
     });
     if(!out.length){toast('불러올 사진이 없어요(지금 가격표의 제품과 맞는 사진이 없어요)');return}
-    return phTx('readwrite',function(st){var last;out.forEach(function(o){last=st.put(o)});return last}).then(loadPhotos).then(function(){if(cur)render();if(VIEW==='list')renderList(false);admRefresh();renderCart();renderProdPane();toast('사진 '+out.length+'장을 불러왔어요')});
+    return phTx('readwrite',function(st){var last;out.forEach(function(o){last=st.put(o)});return last}).then(function(){
+      var had=JSON.stringify(SET.mph||{});PHOTO.clear();out.forEach(function(o){PHOTO.set(o.id,'')});mphHeal(d.mph);PHOTO.clear();if(JSON.stringify(SET.mph)!==had)saveSet(); // 파일에 적힌 사진 순서를 먼저 맞춰요
+      return loadPhotos();
+    }).then(function(){if(cur)render();if(VIEW==='list')renderList(false);admRefresh();renderCart();renderProdPane();toast('사진 '+out.length+'장을 불러왔어요')});
   }).catch(function(){toast('사진 백업 파일이 아니에요')});
 }
-$('prodPane').addEventListener('change',function(e){if(e.target.id==='phImp'){var f=e.target.files&&e.target.files[0];e.target.value='';if(f){touch();importPhotos(f)}}});
+$('prodPane').addEventListener('change',function(e){if(e.target.id==='phImp'){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(fs.length){touch();toast('사진을 불러오는 중이에요. 화면을 닫지 말고 기다려 주세요');fs.reduce(function(p,f){return p.then(function(){return importPhotos(f)})},Promise.resolve()).then(function(){if(fs.length>1)toast('파일 '+fs.length+'개를 처리했어요 · 지금 사진 '+PHOTO.size+'장')})}}});
 $('prodPane').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;touch();
   var a=b.getAttribute('data-pp');
@@ -4966,7 +4981,7 @@ function cloudAll(){ // 이 기기의 사진·설정을 전부 올릴 목록에 
 }
 function cloudTick(){if(!navigator.onLine){cloudBadge();return Promise.resolve()}return cloudPush().then(function(){return cloudPull(false)}).then(function(){return recSync()}).then(cloudBadge)}
 setTimeout(function(){var b=document.getElementById('cloudBadge');if(b){b.addEventListener('click',function(){
-  var c=cloudCfg();if(!c.repo||!(c.rt||c.wt)){alert('이 기기에 저장소 연결 정보가 없어서 사진을 받을 수 없어요. 사진은 클라우드에 따로 보관돼 있어요.\n\n1. Linus Company 앱을 열고 설정으로 가요\n2. 「스마트폰·다른 기기와 공유」에서 「보관본에서 복원」을 눌러요\n3. 관리자 비밀번호를 넣어요\n4. 이 화면을 다시 열면 사진이 자동으로 받아져요');return}
+  var c=cloudCfg();if(!c.repo||!(c.rt||c.wt)){alert('이 기기에 저장소 연결 정보가 없어서 사진을 받을 수 없어요. 사진은 클라우드에 따로 보관돼 있어요.\n\n1. Linus Company 앱을 열고 설정으로 가요\n2. 「스마트폰·다른 기기와 공유」에서 「보관본에서 복원」을 눌러요\n3. 관리자 비밀번호를 넣어요\n4. 이 화면을 다시 열면 사진이 자동으로 받아져요\n\n사진 백업 파일이 있다면: 제품 설정 → 새 제품·되살리기·백업 → 백업 불러오기');return}
   cloudStatus('확인 중…');cloudPush().then(function(){return cloudPull(true)}).then(function(){if(CL.msg)toast(CL.msg)})});cloudBadge()}},0);
 setTimeout(function(){cloudKeysInit();cloudTick()},3500);
 setInterval(function(){if(!document.hidden)cloudTick()},60*1000);
