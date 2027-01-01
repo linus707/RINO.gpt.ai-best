@@ -733,8 +733,11 @@ let _cm=0;
 const saveCfg=()=>{try{localStorage.setItem("rino-cfg",JSON.stringify(CFG))}catch{}clearTimeout(_cm);_cm=setTimeout(cfgMirror,300)};
 /* 연결·동기화 값은 localStorage 말고 IndexedDB에도 한 부 더 저장해 두고, localStorage가 비면 되살려요 */
 function cfgDb(f){try{const r=indexedDB.open("rino-cfg",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>{try{f(r.result)}catch{}}}catch{}}
-function cfgMirror(){cfgDb(db=>{db.transaction("k","readwrite").objectStore("k").put(JSON.stringify(CFG),"cfg")})}
 const hasConn=o=>!!(o&&(o.token||o.repoToken||o.repoWToken||o.aiKey||o.calKey||o.calWorker||o.pushWorkerBak||o.cloudKey));
+/* 이번에 연결 정보를 가진 적이 없는 빈 상태로는 예비본을 덮어쓰지 않아요(저장 공간이 비워졌을 때 되살릴 것이 사라지지 않게) */
+let CFG_HAD=hasConn(CFG);
+function cfgMirror(){if(hasConn(CFG))CFG_HAD=true;const now=JSON.stringify(CFG),had=CFG_HAD;cfgDb(db=>{const st=db.transaction("k","readwrite").objectStore("k");if(had){st.put(now,"cfg");return}
+  const q=st.get("cfg");q.onsuccess=()=>{let o=null;try{o=JSON.parse(q.result||"null")}catch{}if(!hasConn(o))st.put(now,"cfg")}})}
 function cfgRestore(){
   if(hasConn(CFG))return;
   cfgDb(db=>{const q=db.transaction("k").objectStore("k").get("cfg");q.onsuccess=()=>{try{
@@ -3431,6 +3434,15 @@ const connCard=()=>{
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="connCheck()">저장 상태 다시 확인</button>${lk?`<button class="btn ghost" onclick="connUnlockOpen()">잠금 풀기</button>`:`<button class="btn" onclick="connLock()">지금 저장하고 잠그기</button>`}</div>
   ${lk?`<div class="m sub" style="margin-top:6px">잠근 시각: ${new Date(CFG.connLock).toLocaleString("ko-KR")} · 잠겨 있어도 동기화와 불러오기는 계속 작동해요.</div>`:""}</div></div>`;
 };
+/* 저장소 토큰이 사라진 기기: 암호화 보관본이 있으면 바로 복원할 수 있게 위쪽에 알려 줘요 */
+let VT_HIDE=false;
+function vaultTip(){
+  const old=document.getElementById("vaulttip"),need=!VT_HIDE&&me()&&isAdmin()&&D.set.vault&&!CFG.repoToken&&!CFG.repoWToken;
+  if(!need){if(old)old.remove();return}if(old)return;
+  const d=document.createElement("div");d.id="vaulttip";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--sep);border-radius:12px;padding:8px 8px 8px 14px;font-size:15px;word-break:keep-all;box-shadow:0 8px 24px rgba(27,35,51,.18)";
+  d.innerHTML='<span>이 기기에 저장소 연결 정보가 없어요</span><button class="btn" style="flex:none;min-height:44px;padding:8px 14px;white-space:nowrap" onclick="vaultAsk(\'restore\')">복원하기</button><button class="icon" style="flex:none" onclick="VT_HIDE=true;vaultTip()" aria-label="닫기">✕</button>';
+  document.body.appendChild(d);
+}
 /* ---------- 다른 기기(스마트폰)와 공유: 암호화 보관 ----------
    저장소 토큰·지시함 토큰·AI 키 등을 관리자 비밀번호로 암호화(AES-256-GCM)해서 동기화 데이터(D.set.vault)에 넣어요.
    깃허브 저장소에 커밋하지 않고, 평문은 어디에도 올라가지 않아요. 새 기기에서는 같은 비밀번호로 풀어 복원해요.
@@ -3465,7 +3477,7 @@ async function vaultGo(mode){
       const v=D.set.vault;if(!v){alert("보관본이 없어요. 먼저 연결된 기기에서 암호화 보관을 해 주세요");return}
       let o;try{o=await vaultOpen(pw,v)}catch{alert("비밀번호가 맞지 않거나 보관본을 읽을 수 없어요");return}
       let n=0;VAULT_KEYS.forEach(k=>{if(o[k]!==undefined&&(CFG[k]===undefined||CFG[k]==="")){CFG[k]=o[k];n++}});
-      CFG.vaultFp=vaultFp(o);saveCfg();closeModal();render();toast(n?`연결 정보 ${n}개를 복원했어요`:"이미 모두 채워져 있어요");
+      CFG.vaultFp=vaultFp(o);saveCfg();closeModal();render();try{if(n){const f=document.querySelector("#posbox iframe");if(f)f.src=f.src}}catch{}toast(n?`연결 정보 ${n}개를 복원했어요`:"이미 모두 채워져 있어요");
     }
   }catch(e){alert("처리하지 못했어요: "+(e.message||e))}
 }
@@ -5020,6 +5032,7 @@ function render(keepFocus){
   if(keepFocus){const el=$("input[oninput]");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   if(PENDING_PRC&&isAdmin()&&!LOCKED)setTimeout(prcPending,0);
   try{ddRefresh()}catch{}
+  try{vaultTip()}catch{}
 }
 
 /* ════════ 홈 무대 (글라스 · 레퍼런스 영상 반영) ════════
