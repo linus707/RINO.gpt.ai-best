@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,7 +45,11 @@ jobs:
           cp 404.html _site/
           if [ -f ads.txt ]; then cp ads.txt _site/; fi
           cp -r preview-assets _site/preview-assets
-          cp index.html sidebar-preview.html home-btn.js rino-sync.js studio.js aihome.js homemap.js aihome3d.js three.module.min.js pos.webmanifest price.html buy.html pos.html prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
+          cp index.html sidebar-preview.html home-btn.js rino-sync.js studio.js aihome.js homemap.js portal.js aihome3d.js three.module.min.js pos.webmanifest price.html buy.html pos.html prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
+      # 매장 블로그 최근 글(공개 RSS) → _site/blog/. 실패해도 배포는 계속해요
+      - name: Store blog posts
+        continue-on-error: true
+        run: node scripts/blog-feed.mjs _site
       - name: Stamp build id into POS
         run: sed -i "s/__BUILD__/${GITHUB_SHA::7}/" _site/pos.html
       - name: Put login server address into the site
@@ -57,5 +61,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      # 방금 올린 파일이 GitHub 목록에 늦게 뜰 때가 있어서, 실패하면 20초 뒤 한 번 더 배포해요
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: second
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4

@@ -1,21 +1,21 @@
 /**
- * 디자인 토큰 — 모든 화면은 이 값만 쓴다. (설계서 10장, D안: 레드 배너 & 블루 버튼)
- * 규칙: 빨강(brand)은 브랜드 포인트·잠금·오류에만, 모든 행동 버튼은 파랑(action).
+ * 디자인 토큰 — 모든 화면은 이 값만 쓴다. (설계서 10장, LINUS 네이비 — docs/LINUS_색상설계.md)
+ * 규칙: 대표 네이비(brand)는 배너·강조에, 행동 버튼은 진한 네이비(action)에, 오류·잠금은 진홍(danger)에.
  * 카드는 그림자 없이 평평하게, 썸네일과 글자로만 구분한다.
  */
 export const color = {
   bg: '#FFFFFF',
-  surface: '#F5F5F5', // 입력창·카드 바탕
-  line: '#E6E6E6',
-  ink: '#222222', // 본문 글자
-  sub: '#8B8B8B', // 보조 글자
-  faint: '#BBBBBB',
-  brand: '#F7323F', // 브랜드 빨강 — 배너·강조 단어
-  brandSoft: '#FFF5F5',
-  action: '#1D8BFF', // 버튼·선택 상태
-  actionPressed: '#006CE0',
-  actionSoft: '#F2F8FF',
-  danger: '#F94239', // 오류·잠금·할인
+  surface: '#F5F7FA', // 입력창·카드 바탕
+  line: '#DDE2EA',
+  ink: '#1B2333', // 본문 글자
+  sub: '#5D6779', // 보조 글자
+  faint: '#AAB4C3',
+  brand: '#3A5A98', // 대표 네이비 — 배너·강조 단어
+  brandSoft: '#F3F6FB',
+  action: '#2F4A7D', // 버튼·선택 상태
+  actionPressed: '#182848',
+  actionSoft: '#E6ECF6',
+  danger: '#B3202C', // 오류·잠금·할인
   rating: '#FFB803',
   white: '#FFFFFF',
   overlay: 'rgba(0,0,0,0.4)',

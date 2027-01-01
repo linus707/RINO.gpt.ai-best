@@ -1,0 +1,24 @@
+name: Check store blog
+# 매장 블로그에 새 글이 있으면 홈페이지를 다시 배포해요. 새 글이 없으면 아무것도 하지 않아요.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: blog
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - id: feed
+        run: node scripts/blog-feed.mjs --check | tee -a "$GITHUB_OUTPUT"
+      - if: steps.feed.outputs.changed == 'true'
+        run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

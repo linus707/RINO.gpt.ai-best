@@ -90,15 +90,15 @@ function detail(){ /* 지금 보는 단계의 지역별 건수 */
   return{by,none,tot,up,amb};
 }
 /* ── 지도 ── */
-const SHADE=["#D5D5D5","#E3C3CC","#D79AAA","#C76D85","#B63A5C"];
+const SHADE=["#d3d9e2","#c9d6ec","#8fa6d0","#6685bd","#2f4a7d"];
 const shade=(n,max)=>!n?SHADE[0]:SHADE[Math.min(4,1+Math.floor(Math.sqrt(n/max)*3.999))];
 /* 두께 표현은 필터 대신 도형 두 겹으로 그려요(아이폰·아이패드에서 필터가 흐리게 보이는 문제 방지) */
-const relief=(d,dy,sw)=>`<path d="${d}" transform="translate(0 ${dy})" fill="#C2C2C2" stroke="#C2C2C2" stroke-width="${sw}" stroke-linejoin="round"/><path d="${d}" fill="#fff" stroke="#fff" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const relief=(d,dy,sw)=>`<path d="${d}" transform="translate(0 ${dy})" fill="#b9c2cf" stroke="#b9c2cf" stroke-width="${sw}" stroke-linejoin="round"/><path d="${d}" fill="#fff" stroke="#fff" stroke-width="${sw}" stroke-linejoin="round"/>`;
 function mapSvg(S){
   const max=Math.max(1,...Object.values(S.by).map(b=>b.n)),all=Object.values(LAND).join("");
   const land=Object.keys(LAND).map(k=>{const b=S.by[k];return `<path class="ar" d="${LAND[k]}" fill="${shade(b?b.n:0,max)}" fill-rule="evenodd" onclick="hmPick('${k}')"><title>${k} ${b?b.n:0}건</title></path>`}).join("");
   const pin=k=>{const b=S.by[k];if(!b)return "";const [x,y]=RG[k],n=b.n;
-    return `<g class="pin" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${k} ${n}건, 누르면 구·동 보기" onclick="hmPick('${k}')" onkeydown="if(event.key==='Enter')hmPick('${k}')" transform="translate(${x-20.5} ${y-52})"><ellipse cx="20.5" cy="52" rx="10" ry="3.5" fill="#121D2F" opacity=".22"/><path d="M0 17C0-6 41-6 41 17C41 29 20.5 52 20.5 52S0 29 0 17Z" fill="${b.up?"#A70638":"#8F7332"}" stroke="#fff" stroke-width="1.5"/><text x="20.5" y="15" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">${k}</text><text x="20.5" y="30" text-anchor="middle" fill="#fff" font-size="${n>999?11:n>99?13:15}" font-weight="800">${n}</text></g>`};
+    return `<g class="pin" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${k} ${n}건, 누르면 구·동 보기" onclick="hmPick('${k}')" onkeydown="if(event.key==='Enter')hmPick('${k}')" transform="translate(${x-20.5} ${y-52})"><ellipse cx="20.5" cy="52" rx="10" ry="3.5" fill="#1f2a44" opacity=".22"/><path d="M0 17C0-6 41-6 41 17C41 29 20.5 52 20.5 52S0 29 0 17Z" fill="${b.up?"#2f4a7d":"#8a6a24"}" stroke="#fff" stroke-width="1.5"/><text x="20.5" y="15" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">${k}</text><text x="20.5" y="30" text-anchor="middle" fill="#fff" font-size="${n>999?11:n>99?13:15}" font-weight="800">${n}</text></g>`};
   return `<svg viewBox="0 0 498 712" role="img" aria-label="시·도별 배송 분포 지도">${relief(all,9,3)}${land}${Object.keys(RG).sort((a,b)=>RG[a][1]-RG[b][1]).map(pin).join("")}</svg>`;
 }
 let LV=null;
@@ -122,7 +122,7 @@ function layout(){
     const w=x.n.length*fs*.98,cw=b?(String(b.n).length*.62+1)*fs:0,h=fs*1.2,ch=b?fs*1.5:0,on=x.n===SELD;
     const at=(ww,hh,dy)=>{const cx=Math.max(ww/2+2*u,Math.min(W-ww/2-2*u,x.x));return[cx-ww/2,x.y-hh/2+dy,cx+ww/2,x.y+hh/2+dy,cx]};
     const name=(cx,y)=>`<text x="${cx}" y="${y}" font-size="${fs}" text-anchor="middle" class="nm">${esc(x.n)}</text>`;
-    const cnt=(cx,y)=>`<rect x="${cx-cw/2}" y="${y}" width="${cw}" height="${fs*1.4}" rx="${fs*.7}" fill="${b.up?"#A70638":"#8F7332"}"/><text x="${cx}" y="${y+fs*1.05}" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="800">${b.n}</text>`;
+    const cnt=(cx,y)=>`<rect x="${cx-cw/2}" y="${y}" width="${cw}" height="${fs*1.4}" rx="${fs*.7}" fill="${b.up?"#2f4a7d":"#8a6a24"}"/><text x="${cx}" y="${y+fs*1.05}" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="800">${b.n}</text>`;
     if(!b&&!on&&w>x.r*2.9)return;
     const full=Math.max(w,cw);
     for(const dy of b?[0,-h*.8,h*.8]:[0]){const p=at(full,h+ch,dy);if(free(p)||on){box.push(p);out.push(name(p[4],p[1]+fs)+(b?cnt(p[4],p[1]+h):""));return}}
@@ -170,7 +170,7 @@ async function wxLoad(r,force){
     const d=j.daily;WX[r]={at:Date.now(),c:[j.current.temperature_2m,j.current.apparent_temperature,j.current.relative_humidity_2m,j.current.weather_code,j.current.wind_speed_10m].map(Number),d:d.time.map((t,i)=>[String(t).slice(0,10),+d.weather_code[i],Math.round(d.temperature_2m_max[i]),Math.round(d.temperature_2m_min[i]),d.precipitation_probability_max[i]==null?null:+d.precipitation_probability_max[i]])};
     delete WXF[r];try{localStorage.setItem(WK,JSON.stringify(WX))}catch{}
   }catch{WXF[r]=Date.now()}
-  delete WXB[r];const el=document.querySelector("#hmR");if(el)el.innerHTML=right();
+  delete WXB[r];const el=document.querySelector("#hmR");if(el)el.innerHTML=right();window.dispatchEvent(new Event("hm-wx"));
 }
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function wxBox(S){
@@ -212,7 +212,7 @@ function home(){
   const S=stat3(),T=SELR?detail():null,tot=SELR?T.tot:S.tot;
   setTimeout(()=>{wxLoad(wxR());if(SELR&&!GE[SELR])geoLoad(SELR)},0);queueMicrotask(mounted);
   return `<div id="aih" class="hm ${CW&&CW<=1040?"md":""} ${CW&&CW<=640?"sm":""}"><section class="hm-top"><div class="hm-m"><div class="hm-c"><h1>${SELR?SELR+(SELG&&SELG!=="세종시"?" "+esc(SELG):""):"배송 분포"}</h1><p>${SELR?"배송 분포예요. 지도나 순위를 누르면 더 자세히 보여요.":"어느 지역으로 얼마나 나갔는지 장부 주소로 모았어요."}</p><div class="hm-p" role="group" aria-label="기간">${PERS.map(p=>`<button class="${PER===p[0]?"on":""}" aria-pressed="${PER===p[0]}" onclick="hmPer('${p[0]}')">${p[1]}</button>`).join("")}</div><div class="hm-t"><strong>${tot}</strong>건 <span>${SELR?(T.up?`배송 예정 ${T.up}건`:"배송 예정 없음"):Object.keys(S.by).length+"개 시·도"}</span></div></div>${mapBox(S,T)}<div class="hm-c2">${rank(S,T)}
-  <div class="hm-lg"><span><i style="background:#A70638"></i>배송 예정 있음</span><span><i style="background:#8F7332"></i>예정 없음</span></div>
+  <div class="hm-lg"><span><i style="background:#2f4a7d"></i>배송 예정 있음</span><span><i style="background:#8a6a24"></i>예정 없음</span></div>
   ${!SELR&&S.unk.length?`<button class="hm-uk" onclick="hmUnk('s')">지역 미확인 ${S.unk.length}건 보기</button>`:""}${!SELR&&S.guess?`<div class="hm-no">시·도가 없는 주소 ${S.guess}건은 대전으로 추정했어요</div>`:""}</div></div><div class="hm-side" id="hmR">${right()}</div></section>${unk(S,T)}${links()}</div>`;
 }
 const redraw=()=>{const el=document.querySelector("#aih.hm");if(el)el.outerHTML=home()};
@@ -238,16 +238,16 @@ window.hmFix=id=>{const r=D.ledger.find(x=>x.id===id);if(!r)return;ledM=(r.date|
 
 function css(){
   if(document.querySelector("#hmCss"))return;const s=document.createElement("style");s.id="hmCss";s.textContent=`
-#aih.hm{display:block;--nv:#121D2F;--ac:#A70638;--ln:#DBDEE1;--t2:#5A5B5D;color:var(--nv);letter-spacing:-.02em;word-break:keep-all;max-width:1500px;margin:0 auto}
+#aih.hm{display:block;--nv:#1f2a44;--ac:#2f4a7d;--ln:#dde2ea;--t2:#465064;color:var(--nv);letter-spacing:-.02em;word-break:keep-all;max-width:1500px;margin:0 auto}
 .hm button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;border-radius:0}.hm button:focus-visible,.hm g:focus-visible{outline:2px solid var(--nv);outline-offset:2px}
 .hm h1,.hm h2,.hm p{margin:0}#aih.hm h2{margin:0}
 .hm-top{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(320px,1fr);background:#fff;border:1px solid var(--ln)}
-.hm-m{background:#F3F3F3;display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;padding:34px 16px 20px 30px;min-width:0}.hm-map{grid-column:2;grid-row:1/3}.hm-c,.hm-c2{min-width:0}
+.hm-m{background:#eff2f7;display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;padding:34px 16px 20px 30px;min-width:0}.hm-map{grid-column:2;grid-row:1/3}.hm-c,.hm-c2{min-width:0}
 .hm-c h1{font-size:36px;line-height:1.2;font-weight:700;letter-spacing:-.045em;color:var(--nv)}.hm-c>p{font-size:14px;line-height:1.7;margin-top:10px;color:var(--t2)}
 .hm-p{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}.hm .hm-p button{border:1px solid var(--ln);background:#fff;border-radius:40px;padding:7px 13px;font-size:13px;line-height:1.4}.hm .hm-p button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 .hm-t{margin-top:20px;font-size:16px}.hm-t strong{font-size:46px;line-height:1;font-weight:600;letter-spacing:-.05em;margin-right:3px}.hm-t span{color:var(--t2);font-size:13px;margin-left:6px}
 .hm-rk{margin-top:18px;border-top:2px solid var(--t2);padding-top:10px}.hm-rh{display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:26px}.hm .hm-rh button{color:var(--ac);font-size:13px;font-weight:600;padding:4px 0}
-.hm .hm-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 0;border-bottom:1px solid #E0E0E0;font-size:14px}.hm-r>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-r i{height:6px;background:#E0E0E0;display:block}.hm-r u{display:block;height:100%;background:var(--ac)}.hm-r em{font-style:normal;font-size:12px;color:var(--t2);white-space:nowrap}.hm-r.on span{color:var(--ac);font-weight:700}.hm .hm-mo,.hm .lk{color:var(--ac);font-weight:600;font-size:13px;padding:9px 0}.hm .lk{padding:0;text-decoration:underline;text-underline-offset:3px}@media(hover:hover){.hm button.hm-r:hover span{color:var(--ac)}.hm-map .ar:hover{filter:brightness(.95)}}
+.hm .hm-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 0;border-bottom:1px solid #dde2ea;font-size:14px}.hm-r>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-r i{height:6px;background:#dde2ea;display:block}.hm-r u{display:block;height:100%;background:var(--ac)}.hm-r em{font-style:normal;font-size:12px;color:var(--t2);white-space:nowrap}.hm-r.on span{color:var(--ac);font-weight:700}.hm .hm-mo,.hm .lk{color:var(--ac);font-weight:600;font-size:13px;padding:9px 0}.hm .lk{padding:0;text-decoration:underline;text-underline-offset:3px}@media(hover:hover){.hm button.hm-r:hover span{color:var(--ac)}.hm-map .ar:hover{filter:brightness(.95)}}
 .hm-no{font-size:13px;line-height:1.6;color:var(--t2);padding:8px 0}
 .hm-lg{display:flex;gap:14px;margin-top:14px;font-size:12px;color:var(--t2);flex-wrap:wrap}.hm-lg span{display:flex;align-items:center;gap:6px}.hm-lg i{width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 .hm .hm-uk{margin-top:12px;font-size:13px;font-weight:600;border-bottom:2px solid var(--ac);padding-bottom:3px}
@@ -262,24 +262,26 @@ function css(){
 .hm-wd{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:16px}.hm-wd span{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-top:1px solid rgba(255,255,255,.2)}.hm-wd b{font-weight:600}
 .hm-src{display:block;font-size:11px;opacity:.75;margin-top:8px}#aih.hm .hm-src a{color:#fff}.hm-wn{padding:34px 0 26px;font-size:14px}.hm .hm-wn button{border-bottom:2px solid #fff;margin-left:8px;font-weight:600}
 .hm-s{padding:22px 24px 20px;flex:1}.hm-sh{display:flex;justify-content:space-between;align-items:center;gap:10px}#aih.hm .hm-sh h2{font-size:20px;font-weight:700;letter-spacing:-.035em}.hm-sh>div{display:flex;gap:14px}.hm .hm-sh button{font-size:13px;font-weight:600;color:var(--ac);padding:6px 0;white-space:nowrap}
-.hm-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.hm .hm-wk button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px}.hm-wk small{font-size:11px;color:var(--t2)}.hm-wk .su{color:var(--ac)}.hm-wk b{font-size:17px;font-weight:600}.hm-wk .wi{height:20px;color:var(--t2)}.hm-wk em{font-style:normal;font-size:11px;line-height:17px;min-width:17px;height:17px;text-align:center;border-radius:9px;font-weight:700}.hm-wk em:not(:empty){background:#E8E8E8}.hm-wk em.s:not(:empty){background:var(--ac);color:#fff}
+.hm-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.hm .hm-wk button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px}.hm-wk small{font-size:11px;color:var(--t2)}.hm-wk .su{color:var(--ac)}.hm-wk b{font-size:17px;font-weight:600}.hm-wk .wi{height:20px;color:var(--t2)}.hm-wk em{font-style:normal;font-size:11px;line-height:17px;min-width:17px;height:17px;text-align:center;border-radius:9px;font-weight:700}.hm-wk em:not(:empty){background:#dde2ea}.hm-wk em.s:not(:empty){background:var(--ac);color:#fff}
 .hm .hm-wk .on{background:var(--nv);color:#fff}.hm-wk .on em:not(:empty){color:var(--nv)}.hm-wk .on em.s:not(:empty){color:#fff}.hm-wk .on small,.hm-wk .on .wi{color:#fff}
-.hm-rk2{background:#FBF2F5;color:var(--ac);font-size:13px;padding:9px 12px;margin-top:12px}
-.hm-ev{margin-top:8px}.hm .hm-ev button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid #E8E8E8;font-size:14px}.hm-ev i{width:8px;height:8px;flex:none}.hm-ev .t{color:var(--t2);font-size:12px;width:38px;flex:none}.hm-ev .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.hm .hm-ev .more{color:var(--ac);font-weight:600;font-size:13px;border:0}
+.hm-rk2{background:#f3f6fb;color:var(--ac);font-size:13px;padding:9px 12px;margin-top:12px}
+.hm-ev{margin-top:8px}.hm .hm-ev button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid #dde2ea;font-size:14px}.hm-ev i{width:8px;height:8px;flex:none}.hm-ev .t{color:var(--t2);font-size:12px;width:38px;flex:none}.hm-ev .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.hm .hm-ev .more{color:var(--ac);font-weight:600;font-size:13px;border:0}
 .hm-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);margin-top:22px;background:#fff}.hm-l .lead{background:var(--ac);padding:22px 20px;display:flex;align-items:center}#aih.hm .lead h2{color:#fff;font-size:21px;line-height:1.35;letter-spacing:-.04em}.hm-l nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln)}
-.hm .hm-l nav button{display:flex;align-items:center;gap:13px;min-height:78px;padding:12px 16px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);font-size:15px;font-weight:600}.hm .hm-l nav button:hover{background:#F3F3F3}.hm-l svg{flex:none}.hm-l small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-top:2px}.hm-l small.hot{color:var(--ac);font-weight:600}
-.hm-u{background:#fff;border:1px solid var(--ln);padding:20px 24px;margin-top:22px}.hm-u p{font-size:13px;color:var(--t2);margin:4px 0 8px}.hm .hm-u>button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;width:100%;padding:10px 0;border-top:1px solid #E8E8E8;font-size:14px}.hm-u b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-u em{font-style:normal;color:var(--ac);font-size:12px}.hm-u>button span{color:var(--t2)}
+.hm .hm-l nav button{display:flex;align-items:center;gap:13px;min-height:78px;padding:12px 16px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);font-size:15px;font-weight:600}.hm .hm-l nav button:hover{background:#eff2f7}.hm-l svg{flex:none}.hm-l small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-top:2px}.hm-l small.hot{color:var(--ac);font-weight:600}
+.hm-u{background:#fff;border:1px solid var(--ln);padding:20px 24px;margin-top:22px}.hm-u p{font-size:13px;color:var(--t2);margin:4px 0 8px}.hm .hm-u>button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;width:100%;padding:10px 0;border-top:1px solid #dde2ea;font-size:14px}.hm-u b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-u em{font-style:normal;color:var(--ac);font-size:12px}.hm-u>button span{color:var(--t2)}
 @media(max-width:1500px){.hm-m{padding-left:24px}.hm-c h1{font-size:31px}.hm-top{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}}
 /* 태블릿·폰은 화면이 아니라 '메뉴를 뺀 실제 폭'으로 나눠요(메뉴를 접거나 돌려도 맞게) */
 .hm.md .hm-top{grid-template-columns:minmax(0,1fr)}.hm.md .hm-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.hm.md .hm-l nav button{padding:12px}.hm.md .hm-rh button,.hm.md .hm-uk{padding-top:10px;padding-bottom:10px}.hm.md .hm-no .lk{display:block;padding:10px 0}.hm.md #hmSc svg{max-height:600px}
 .hm.sm .hm-side{display:flex}.hm.sm .hm-m{display:flex;flex-direction:column;padding:22px 16px 16px}.hm.sm .hm-c h1{font-size:29px}.hm.sm .hm-c>p{margin-top:6px}.hm.sm .hm-p{margin-top:14px}.hm.sm .hm-p button{padding:10px 14px}.hm.sm .hm-t{margin-top:14px}.hm.sm .hm-t strong{font-size:38px}.hm.sm .hm-map{margin-top:8px}.hm.sm #hmSc{flex:none}.hm.sm #hmSc svg{max-height:none;max-height:min(620px,78vh)}.hm.sm .hm-r{padding:12px 0}.hm.sm .hm-rk{margin-top:16px}.hm.sm .hm-z button{width:44px;height:44px}.hm.sm .hm-w{padding:22px 16px 18px}.hm.sm .hm-s{padding:20px 16px}.hm.sm .hm-l{grid-template-columns:minmax(0,1fr)}.hm.sm .hm-l .lead{padding:14px 16px}.hm.sm .lead br{display:none}.hm.sm .hm-l nav{grid-template-columns:repeat(2,minmax(0,1fr));border-left:1px solid var(--ln)}.hm.sm .hm-l nav button{padding:10px 12px;font-size:14px;gap:10px}.hm.sm .hm-u{padding:18px 16px}.hm.sm .hm-u>button{grid-template-columns:78px minmax(0,1fr) auto;font-size:13px;padding:13px 0}.hm.sm .hm-sh button{padding:11px 0}
 `;document.head.appendChild(s);
 }
+/* 지금 홈은 portal.js 가 그리고, 이 지도는 설정 > 화면에서 열어요(기기별로 홈으로 되돌릴 수도 있어요) */
+window.hmHome=home;window.hmWxApi={get:wxOk,load:wxLoad,failed:r=>!!WXF[r],code:WC,icon:wi};
+const onMap=()=>isAdmin()&&(page==="map"||(page==="home"&&!!CFG.homeMap));
 const _h=views.home;
 views.home=function(){return isAdmin()?home():_h.apply(this,arguments)};
 /* 이 파일은 첫 화면이 그려진 뒤에 붙어요. 이미 홈이 떠 있으면 바로 지도 홈으로 바꿔 그려요 */
-if(page==="home"&&me()&&isAdmin())setTimeout(()=>{if(page==="home")render()},0);
 /* 날씨는 홈을 보고 있을 때만 30분마다 새로 받아요 */
-setInterval(()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())},120000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page==="home"&&isAdmin())wxLoad(wxR())});
+setInterval(()=>{if(!document.hidden&&onMap())wxLoad(wxR())},120000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&onMap())wxLoad(wxR())});
 })();
