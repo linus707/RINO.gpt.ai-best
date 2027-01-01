@@ -199,7 +199,7 @@ const right=()=>`<section class="hm-w">${wxBox(stat3())}</section><section class
 /* ── 바로가기 ── */
 function links(){
   const all=vtasks().filter(t=>!t.done&&A().some(a=>a.name===t.who)),chk=all.filter(t=>t.res).length,low=(D.inv||[]).filter(x=>x.qty<=x.min).length;
-  const L=[["erp","판매 장부","배송지 입력",`hmLed()`],["revenue","월 손익","매출·비용",`hmErp('pnl')`],["inventory","재고·구매",low?`부족 ${low}개`:"부족 없음",`hmErp('stock')`,low],["pos","매장 POS","판매 화면",`hmErp('pos')`],["office","AI 스튜디오",chk?`확인 필요 ${chk}건`:"사무실·업무 보드",`go('office')`,chk],["chat","직원 지시","진행 "+(all.length-chk)+"건",`go('chat')`],["contents","컨텐츠",(D.contents||[]).length+"개",`go('contents')`],["messenger","메신저",msgUnreadAll()?`안 읽음 ${msgUnreadAll()}개`:"대화·할 일",`go('messenger')`,msgUnreadAll()]];
+  const L=[["erp","판매 장부","배송지 입력",`hmLed()`],["revenue","월 손익","매출·비용",`hmErp('pnl')`],["inventory","재고·구매",low?`부족 ${low}개`:"부족 없음",`hmErp('stock')`,low],["pos","매장 POS","판매 화면",`hmErp('pos')`],["office","AI 스튜디오",chk?`확인 필요 ${chk}건`:"사무실·업무 보드",`go('office')`,chk],["chat","직원 지시","진행 "+(all.length-chk)+"건",`go('chat')`],["contents","컨텐츠",(D.contents||[]).length+"개",`go('contents')`]];
   return `<section class="hm-l"><div class="lead"><h2>업무 <br>바로가기</h2></div><nav>${L.map(l=>`<button onclick="${l[3]}">${ic(l[0],28)}<span>${l[1]}<small class="${l[4]?"hot":""}">${l[2]}</small></span></button>`).join("")}</nav></section>`;
 }
 const A=()=>D.set.agents||[];

@@ -97,6 +97,7 @@ body:has(#aih) .card,body:has(#aih) .stat,body:has(#aih) .item{border:1px solid 
 #aih .cht .chatlog{flex:1;min-height:0;max-height:none;overflow:auto;padding:12px 14px;margin:0}#aih .cht .chatlog .none{margin:auto;text-align:center;font-size:13px;line-height:1.7;color:var(--mut)}
 #aih .cht .bubble{max-width:88%;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 #aih .cmp{border-top:1px solid var(--line);padding:10px 14px 12px;flex:none;display:grid;gap:8px}#aih .cmp textarea{margin:0;font-size:16px;line-height:1.45;min-height:54px;max-height:160px}
+#aih .cht2{display:flex;gap:6px;flex:none}#aih .rtl{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none}#aih .rtl button{border:1px solid var(--line);background:none;border-radius:99px;min-height:40px;padding:0 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 #aih .how{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12px;color:var(--mut)}
 /* 보드 */
 #aih .tag{font-size:10px;padding:2px 8px;border-radius:99px;color:#fff}
@@ -128,7 +129,7 @@ function office(){
   <div class="ofp"><button class="pil" onclick="aihCrew()" aria-expanded="${!!CREW}" aria-controls="aihCrew"><i class="${on?"on":""}"></i>${on?on+"명 근무 중":"모두 쉬는 중"}${ck?` <em>확인 ${ck}</em>`:""}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="crw" id="aihCrew" ${CREW?"":"hidden"}>${W.map(([a,s])=>`<button onclick="aihCrewPick('${a.agent}')"><span class="fc">${face(a)}</span><b>${esc(a.name)}</b><small>${esc(a.dept||"")}</small><span class="cs ${s[0]}">${s[1]}</span></button>`).join("")}</div></div></div>
   ${use3d()?'<div class="flr" role="group" aria-label="층 고르기">'+[0,4,3,2,1].map(f=>`<button data-f="${f}" class="${FLR===f?"on":""}" aria-pressed="${FLR===f}" ${f?`title="${TEAMS[f]}"`:""} onclick="aihFloor(${f})">${f?f+"층":"전체"}</button>`).join("")+"</div>":""}
-  <form class="ofb" onsubmit="aihOfSay();return false"><label class="owh"><span class="fc">${c.a?face(c.a):""}</span><select aria-label="지시할 직원" onchange="aihOfWho(this.value)">${A().map(a=>`<option value="${esc(a.agent)}" ${c.a===a?"selected":""}>${esc(a.name)}</option>`).join("")}${c.a?"":`<option value="" selected>${esc(c.name)}</option>`}</select></label><input id="ofmsg" value="${esc(OFD)}" oninput="aihOfd(this.value)" placeholder="무엇을 만들까요?" aria-label="지시 내용" autocomplete="off" enterkeyhint="send"><button class="snd" aria-label="지시 보내기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></section>`;
+  <form class="ofb" onsubmit="aihOfSay();return false"><label class="owh"><span class="fc">${c.a?face(c.a):""}</span><select aria-label="지시할 직원" onchange="aihOfWho(this.value)">${A().map(a=>`<option value="${esc(a.agent)}" ${c.a===a?"selected":""}>${esc(a.name)}</option>`).join("")}${c.a?"":`<option value="" selected>${esc(c.name)}</option>`}</select></label><input id="ofmsg" value="${esc(OFD)}" oninput="aihOfd(this.value)" placeholder="${c.ai.length?"무엇을 만들까요?":c.room.sys?"알림 방에는 글을 쓸 수 없어요":"메시지를 입력하세요"}" ${c.room&&c.room.sys?"disabled":""} aria-label="${c.ai.length?"지시 내용":"메시지"}" autocomplete="off" enterkeyhint="send"><button class="snd" aria-label="지시 보내기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></section>`;
 }
 window.aihCrew=()=>{CREW=CREW?0:1;const e=$("#aihCrew"),b=$("#aih .pil");if(e)e.hidden=!CREW;if(b)b.setAttribute("aria-expanded",!!CREW)};
 window.aihCrewPick=id=>{CREW=0;aihPick(id)};
@@ -146,22 +147,37 @@ window.aihOfSay=async()=>{
 /* ── 직원 채팅: 메신저와 같은 대화방을 써요. 직원마다 1:1 방 하나(없으면 첫 글을 보낼 때 만들어요) ── */
 const soloRoom=a=>mrooms().find(r=>r.ai.length===1&&r.ai[0]===a.name&&Array.isArray(r.members)&&!r.members.length);
 const roomIdOf=a=>(soloRoom(a)||{id:"ai-"+a.agent}).id;
-const teamRooms=()=>mrooms().filter(r=>r.ai.length&&!A().some(a=>roomIdOf(a)===r.id));
+/* 직원 1:1 방을 뺀 나머지 방 모두: 사람 대화방·공지·알림·팀방. 메신저를 여기로 합쳤어요 */
+const teamRooms=()=>mrooms().filter(r=>!A().some(a=>roomIdOf(a)===r.id));
+const selOf=rid=>{const a=A().find(a=>roomIdOf(a)===rid);return a?a.agent:rid};
+let LR=null,TOOL=0; /* LR=마지막으로 그린 방(방 만들기처럼 밖에서 방을 바꾸면 따라가요), TOOL=대화 설정 펼침 */
+/* 메신저로 가는 모든 길(홈·알림·검색)이 여기로 와요. 정해진 방이 있으면 그 방, 없으면 가장 최근에 안 읽은 글이 온 방 */
+window.aihMsg=()=>{
+  if(!A().length)return;const R=mrooms();let id=mJump;mJump="";
+  if(!id){const u=R.filter(r=>mUnread(r.id)).map(r=>[r.id,Math.max(...D.msgs.filter(m=>m.room===r.id).map(m=>m.t))]).sort((a,b)=>b[1]-a[1])[0];if(u)id=u[0]}
+  if(R.some(r=>r.id===id)){SEL=selOf(id);mForce=true}LR=null;page="office";setTimeout(()=>{if(page==="office")aihShow()},80);
+};
+window.aihTool=()=>{const t=$("#mmsg");if(t)mDraft=t.value;TOOL=TOOL?0:1;render()};
+function toolRow(c){
+  const r=mrooms().find(r=>r.id===c.id),own=r&&!c.a&&roomCustom(r),on=MS.notif&&"Notification"in window&&Notification.permission==="granted";
+  return `<div class="rtl"><button onclick="mMute()">${MS.mute[mRoom]?"이 방 알림 꺼짐":"이 방 알림 켜짐"}</button>${own?`<button onclick="mRoomForm('${sid(r.id)}')">초대·관리</button><button onclick="mRoomDel('${sid(r.id)}')">방 지우기</button>`:""}<button onclick="mAddRoom()">방 만들기</button><button onclick="mNotifOn()">${MS.push?"푸시 켜짐":on?"기기 알림 켜짐":"이 기기 알림 켜기"}</button>${MS.push?'<button onclick="pushOff()">푸시 끄기</button>':""}</div>`;
+}
 function chatNow(){ /* 지금 열린 대화: {id,name,ai[],a} */
   const g=teamRooms().find(r=>r.id===SEL);if(g)return{id:g.id,name:g.name,ai:g.ai.filter(byName),room:g};
   const a=byId(SEL)||A()[0];return{id:roomIdOf(a),name:a.name,ai:[a.name],a};
 }
 function chatPanel(){
-  const c=chatNow();mRoom=c.id;if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
+  if(LR!==null&&mRoom!==LR&&mrooms().some(r=>r.id===mRoom))SEL=selOf(mRoom);
+  const c=chatNow();mRoom=LR=c.id;if(!document.hidden){MS.read[mRoom]=Date.now();msSave()}
   const solo=!!c.a||(c.ai.length===1&&!(c.room.members||[]).length),direct=!!CFG.aiKey&&MS.direct!==0,box=!!(CFG.repoWToken&&instrRepo());
   const chip=(id,label,pic,room,st)=>{const n=room===mRoom?0:mUnread(room);return `<button class="cp ${room===mRoom?"on":""} ${st?"":"gr"}" onclick="aihPick('${id}')" aria-pressed="${room===mRoom}"><span class="pc">${pic}${st?`<i class="dt ${st[0]}" title="${st[1]}"></i>`:""}${n?`<em>${n>99?"99+":n}</em>`:""}</span><small>${esc(label)}</small></button>`};
   const st=c.a?state(c.a):null,has=D.msgs.some(m=>m.room===mRoom);
-  const how=direct?"보내면 앱에서 바로 답해요":box?"보내면 지시함으로 전달돼요":"지시함 연결 전이라 업무로 저장만 돼요 (설정 > 연결·동기화)";
+  const ro=c.room&&c.room.sys;const how=!c.ai.length?"이 방에 있는 사람들에게 전달돼요":direct?"보내면 앱에서 바로 답해요":box?"보내면 지시함으로 전달돼요":"지시함 연결 전이라 업무로 저장만 돼요 (설정 > 연결·동기화)";
   return `<section class="pn cht" id="aihChat"><div class="cps" id="aihCps">${A().map((a,i)=>chip(a.agent,a.name,face(a),roomIdOf(a),state(a))).join("")}${teamRooms().map(r=>chip(r.id,r.name,"<b>"+esc([...r.name][0]||"방")+"</b>",r.id)).join("")}</div>
-  <div class="chd"><div><b>${esc(c.name)}</b>${st?` <span class="tag ${st[0]}">${st[1]}</span>`:""}<small>${esc(c.a?[...new Set([c.a.dept,c.a.title])].filter(Boolean).join(" · "):c.ai.map(n=>"@"+n).join(" "))}</small></div><button class="dsw ${direct?"on":""}" onclick="aihDirect()" aria-pressed="${direct}">바로 처리 ${CFG.aiKey?(direct?"켜짐":"꺼짐"):"설정 필요"}</button></div>
-  <div class="chatlog" id="mlog">${has?mLogHtml():`<div class="none">${esc(c.name)}에게 첫 지시를 보내 보세요.<br>첫 줄이 업무 제목이 돼요.</div>`}</div>
-  <div class="cmp">${mComposeHtml(c.ai,solo,"aihSay()","aihKey(event)")}
-  <div class="how"><span>${how}</span>${c.a?`<a href="#" onclick="aihMore();return false">마감·브랜드까지 자세히 지시 ›</a>`:""}</div></div></section>`;
+  <div class="chd"><div><b>${esc(c.name)}</b>${st?` <span class="tag ${st[0]}">${st[1]}</span>`:""}<small>${esc(c.a?[...new Set([c.a.dept,c.a.title])].filter(Boolean).join(" · "):c.room.sys?"자동으로 쌓이는 알림":c.room.ro?"관리자만 글을 올려요":c.ai.length?c.ai.map(n=>"@"+n).join(" "):roomWho(c.room).join(" · "))}</small></div><div class="cht2">${c.ai.length?`<button class="dsw ${direct?"on":""}" onclick="aihDirect()" aria-pressed="${direct}">바로 처리 ${CFG.aiKey?(direct?"켜짐":"꺼짐"):"설정 필요"}</button>`:""}<button class="dsw" onclick="aihTool()" aria-expanded="${!!TOOL}">설정</button></div></div>${TOOL?toolRow(c):""}
+  <div class="chatlog" id="mlog">${has?mLogHtml():`<div class="none">${c.ai.length?esc(c.name)+"에게 첫 지시를 보내 보세요.<br>첫 줄이 업무 제목이 돼요.":"아직 메시지가 없어요."}</div>`}</div>
+  <div class="cmp">${ro?`<div class="none">물품 요청, 재고 부족, 일정 알림이 여기에 자동으로 쌓여요</div>`:`${mComposeHtml(c.ai,solo,"aihSay()","aihKey(event)")}
+  <div class="how"><span>${how}</span>${c.a?`<a href="#" onclick="aihMore();return false">마감·브랜드까지 자세히 지시 ›</a>`:""}</div>`}</div></section>`;
 }
 /* 고른 직원의 1:1 방이 아직 없으면 만들고, 메신저와 똑같이 보내요 */
 window.aihSay=()=>{
@@ -203,7 +219,7 @@ function board(){
     const btn=(s[0]==="wait"&&can?`<button class="st" onclick="aihStart('${t.id}')">지금 시작</button>`:"")+(t.res&&!t.done?`<button class="st ck" onclick="openDoc('${sid(t.res)}')">결과 보기</button><button class="st ok" onclick="toggleTask('${t.id}')">확인 완료</button>`:"");
     if(TLE)return head+`<li class="tli ${s[0]}"><time>${tm}</time><i></i><label class="tlb tlc"><input type="checkbox" value="${esc(t.id)}" ${TLS.has(t.id)?"checked":""} onchange="aihCk(this)"><span class="tlt"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}${dup.includes(t)?" · 중복":""}</span></span></label></li>`;
     return head+`<li class="tli ${s[0]}"><time>${tm}</time><i></i><div class="tlb"><button class="tlt" onclick="aihPickName('${encodeURIComponent(t.who)}')"><b>${esc(t.title||"(제목 없음)")}</b><span><em class="tag ${s[0]}">${s[1]}</em>${esc(t.who)}</span></button>${btn?`<div class="tlx">${btn}</div>`:""}</div></li>`}).join("");
-  return `<section class="pn r"><div class="tlh"><h2>할 일 타임라인</h2><div class="tlx">${!TLE&&tlBin().length?`<button class="tle" onclick="aihBin()">휴지통 ${tlBin().length}</button>`:""}${all.length?`<button class="tle" onclick="aihEdit()">${TLE?"닫기":"정리"}</button>`:""}</div></div>${TLE?tlBar(all,dup):""}${TLU.length&&!TLE?`<div class="tlu"><span>${TLU.length}건을 휴지통으로 옮겼어요</span><button onclick="aihUndo()">되돌리기</button></div>`:""}<div class="tlf" role="group" aria-label="상태로 보기">${[["","전체"],["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]].map(([k,n])=>`<button class="${TLF===k?"on":""}" aria-pressed="${TLF===k}" onclick="aihTl('${k}')">${n} <b>${cnt(k)}</b></button>`).join("")}</div>
+  return `<section class="pn r"><div class="tlh"><h2>할 일 타임라인</h2><div class="tlx"><button class="tle" onclick="go('todo')">오늘 할 일</button>${!TLE&&tlBin().length?`<button class="tle" onclick="aihBin()">휴지통 ${tlBin().length}</button>`:""}${all.length?`<button class="tle" onclick="aihEdit()">${TLE?"닫기":"정리"}</button>`:""}</div></div>${TLE?tlBar(all,dup):""}${TLU.length&&!TLE?`<div class="tlu"><span>${TLU.length}건을 휴지통으로 옮겼어요</span><button onclick="aihUndo()">되돌리기</button></div>`:""}<div class="tlf" role="group" aria-label="상태로 보기">${[["","전체"],["check","확인 필요"],["work","진행 중"],["wait","시작 대기"],["done","완료"]].map(([k,n])=>`<button class="${TLF===k?"on":""}" aria-pressed="${TLF===k}" onclick="aihTl('${k}')">${n} <b>${cnt(k)}</b></button>`).join("")}</div>
   ${rows?`<ol class="tl">${rows}</ol>`:`<div class="tl0">${TLF?"이 상태의 할 일이 없어요":"아직 할 일이 없어요. 채팅으로 첫 지시를 보내 보세요."}</div>`}${L.length>max?`<button class="tlm" onclick="aihTlMore()">${L.length-TLN}건 더 보기</button>`:""}</section>`;
 }
 const tlBar=(all,dup)=>{const o7=tlOld(all,7).length,o30=tlOld(all,30).length,dn=all.filter(t=>t.done).length,b=(k,n,c)=>`<button onclick="aihPre('${k}')" ${c?"":"disabled"}>${n} <b>${c}</b></button>`;
@@ -471,4 +487,6 @@ views.office=function(){return A().length?studioHome():'<h1>AI 스튜디오</h1>
 views.erp=function(){return erpHome()+(ERPTAB==="dash"&&isAdmin()?`${acctHomeCard()}${syncCard()}${cloudHomeCard()}`:"")};
 /* 홈을 보는 동안 30초마다 지시함 결과 확인 */
 setInterval(()=>{if(document.hidden||page!=="office"||!isAdmin())return;if(typeof pollResults==="function")pollResults(true)},30000);
+/* 알림을 눌러 앱을 열면 이 파일보다 먼저 옛 메신저 화면이 그려져요. 준비가 끝났으니 스튜디오로 바꿔요 */
+if(page==="messenger"&&me()&&isAdmin())setTimeout(()=>{if(page==="messenger")render()},0);
 })();
