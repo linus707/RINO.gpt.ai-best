@@ -17,8 +17,8 @@ const checks=()=>vtasks().filter(t=>!t.done&&t.res).length;
 
 /* 바로가기: [아이콘, 이름, 할 일, 색, 알림 수] */
 function shorts(){
-  return [["pos","매장 POS","hmErp('pos')","#2f4a7d"],["revenue","판매 장부","hmLed()","#a8660c"],["office","AI 스튜디오","go('office')","#7d5a86",checks()],["aichat","AI chat","go('aichat')","#2f7f93"],
-    ["contents","컨텐츠","go('contents')","#3b7a70"],["schedule","일정","go('schedule')","#5f7d5c"],["messenger","메신저","go('messenger')","#a8506a",msgUnreadAll()],["travelmap","ellttoong","location.href='travel/'","#8a5a3c"],["bed","에이스침대","npAce()","#2f4a7d"]];
+  return [["pos","매장 POS","hmErp('pos')","#2f4a7d"],["revenue","판매 장부","hmLed()","#a8660c"],["office","AI 스튜디오","go(msgUnreadAll()?'messenger':'office')","#7d5a86",checks()+msgUnreadAll()],["aichat","AI chat","go('aichat')","#2f7f93"],
+    ["contents","컨텐츠","go('contents')","#3b7a70"],["schedule","일정","go('schedule')","#5f7d5c"],["travelmap","ellttoong","location.href='travel/'","#8a5a3c"],["bed","에이스침대","npAce()","#2f4a7d"]];
 }
 
 /* ── 검색 ── */
@@ -94,7 +94,7 @@ function portal(){
   const W=window.hmWxApi,u=msgUnreadAll(),dark=!isGlass()&&isDarkNow();
   setTimeout(()=>{blogLoad();if(W)W.load(WXCITY);const i=$("#npQ");if(keep&&i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}},0);
   const dt=new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
-  return `<div id="npt" class="${dark?"dk":""}"><nav class="np-top" aria-label="홈 위쪽"><span>${dt}</span><div><button class="np-pay" onclick="hmErp('pos')">L POS</button><button class="np-ut" onclick="go('messenger')" aria-label="메신저${u?`, 안 읽음 ${u}개`:""}">${sv("bell",18)}${u?"<i></i>":""}</button></div></nav>
+  return `<div id="npt" class="${dark?"dk":""}"><nav class="np-top" aria-label="홈 위쪽"><span>${dt}</span><div><button class="np-pay" onclick="hmErp('pos')">L POS</button><button class="np-ut" onclick="go('messenger')" aria-label="새 메시지${u?`, 안 읽음 ${u}개`:""}">${sv("bell",18)}${u?"<i></i>":""}</button></div></nav>
   <section class="np-h"><h1>LINUS</h1><p>검색부터 업무까지, 오늘의 일을 한곳에서</p>
   <div class="np-sw"><form class="np-s" role="search" onsubmit="npSend();return false"><span aria-hidden="true">L</span><input id="npQ" type="search" value="${esc(Q)}" placeholder="무엇을 찾으세요?" aria-label="검색어" role="combobox" aria-expanded="false" aria-controls="npRes" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="npIn(this.value)" onfocus="npFocus(1)" onblur="npFocus(0)" onkeydown="npKey(event)"><button type="button" id="npX" onmousedown="event.preventDefault()" onclick="npClear()" aria-label="지우기" ${Q?"":"hidden"}>${sv("x",18,2)}</button><button aria-label="검색" onmousedown="event.preventDefault()">${sv("find",22,2.2)}</button></form><div id="npRes" role="listbox" aria-label="검색 결과" hidden></div></div>
   <div class="np-sc">${shorts().map(s=>`<button onclick="${s[2]}"><span style="--c:${s[3]}">${I[s[0]]?sv(s[0],24):ic(s[0],24)}${s[4]?`<i>${s[4]>99?"99+":s[4]}</i>`:""}</span>${s[1]}</button>`).join("")}</div></section>
