@@ -6,7 +6,7 @@ const OFFLINE_CACHE = 'linus-offline-v2';
 const OFFLINE_URL = '/offline.html';
 const POS_CACHE = 'linus-pos-v1';
 const FONT_CACHE = 'linus-pos-fonts-v1';
-const POS_FILES = ['pos.html', 'prices.json', 'store-prices.json', 'pos.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const POS_FILES = ['pos.html', 'prices.json', 'store-prices.json', 'price-versions.json', 'pos.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const posUrl = (f) => new URL(f, self.registration.scope).href;
 const POS_PATHS = new Set(POS_FILES.map((f) => new URL(f, self.registration.scope).pathname));
 async function precachePos() { // 하나가 실패해도 나머지는 담아요
