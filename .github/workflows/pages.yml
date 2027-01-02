@@ -45,7 +45,7 @@ jobs:
           cp 404.html _site/
           if [ -f ads.txt ]; then cp ads.txt _site/; fi
           cp -r preview-assets _site/preview-assets
-          cp index.html sidebar-preview.html home-btn.js rino-sync.js studio.js aihome.js homemap.js portal.js aihome3d.js three.module.min.js pos.webmanifest price.html buy.html pos.html prices.json store-prices.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
+          cp index.html sidebar-preview.html home-btn.js rino-sync.js studio.js aihome.js homemap.js portal.js aihome3d.js three.module.min.js pos.webmanifest price.html buy.html pos.html prices.json store-prices.json price-versions.json pos-price-template.xlsx pos-price-store.xlsx offline.html sw.js manifest.webmanifest icon.svg icon-*.png CNAME _site/
       # 매장 블로그 최근 글(공개 RSS) → _site/blog/. 실패해도 배포는 계속해요
       - name: Store blog posts
         continue-on-error: true

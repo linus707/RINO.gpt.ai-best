@@ -49,6 +49,12 @@ svg{display:block;flex:none}
 /* 헤더 */
 .gnb{display:flex;align-items:center;gap:var(--space-lg);height:64px;padding:0 var(--space-lg)}
 .gnb .logo{font-weight:800;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+/* 가격 버전 전환 */
+.pvsw{flex:none;display:inline-flex;padding:3px;border-radius:var(--r-full);background:#e9edf4}
+.pvsw button{height:34px;padding:0 12px;border-radius:var(--r-full);font-weight:700;font-size:13px;color:var(--tx2);white-space:nowrap}
+.pvsw button[aria-checked="true"]{background:#2f4a7d;color:#fff}
+.pv26 .pvsw button[aria-checked="true"]{background:#f2c14e;color:#3a2a00}
+@media (max-width:1280px){.pvsw span{display:none}.gnb{gap:12px}.gnb .gear{padding:0 11px}}
 /* 상담 단계 바 */
 .flow{display:flex;align-items:center;gap:4px;height:46px;padding:0 var(--space-lg);box-shadow:inset 0 -1px 0 var(--line),inset 0 1px 0 var(--hair);overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:14px}
 .flow::-webkit-scrollbar{display:none}
@@ -691,6 +697,13 @@ a.pd-ln:hover{background:var(--sub)}
 select.pin{height:36px;font-weight:700;font-size:14px}
 
 
+@media (min-width:721px) and (max-width:1100px){ /* 아이패드 세로: 메뉴와 검색은 둘째 줄 */
+  .gnb{flex-wrap:wrap;height:auto;gap:0 8px}
+  .gnb .logo{line-height:56px}
+  .gnb .pvsw{margin-right:auto}
+  .gnb nav{order:5;flex:1 1 calc(100% - 280px);height:46px}
+  .gnb .find{order:6;flex:0 0 260px}
+}
 @media (max-width:720px){
   .gear{padding:0 10px}
   .ph-row{flex-direction:column}
@@ -703,7 +716,8 @@ select.pin{height:36px;font-weight:700;font-size:14px}
   .dcell .dr button{height:28px}
   .gnb{flex-wrap:wrap;height:auto;gap:0 8px;padding:0 var(--space-md)}
   .gnb .logo{line-height:56px;margin-right:auto}
-  .gnb .find{order:5;flex:0 0 100%;margin:0 0 8px}
+  .gnb .find{order:5;flex:1 1 180px;margin:0 0 8px}
+  .gnb .pvsw{order:5;margin:0 0 8px}
   .gnb .find input{height:40px;font-size:16px}
   .gnb .find svg{top:11px}
   .sres{left:0;right:0;width:auto}
@@ -820,6 +834,7 @@ select.pin{height:36px;font-weight:700;font-size:14px}
 <header class="gnb">
   <a class="logo" href="./">ACE BED</a>
   <button class="testbadge" type="button" id="testBadge" hidden>테스트 모드</button>
+  <div class="pvsw" id="pvsw" role="radiogroup" aria-label="가격 버전" hidden><button type="button" role="radio" data-pv="2026" aria-checked="false">2026<span>년 가격</span></button><button type="button" role="radio" data-pv="2027" aria-checked="true">2027<span>년 가격</span></button></div>
   <nav id="menu" aria-label="상품 메뉴"></nav>
   <div class="find" role="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
@@ -1038,6 +1053,7 @@ select.pin{height:36px;font-weight:700;font-size:14px}
         <div data-apane="price" hidden>
     <section class="sh-sec">
       <h4>가격</h4>
+      <p class="hint" id="pvNote"></p>
       <div class="adj">
         <span>모든 옵션을</span>
         <input class="pin num" id="adjPct" inputmode="decimal" placeholder="0" aria-label="조정할 비율(%)"><span>%</span>
@@ -1361,7 +1377,38 @@ function wsUpsert(v,price,o,sp,name,cat){
 }
 function wsPriceReset(v){var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];if(!x)return;x.price=v.base;if(!wsApi())x.u=Date.now();wsWrite(d)}
 function priceOv(code,base){var x=wsIdx()[code];if(x&&x.price>0&&x.price!==base)return Math.round(x.price);return PRICES[code]}
+/* ───── 가격 버전(2026년·2027년) ─────
+   price-versions.json: 해가 바뀌며 달라진 판매가 { 코드:[2026, 2027] }와 2027년에 새로 생긴 코드. 사진·제품 설정은 두 버전이 같은 것을 써요.
+   SET.p26[코드]: 매장이 2026년 가격으로 정한 금액(2027년 가격을 고칠 때 그 전 금액도 여기 남겨요) · SET.k27[코드]: 2027년에도 2026년 금액을 그대로 쓰기로 저장한 상품 */
+var PVD=null,PV_KEY=NS+'pv',PV='2027';try{if(localStorage.getItem(PV_KEY)==='2026')PV='2026'}catch(e){}
+function pvDiff(code){return PVD&&PVD.diff[code]||null}
+function pvSkip(code){return PV==='2026'&&!!PVD&&PVD.only.has(code)}
+function pvPrice(code,base,ver){
+  var d=pvDiff(code),y=ver||PV,b=base,ov;
+  if(d&&(base===d[0]||base===d[1]))b=y==='2026'?d[0]:d[1];
+  if(y==='2026'){var s=+SET.p26[code];if(s>0)return {price:s,base:b};if(d)return {price:b,base:b};ov=priceOv(code,b)}
+  else{ov=priceOv(code,b);if(d&&ov===d[0]&&!SET.k27[code])ov=0} // 단가표에 남아 있는 작년 금액이 올해 가격을 가리지 않게
+  return {price:ov>0?ov:b,base:b};
+}
+function pvKeep26(v){if(!(+SET.p26[v.code]>0)&&!pvDiff(v.code))SET.p26[v.code]=pvPrice(v.code,v.base,'2026').price}
+var PV_META=null;
+function pvMeta(m){if(m)PV_META=m;if(!PV_META)return;meta=!PVD?PV_META:{updated:PV==='2026'?PVD.at['2026']:PV_META.updated,source:PV_META.source+' · '+PV+'년 가격'}}
+function pvUI(){
+  var b=$('pvsw');b.hidden=!PVD;document.body.classList.toggle('pv26',!!PVD&&PV==='2026');
+  Array.prototype.forEach.call(b.querySelectorAll('[data-pv]'),function(x){x.setAttribute('aria-checked',x.getAttribute('data-pv')===PV?'true':'false')});
+  $('pvNote').textContent=!PVD?'':PV==='2026'?'지금 2026년 가격을 보고 있어요. 여기서 고치면 2026년 가격만 바뀌어요. 2026년과 가격이 달라진 상품의 원가는 비워 두고, 원가는 2027년에서만 고쳐요.':'지금 2027년 가격을 보고 있어요. 여기서 고쳐도 2026년 가격은 그대로예요.';
+}
+function pvSet(y){
+  if(!PVD||y===PV)return;
+  if(VIEW==='admin'&&document.querySelector('#ptBody tr.chg')&&!confirm('저장하지 않은 가격이 있어요. 저장하지 않고 '+y+'년으로 바꿀까요?'))return;
+  PV=y;try{localStorage.setItem(PV_KEY,y)}catch(e){}
+  CART.override=null;pvMeta();pvUI();rebuildAll(true);
+  var miss=0;CART.lines.forEach(function(l){if(pvSkip(l.code))miss++});
+  QS.list.forEach(function(q){q.o.override=null;q.o.lines.forEach(function(l){var x=CODE[l.code];if(x)l.price=x.v.price})});saveQ();renderCart();
+  toast(y+'년 가격으로 바꿨어요'+(miss?' · 장바구니의 '+miss+'개는 2026년에 없던 상품이라 2027년 가격 그대로예요':''));
+}
 function costOf(v){
+  if(PV==='2026'&&pvDiff(v.code))return {o:null,s:null};
   var x=wsIdx()[v.code],c=COSTS[v.code]||{};
   var o=x&&x.out>0?x.out:(c.o>0?c.o:(v.bo>0?v.bo:null)),sp=x&&(x.cost>0||x.sup>0)?(x.cost>0?x.cost:x.sup):(c.s>0?c.s:(v.bs>0?v.bs:null));
   return {o:o,s:sp};
@@ -1497,7 +1544,7 @@ function shrink(file){ // 사진을 1600px 이하 JPEG로 줄여요. 읽지 못�
 /* ───── 할인·결제 설정 (매장 POS의 설정을 가져왔어요) — localStorage NS+'settings' ─────
    mode: sum = 제품+지점+매니저 율을 더해 한 번에 / seq = 앞 할인 뒤 남은 금액에 다음 할인 */
 var SET_KEY=NS+'settings',CART_KEY=NS+'cart';
-var DEFAULT_SET={
+var DEFAULT_SET={p26:{},k27:{},
   storeName:'ACE BED',mode:'seq',modeV:2,prodDefault:0,groupRates:{},itemRates:{},
   branchRate:0,branchDefaultOn:true,managerRate:0,instRate:0,rounding:1,hidden:[],gifts:[],aliases:{},
   menus:null,events:[],moved:{},merge:{},names:{},descs:{},details:{},mph:{},vorder:{},deleted:[],vadd:[],vedit:{},flow:true,
@@ -1613,9 +1660,10 @@ function build(data){
     if(HIDE_RE.test(name))return; // 진열용 모델은 손님 화면에 보이지 않게 빼요
     var m=name.match(SIZE_RE),key,v;
     // base: 가격표 금액, price: 화면에 쓰는 금액(설정에서 바꾼 값이 있으면 그 값)
-    var ov=priceOv(it[0],it[3]),price=ov>0?ov:it[3];
-    if(m){key=m[1];v={size:m[2]+(m[3]||''),color:m[4]||'',price:price,base:it[3],code:it[0]}}
-    else{key=name;v={size:'',color:'',price:price,base:it[3],code:it[0]}}
+    if(pvSkip(it[0]))return;
+    var q=pvPrice(it[0],it[3]),price=q.price;
+    if(m){key=m[1];v={size:m[2]+(m[3]||''),color:m[4]||'',price:price,base:q.base,code:it[0]}}
+    else{key=name;v={size:'',color:'',price:price,base:q.base,code:it[0]}}
     var e=maps[cg.gid][key]=maps[cg.gid][key]||{vs:[],main:false,oid:cg.gid+'|'+key};
     e.vs.push(v);if(cg.main)e.main=true;
   });
@@ -1630,15 +1678,15 @@ function applyEdits(maps){
   customList().forEach(function(c,k){
     if(!c||!c.code||!c.name||!(+c.price>0))return;
     var gid=maps[c.group]?c.group:firstMenuId(),key=String(c.name).trim();
-    var ov=priceOv(c.code,Math.round(+c.price)),price=ov>0?ov:Math.round(+c.price);
+    var q=pvPrice(c.code,Math.round(+c.price)),price=q.price;
     var e=maps[gid][key]=maps[gid][key]||{vs:[],main:true,ord:5e6+k,oid:gid+'|'+key};
-    e.mine=true;e.vs.push({size:String(c.size||'').toUpperCase(),color:c.color||'',type:c.type!=null?String(c.type):undefined,_ts:c.type!=null?1:undefined,price:price,base:Math.round(+c.price),code:c.code,rate:null,kw:''});
+    e.mine=true;e.vs.push({size:String(c.size||'').toUpperCase(),color:c.color||'',type:c.type!=null?String(c.type):undefined,_ts:c.type!=null?1:undefined,price:price,base:q.base,code:c.code,rate:null,kw:''});
   });
   /* 사이즈(옵션) 추가·변경·삭제: SET.vadd(추가) → SET.vedit(코드별 삭제·규격·색상 변경) 순서로 반영 */
   (SET.vadd||[]).forEach(function(a){
     var gid=String(a.oid).split('|')[0],key=String(a.oid).slice(gid.length+1),e=maps[gid]&&maps[gid][key];
     if(!e||!a.code)return;
-    var ov=priceOv(a.code,Math.round(+a.price));e.vs.push({size:String(a.size||'').toUpperCase(),color:a.color||'',type:a.type!=null?String(a.type):undefined,_ts:a.type!=null?1:undefined,price:ov>0?ov:Math.round(+a.price),base:Math.round(+a.price),code:a.code,rate:null,kw:''});
+    var q=pvPrice(a.code,Math.round(+a.price));e.vs.push({size:String(a.size||'').toUpperCase(),color:a.color||'',type:a.type!=null?String(a.type):undefined,_ts:a.type!=null?1:undefined,price:q.price,base:q.base,code:a.code,rate:null,kw:''});
   });
   var ve=SET.vedit||{};
   Object.keys(maps).forEach(function(gid){Object.keys(maps[gid]).forEach(function(k){
@@ -1724,8 +1772,9 @@ function buildCustom(pl){
   GROUPS.forEach(function(g){G[g.id]={def:g,models:[],byName:{}};maps[g.id]={}});
   pl.items.forEach(function(it){
     if(!maps[it.group]||HIDE_RE.test(it.model))return;
-    var ov=priceOv(it.code,it.price),price=ov>0?ov:it.price;
-    var v={size:it.size||'',color:it.color||'',price:price,base:it.price,code:it.code,rate:it.rate==null?null:it.rate,kw:it.kw||'',type:it.type||'',bo:it.out||0,bs:it.sup||0};
+    if(pvSkip(it.code))return;
+    var q=pvPrice(it.code,it.price),price=q.price;
+    var v={size:it.size||'',color:it.color||'',price:price,base:q.base,code:it.code,rate:it.rate==null?null:it.rate,kw:it.kw||'',type:it.type||'',bo:it.out||0,bs:it.sup||0};
     var e=maps[it.group][it.model]=maps[it.group][it.model]||{vs:[],main:true,ord:it.ord,oid:it.group+'|'+it.model};
     e.vs.push(v);e.ord=Math.min(e.ord,it.ord);if(it.desc&&!e.desc)e.desc=it.desc;
   });
@@ -2192,7 +2241,7 @@ function exportPriceCsv(){
   });
   if(L.length<2){toast('내보낼 가격이 없어요');return}
   var blob=new Blob(['\ufeff'+L.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  downloadBlob('pos-가격표_'+localDate()+'.csv',blob);
+  downloadBlob('pos-가격표_'+(PVD?PV+'년_':'')+localDate()+'.csv',blob);
   toast('가격표를 내보냈어요 ('+(L.length-1)+'줄)');
 }
 $('plPane').addEventListener('change',function(e){
@@ -3617,7 +3666,7 @@ function openPay(){
 function saveOrder(){
   var c=calc(CART),at=new Date();
   ORDERS.unshift({
-    id:at.getTime(),at:at.toISOString(),mode:SET.mode,method:PAY.method,test:TEST,
+    id:at.getTime(),at:at.toISOString(),pv:PV,mode:SET.mode,method:PAY.method,test:TEST,
     lines:c.rows.map(function(r){var l=r.l;return {code:l.code,name:l.name,opt:l.opt,gid:l.gid,key:l.key,price:l.price,qty:l.qty,rate:l.rate,pr:r.pr,sale:r.sale,gift:!!l.gift}}),
     prod:CART.prod,br:c.br,mr:c.mr,override:CART.override,
     base:c.base,dP:c.dP,dB:c.dB,dM:c.dM,round:c.round,adjust:c.adjust,pay:c.pay,
@@ -3802,7 +3851,7 @@ function listModels(){
 function renderList(more){
   var box=G[LIST.gid];if(!box)return;
   var ms=listModels();
-  $('plTitle').textContent=box.def.name+(LIST.series?' · '+LIST.series:'');
+  $('plTitle').textContent=box.def.name+(LIST.series?' · '+LIST.series:'')+(PVD&&PV==='2026'?' · 2026년 가격':'');
   $('plCount').textContent=won(ms.length)+'개 모델';
   var ser=seriesList(box);
   $('plChips').innerHTML=ser.length>1?'<button type="button" data-ser="" aria-pressed="'+!LIST.series+'">전체<small>'+visibleModels(box).length+'</small></button>'
@@ -4072,7 +4121,7 @@ function offText(){
 }
 function offCheck(){
   if(!('caches' in window))return Promise.resolve();
-  var files=['pos.html','prices.json','store-prices.json','pos.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'];OFF.total=files.length;
+  var files=['pos.html','prices.json','store-prices.json','price-versions.json','pos.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'];OFF.total=files.length;
   return caches.open('linus-pos-v1').then(function(c){return Promise.all(files.map(function(f){return c.match(f).then(function(r){return !!r})}))}).then(function(a){
     OFF.n=a.filter(Boolean).length;OFF.ready=OFF.n>=3&&a[0]&&a[1];OFF.sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     var e=document.getElementById('offInfo');if(e)e.textContent=offText();
@@ -4181,7 +4230,7 @@ function renderPriceTable(){
     var cs=costOf(v);
     [['o','출고가',cs.o],['s','공급가',cs.s]].forEach(function(x){
       var cc=el('td',{class:'r'}),ci=el('input',{class:'pin num','data-cost':x[0],inputmode:'numeric',placeholder:'-','aria-label':(v.size||'기본')+' '+(v.color||'')+' '+x[1]});
-      ci.value=x[2]?won(x[2]):'';
+      ci.value=x[2]?won(x[2]):'';if(PV==='2026'&&PVD)ci.disabled=true;
       ci.addEventListener('blur',function(){var n=numOf(ci.value);ci.value=n>0?won(n):''});
       cc.appendChild(ci);tr.appendChild(cc);
     });
@@ -4611,7 +4660,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('pwModal
 $('pwForgot').addEventListener('click',function(){
   if(!confirm('비밀번호를 지우고 새로 만들까요?\n이 기기에서 바꾼 가격 '+editCount()+'개와 사진 '+PHOTO.size+'장도 함께 지워져요.'))return;
   localStorage.removeItem(PW_KEY);
-  PRICES={};savePrices();
+  PRICES={};savePrices();SET.p26={};SET.k27={};saveSet();
   Object.keys(G).forEach(function(k){G[k].models.forEach(function(m){m.variants.forEach(function(v){v.price=v.base})})});
   var then=pwThen;
   phTx('readwrite',function(st){return st.clear()}).catch(function(){}).then(loadPhotos).then(function(){
@@ -4652,11 +4701,18 @@ $('adjApply').addEventListener('click',function(){
   });
   toast('표에 넣었어요. 「가격 저장」을 눌러야 적용돼요');
 });
+$('pvsw').addEventListener('click',function(e){var b=e.target.closest('[data-pv]');if(b)pvSet(b.getAttribute('data-pv'))});
 $('ptSave').addEventListener('click',function(){
   var rows=Array.prototype.slice.call($('ptBody').children),bad=rows.filter(function(tr){return !(numOf(tr.querySelector('input').value)>0)});
   if(bad.length){bad[0].querySelector('input').focus();toast('금액이 비었거나 0인 칸이 있어요');return}
+  if(PV==='2026'){
+    rows.forEach(function(tr,i){var v=cur.variants[i],n=numOf(tr.querySelector('input').value);if(n!==v.price){SET.p26[v.code]=n;v.price=n}});
+    saveSet();refresh();renderPriceTable();setInfo();toast('2026년 가격을 저장했어요 · 2027년 가격은 그대로예요');return;
+  }
+  var pvCh=0;
   rows.forEach(function(tr,i){
-    var v=cur.variants[i],n=numOf(tr.querySelector('input').value);
+    var v=cur.variants[i],n=numOf(tr.querySelector('input').value),d=pvDiff(v.code);
+    if(n!==v.price){pvKeep26(v);pvCh=1;if(d&&n===d[0])SET.k27[v.code]=1;else delete SET.k27[v.code]}
     if(n===v.base)delete PRICES[v.code];else PRICES[v.code]=n;
     v.price=n;
   });
@@ -4667,19 +4723,20 @@ $('ptSave').addEventListener('click',function(){
     if(o===(v.bo||0)&&sp===(v.bs||0))delete COSTS[v.code];else COSTS[v.code]={o:o,s:sp};
     wsUpsert(v,numOf(tr.querySelector('input').value),o,sp,[cur.name,v.type,v.size,v.color].filter(Boolean).join(' '),G[cur.gid]&&G[cur.gid].def?G[cur.gid].def.name:'');
   });
-  saveCosts();
+  saveCosts();if(pvCh)saveSet();
   refresh();renderPriceTable();setInfo();toast('가격을 저장했어요');
 });
 $('ptReset').addEventListener('click',function(){
-  if(!cur.variants.some(function(v){return PRICES[v.code]!=null})){toast('이 모델은 바꾼 가격이 없어요');return}
+  if(!cur.variants.some(function(v){return v.price!==v.base||(PV!=='2026'&&PRICES[v.code]!=null)})){toast('이 모델은 바꾼 가격이 없어요');return}
   if(!confirm('「'+cur.name+'」의 가격을 가격표 금액으로 되돌릴까요?'))return;
-  cur.variants.forEach(function(v){delete PRICES[v.code];v.price=v.base;wsPriceReset(v)});
-  savePrices();refresh();renderPriceTable();setInfo();toast('원래 가격으로 되돌렸어요');
+  if(PV==='2026')cur.variants.forEach(function(v){delete SET.p26[v.code];if(pvPrice(v.code,v.base).price!==v.base)SET.p26[v.code]=v.base;v.price=v.base});
+  else{cur.variants.forEach(function(v){if(v.price!==v.base)pvKeep26(v);delete SET.k27[v.code];delete PRICES[v.code];v.price=v.base;wsPriceReset(v)});savePrices()}
+  saveSet();refresh();renderPriceTable();setInfo();toast('원래 가격으로 되돌렸어요');
 });
 $('allReset').addEventListener('click',function(){
   if(!editCount()&&!PHOTO.size){toast('되돌릴 수정이 없어요');return}
   if(!confirm('이 기기에서 바꾼 가격 '+editCount()+'개와 사진 '+PHOTO.size+'장을 모두 지울까요?'))return;
-  PRICES={};savePrices();
+  PRICES={};savePrices();SET.p26={};SET.k27={};saveSet();
   Object.keys(G).forEach(function(k){G[k].models.forEach(function(m){m.variants.forEach(function(v){v.price=v.base})})});
   phTx('readwrite',function(st){return st.clear()}).catch(function(){}).then(loadPhotos).then(function(){refresh();renderPhotoPart();renderPriceTable();setInfo();toast('모든 수정을 되돌렸어요')});
 });
@@ -5056,21 +5113,23 @@ function recSync(){
 var getJSON=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
 Promise.all([
   PSRC==='custom'?Promise.resolve(null):PSRC==='store'?getJSON('store-prices.json').catch(function(){PSRC='builtin';return getJSON('prices.json')}):getJSON('prices.json'),
-  loadPhotos()
+  loadPhotos(),
+  getJSON('price-versions.json').catch(function(){return null})
 ]).then(function(res){
+  if(res[2]&&res[2].diff)PVD={diff:res[2].diff,at:res[2].at,only:new Set(res[2].only27||[])};else PV='2027';
   if(PSRC==='custom'){
-    meta={updated:PRICELIST.at,source:'매장 가격표 (불러온 엑셀 「'+PRICELIST.name+'」)'};
+    pvMeta({updated:PRICELIST.at,source:'매장 가격표 (불러온 엑셀 「'+PRICELIST.name+'」)'});
     SRC={kind:'custom',data:PRICELIST};buildCustom(PRICELIST);
   }else if(PSRC==='store'){
     var st=res[0];STORE_N=st.items.length;
-    meta={updated:st.at,source:'매장 가격표 (탑재본 「'+st.name+'」)'};
+    pvMeta({updated:st.at,source:'매장 가격표 (탑재본 「'+st.name+'」)'});
     SRC={kind:'store',data:st};buildCustom(st);
   }else{
     var data=res[0];
-    meta={updated:data.updated,source:data.source};
+    pvMeta({updated:data.updated,source:data.source});
     SRC={kind:'builtin',data:data};build(data);
   }
-  giftRefresh();
+  pvUI();giftRefresh();
   migrateLater();
   renderMenu();renderFlow();
   if(TEST){$('testBadge').hidden=false;document.body.classList.add('test')}
