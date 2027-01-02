@@ -186,7 +186,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(58,90,152,.3)}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
 input[type=range]{padding:0;height:28px;accent-color:var(--accent);background:transparent;box-shadow:none}
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px;flex:none;border-radius:50%;border:1.5px solid rgba(120,120,128,.55);background:transparent;display:inline-grid;place-content:center;padding:0;vertical-align:middle;transition:background .15s,border-color .15s}
-input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]{padding:0!important;border-radius:50%!important;box-shadow:none!important}input[type=checkbox]:checked{background:var(--accent)!important;border-color:var(--accent)!important}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 input[type=date]{min-height:44px}
 input[type=file]{padding:9px 10px}
@@ -1918,6 +1918,74 @@ function ledFill(x){
   if((!o.sup||!o.out)&&LED_CAT){const k=(c&&LED_CAT.find(q=>ledKey(q.code)===c))||LED_CAT.find(q=>ledKey(q.name)===n);if(k){o.out=o.out||k.out||0;o.sup=o.sup||k.sup||0}}
   return o;
 }
+/* ───── 빈 출고가 채우기: 출고가가 없는 장부 제품을 단가표(D.prices)에서 찾아 미리 보여 주고, 고른 것만 채워요 ─────
+   상품코드 → 제품명 → 기호·띄어쓰기를 뺀 제품명 순으로 찾고, 후보가 여럿이면 직접 고르게 해요.
+   장부 판매가와 단가표 판매가가 다르면(해가 바뀌어 가격이 오른 경우 등) 원가도 다를 수 있어 체크를 빼 둬요.
+   이미 있는 출고가·공급가·물건대금은 바꾸지 않아요. */
+let LFG=[],LF_UNDO=null,LF_COST=1;
+const lfNorm=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+const lfOut=p=>Math.round(+p.out||0)||ledSupVat(+p.sup||+p.cost||0)||0,lfSup=p=>Math.round(+p.sup||+p.cost||0);
+const lfSlots=x=>Array.isArray(x.lines)&&x.lines.length?x.lines:[x];
+const lfMissing=()=>D.ledger.flatMap(x=>lfSlots(x).map((l,i)=>({x,l,i})).filter(o=>!(+o.l.out>0)&&(o.l.item||o.l.code)));
+function lfIndex(){
+  const c=new Map(),n=new Map(),z=new Map(),add=(m,k,p)=>{if(k){const a=m.get(k);if(a)a.push(p);else m.set(k,[p])}};
+  D.prices.forEach(p=>{if(!lfOut(p))return;add(c,ledKey(p.code),p);add(n,ledKey(p.name),p);add(z,lfNorm(p.name),p)});
+  return l=>{for(const a of [c.get(ledKey(l.code)),n.get(ledKey(l.item)),z.get(lfNorm(l.item))]){if(!a)continue;
+    if(new Set(a.map(lfOut)).size===1)return a[0];const same=a.filter(p=>+p.price===+l.price);return same.length&&new Set(same.map(lfOut)).size===1?same[0]:null}return null};
+}
+function lfFind(q){const t=String(q||"").normalize("NFKC").toLowerCase().split(/[\s·,()]+/).filter(Boolean);if(!t.length)return[];
+  return D.prices.filter(p=>lfOut(p)).map(p=>{const k=(p.code+" "+p.name).normalize("NFKC").toLowerCase();return[p,t.filter(w=>k.includes(w)).length]}).filter(a=>a[1]===t.length||(a[1]&&a[1]>=t.length-1&&t.length>1)).sort((a,b)=>b[1]-a[1]||a[0].name.length-b[0].name.length).slice(0,20).map(a=>a[0])}
+function ledFillOpen(){
+  if(!isAdmin())return;const hit=lfIndex(),g=new Map();
+  lfMissing().forEach(o=>{const k=[ledKey(o.l.code),ledKey(o.l.item),+o.l.price||0].join("|");let r=g.get(k);if(!r)g.set(k,r={item:o.l.item||o.l.code,price:+o.l.price||0,rows:[],p:hit(o.l)});r.rows.push(o)});
+  LFG=[...g.values()].map(r=>({...r,auto:!!r.p,on:!!r.p&&+r.p.price===r.price,d:r.rows.map(o=>o.x.date||"").sort().reverse()})).sort((a,b)=>(a.auto?a.on?0:1:2)-(b.auto?b.on?0:1:2)||b.d[0].localeCompare(a.d[0]));
+  $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="빈 출고가 채우기"><div class="row"><b class="grow" style="font-size:18px">빈 출고가 채우기</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
+  <div class="m sub">출고가가 없는 장부 제품을 단가표에서 찾았어요. 체크한 것만 채우고, 이미 적힌 금액은 바꾸지 않아요.</div><div id="lfbody"></div></div>`;
+  $("#modal").classList.add("open");lfDraw();
+}
+function lfRow(r,i){
+  const p=r.p,diff=p&&+p.price!==r.price,dt=r.d[0]+(r.rows.length>1?` 외 ${r.rows.length-1}건`:"");
+  return `<div style="padding:10px 0;border-top:.5px solid var(--sep)"><label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" style="flex:none;margin-top:2px" ${r.on?"checked":""} ${p?"":"disabled"} onchange="LFG[${i}].on=this.checked;lfFoot()" aria-label="${esc(r.item)} 채우기"><span class="grow"><span class="t">${esc(r.item)}</span><span class="m" style="display:block">${esc(dt)} · 장부 판매가 ${won(r.price)}</span>
+  ${p?`<span class="m" style="display:block">단가표: ${esc(p.name)}${p.code?" · "+esc(p.code):""}</span>${diff?`<span class="m" style="display:block;color:var(--red)">단가표 판매가는 ${won(+p.price||0)}이에요. 그때 출고가와 다를 수 있어요.</span>`:""}`:""}</span>${p?`<b style="white-space:nowrap">${won(lfOut(p))}</b>`:""}</label>
+  ${r.auto?"":`<div style="margin:6px 0 0 30px"><input placeholder="단가표에서 찾기" aria-label="${esc(r.item)} 단가표에서 찾기" value="${esc(r.q===undefined?r.item:r.q)}" oninput="LFG[${i}].q=this.value;lfOpts(${i})" autocomplete="off"><select id="lfs${i}" style="width:100%;margin-top:6px" aria-label="${esc(r.item)} 제품 고르기" onchange="lfPick(${i},this.value)">${lfOptHtml(r)}</select></div>`}</div>`;
+}
+function lfOptHtml(r){const c=lfFind(r.q===undefined?r.item:r.q);return `<option value="">${c.length?"제품을 골라 주세요 ("+c.length+"개)":"찾은 제품이 없어요"}</option>`+c.map(p=>`<option value="${esc(p.id)}" ${r.p&&r.p.id===p.id?"selected":""}>${esc(p.name)} · 판매가 ${won(+p.price||0)} · 출고가 ${won(lfOut(p))}</option>`).join("")}
+function lfOpts(i){const e=$("#lfs"+i);if(e)e.innerHTML=lfOptHtml(LFG[i])}
+function lfPick(i,id){const r=LFG[i];r.p=D.prices.find(p=>p.id===id)||null;r.on=!!r.p;lfDraw()}
+function lfAll(v){LFG.forEach(r=>{if(r.p)r.on=v});lfDraw()}
+function lfDraw(){
+  const el=$("#lfbody");if(!el)return;const sh=el.closest(".sheet"),y=sh?sh.scrollTop:0,sec=(t,f)=>{const a=LFG.map((r,i)=>f(r)?lfRow(r,i):"").join("");return a?`<h3 style="margin:16px 0 4px;font-size:15px">${t}</h3>${a}`:""};
+  const ok=r=>r.auto&&+r.p.price===r.price,df=r=>r.auto&&+r.p.price!==r.price;
+  el.innerHTML=(LFG.length?`<div class="row" style="gap:6px;margin-top:10px"><button class="pill" style="background:var(--g)" onclick="lfAll(true)">모두 체크</button><button class="pill" style="background:var(--g)" onclick="lfAll(false)">모두 해제</button></div>`:`<div class="empty">출고가가 빈 기록이 없어요.</div>`)
+  +sec("판매가까지 같은 제품",ok)+sec("판매가가 다른 제품",df)+sec("단가표에서 직접 골라야 하는 제품",r=>!r.auto)+`<div id="lffoot" style="position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:0 -4px calc(-16px - env(safe-area-inset-bottom));background:linear-gradient(var(--mat-sheet),var(--mat-sheet)),var(--bg);border-top:.5px solid var(--sep);padding:12px 4px calc(20px + env(safe-area-inset-bottom));z-index:2"></div>`;
+  lfFoot();if(sh)sh.scrollTop=y;
+}
+function lfFoot(){
+  const el=$("#lffoot");if(!el||!LFG.length)return;const on=LFG.filter(r=>r.on&&r.p).flatMap(r=>r.rows),nc=on.filter(o=>!(+o.l.cost>0)).length;
+  el.innerHTML=`${nc?`<label class="row m" style="gap:8px;margin-bottom:8px"><input type="checkbox" style="flex:none" ${LF_COST?"checked":""} onchange="LF_COST=this.checked?1:0"><span>물건대금이 빈 ${nc}개도 ${ledBasis()==="out"?"출고가":"공급가 + 부가세 10%"}로 채우기 (이익금이 다시 계산돼요)</span></label>`:""}<button class="btn" ${on.length?"":"disabled style=\"opacity:.5\""} onclick="lfApply()">${on.length?on.length+"개 채우기":"채울 제품을 체크해 주세요"}</button>`;
+}
+function lfApply(){
+  if(!isAdmin())return;const snap=new Map();let n=0,c=0;const live=new Map(D.ledger.map(x=>[x.id,x]));
+  LFG.filter(r=>r.on&&r.p).forEach(r=>r.rows.forEach(({x:x0,i})=>{
+    const x=live.get(x0.id),l=x&&lfSlots(x)[i];if(!l||+l.out>0||ledKey(l.item||l.code)!==ledKey(r.item))return;/* 여는 사이 다른 기기에서 바뀐 줄은 건너뛰어요 */
+    if(!snap.has(x.id))snap.set(x.id,JSON.parse(JSON.stringify(x)));
+    l.out=lfOut(r.p);if(!(+l.sup>0))l.sup=lfSup(r.p);
+    if(LF_COST&&!(+l.cost>0)){l.cost=ledBasis()==="out"?l.out:(ledSupVat(l.sup)||l.out);c++}
+    if(l!==x){if(!i){x.out=l.out;x.sup=l.sup}x.cost=ledCalc(x).cost}n++}));
+  if(!n){closeModal();toast("채울 기록이 없어요");return}
+  LF_UNDO=[...snap].map(([id,b])=>({b,a:JSON.stringify(lfMoney(live.get(id)))}));lsSnapNow("outfill");closeModal();save();render();toast(`출고가 ${n}개를 채웠어요${c?` · 물건대금 ${c}개도 채웠어요`:""}`);
+}
+const lfMoney=x=>[x.out,x.sup,x.cost,(x.lines||[]).map(l=>[l.item,l.out,l.sup,l.cost])];
+function lfUndo(){
+  if(!LF_UNDO||!isAdmin())return;let n=0,k=0;
+  LF_UNDO.forEach(({b,a})=>{const x=D.ledger.find(q=>q.id===b.id);if(!x)return;if(JSON.stringify(lfMoney(x))!==a){k++;return}/* 그 뒤에 손으로 고친 기록은 그대로 둬요 */
+    ["out","sup","cost"].forEach(f=>{if(b[f]===undefined)delete x[f];else x[f]=b[f]});if(b.lines)x.lines=b.lines;n++});
+  LF_UNDO=null;save();render();toast(`채우기 전으로 되돌렸어요 (${n}건)${k?` · 그 뒤에 고친 ${k}건은 그대로 뒀어요`:""}`);
+}
+function lfBar(){
+  if(!isAdmin())return"";const n=lfMissing().length;
+  return (n?`<button class="btn ghost" style="width:100%;margin-bottom:8px" onclick="ledFillOpen()">출고가가 빈 제품 ${n}개 · 단가표로 채우기</button>`:"")+(LF_UNDO?`<button class="btn ghost" style="width:100%;margin-bottom:8px" onclick="lfUndo()">방금 채운 출고가 되돌리기</button>`:"");
+}
 async function ledFind(q,i){
   q=String(q||"").trim().toLowerCase();document.querySelectorAll('[id^="lnh"]').forEach(b=>{if(b.id!=="lnh"+i)b.innerHTML=""});
   const box=$("#lnh"+i);if(!box)return;
@@ -1955,6 +2023,7 @@ function ledSave(){
   llSync();const pc=v=>Math.min(100,Math.max(0,Math.round((+v||0)*100)/100)),wn=v=>Math.max(0,Math.round(+v||0));
   for(const l of LL){const d=+l.disc||0;if(d<0||d>100){alert("할인율은 0~100 사이로 입력해 주세요");return}}
   const bundle=LLB.on&&LL.length>0?1:0,lines=LL.map(l=>({item:String(l.item||"").trim().slice(0,60),code:(l.code||"").slice(0,30),cat:(l.cat||"").slice(0,20),out:wn(l.out),sup:wn(l.sup),qty:Math.max(1,Math.round(+l.qty||1)),price:wn(l.price),disc:bundle?0:pc(l.disc),cost:wn(l.cost)})).filter(l=>l.price>0);
+  if(!ledEdit){const hit=lfIndex();lines.forEach(l=>{if(l.out||!(l.item||l.code))return;const p=hit(l);if(p&&+p.price===l.price){l.out=lfOut(p);if(!l.sup)l.sup=lfSup(p)}})}
   if(!lines.length){alert("제품의 판매가를 입력해 주세요");return}
   const bdisc=bundle?pc(LLB.disc):0,bfinal=bundle&&+LLB.final>0?wn(LLB.final):0;
   if(bundle&&!(bdisc>0)&&!bfinal&&!confirm("합산 할인율이 비어 있어요. 할인 없이 기록할까요?"))return;
@@ -2086,7 +2155,7 @@ function ledMain(cur){
   const filt=ledSel?`<div class="row" style="gap:8px;margin:0 0 8px"><span class="pill" style="background:var(--g)">판매자: ${esc(ledSel)}</span><button class="btn ghost" style="padding:4px 10px" onclick="ledPickSeller(-1)">전체 보기</button></div>`:"";
   const sum=k=>cs.reduce((a,c)=>a+c[k],0),P=sum("price"),N=sum("net"),rate=P>0?Math.round(N/P*1000)/10:0;
   const head=`<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="icon" onclick="ledNav(-1)" aria-label="이전 달">‹</button><b class="grow" style="text-align:center">${y}년 ${mo}월 장부</b><button class="icon" onclick="ledNav(1)" aria-label="다음 달">›</button></div>
-  <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn grow" onclick="ledOpen()">＋ 장부 기록</button><a class="btn ghost" href="price.html" style="text-decoration:none">💲 가격표</a></div>`;
+  <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn grow" onclick="ledOpen()">＋ 장부 기록</button><a class="btn ghost" href="price.html" style="text-decoration:none">💲 가격표</a></div>${lfBar()}`;
   const stats=`
   <div class="stats"><div class="stat hl"><small>이익금 (할인·배송·물건대금·세금·수수료·기타 제외)</small><b>${ledSigned(N)}</b></div><div class="stat"><small>이익률</small><b>${rate}%</b></div><div class="stat"><small>판매 건수</small><b>${rows.length}건</b></div></div>
   <div class="stats"><div class="stat"><small>판매가 합계</small><b>${won(P)}</b></div><div class="stat"><small>할인액 합계</small><b>${won(sum("da"))}</b></div><div class="stat"><small>배송료 합계</small><b>${won(sum("ship"))}</b></div><div class="stat"><small>물건대금 합계</small><b>${won(sum("cost"))}</b></div><div class="stat"><small>세금·수수료 합계</small><b>${won(sum("fees"))}</b></div><div class="stat"><small>기타 비용 합계</small><b>${won(sum("etc"))}</b></div></div>`,lst=`<div class="card"><h3>판매 기록 <span class="m sub" style="margin:0">${rows.length}건</span></h3><div class="body">${rows.map((x,i)=>ledRowHtml(x,cs[i])).join("")||'<div class="empty">이 달 장부가 비어 있어요. ＋ 장부 기록으로 첫 판매를 남겨 보세요.</div>'}</div></div>`,foot=`
