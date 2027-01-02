@@ -1384,8 +1384,9 @@ var PVD=null,PV_KEY=NS+'pv',PV='2027';try{if(localStorage.getItem(PV_KEY)==='202
 function pvDiff(code){return PVD&&PVD.diff[code]||null}
 function pvSkip(code){return PV==='2026'&&!!PVD&&PVD.only.has(code)}
 function pvPrice(code,base,ver){
+  /* d[2]가 있으면 매장에 잘못 저장된 원래 금액이에요(그 금액도 올바른 해 가격으로 바꿔요) */
   var d=pvDiff(code),y=ver||PV,b=base,ov;
-  if(d&&(base===d[0]||base===d[1]))b=y==='2026'?d[0]:d[1];
+  if(d&&d.indexOf(base)>=0)b=y==='2026'?d[0]:d[1];
   if(y==='2026'){var s=+SET.p26[code];if(s>0)return {price:s,base:b};if(d)return {price:b,base:b};ov=priceOv(code,b)}
   else{ov=priceOv(code,b);if(d&&ov===d[0]&&!SET.k27[code])ov=0} // 단가표에 남아 있는 작년 금액이 올해 가격을 가리지 않게
   return {price:ov>0?ov:b,base:b};
