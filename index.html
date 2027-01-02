@@ -180,7 +180,7 @@ input::placeholder,textarea::placeholder{color:var(--mut)}
 .prct td.d{text-align:right;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prct td.d.neg{color:var(--red)}
 .prct td.x{width:40px;text-align:center}
-.prct .c-nm{width:190px;min-width:170px}.prct .c-cd{width:84px}.prct .c-ct{width:92px}.prct .c-n{width:98px}.prct .c-d{width:82px}
+.prct .c-nm{width:190px;min-width:170px}.prct .c-cd{width:88px;min-width:88px}.prct .c-ct{width:92px;min-width:92px}.prct .c-n{width:100px;min-width:100px}.prct .c-d{width:82px;min-width:82px}
 .prct td:first-child{border-right:.5px solid var(--sep)}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(58,90,152,.3)}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
@@ -1910,12 +1910,14 @@ function ledOpen(id){
   $("#modal").classList.add("open");ledPv();payPv();ledCatLoad();const f=$("#ledsl");if(f&&!e&&!f.value)f.focus()
 }
 /* 고른 제품에 출고가·공급가가 비어 있으면 단가표(D.prices, 모든 기기에 동기화)와 이 기기의 내부 단가(가격표)에서 코드 → 제품명 순으로 찾아 채워요 */
+const ledYr=()=>prcYearOf((($("#ledd")||{}).value)||today());
 function ledFill(x){
   if(x.sup&&x.out)return x;
   const c=ledKey(x.code),n=ledKey(x.name),o={...x};
   const p=(c&&D.prices.find(q=>ledKey(q.code)===c))||D.prices.find(q=>ledKey(q.name)===n);
-  if(p){o.out=o.out||+p.out||0;o.sup=o.sup||+p.sup||+p.cost||0}
-  if((!o.sup||!o.out)&&LED_CAT){const k=(c&&LED_CAT.find(q=>ledKey(q.code)===c))||LED_CAT.find(q=>ledKey(q.name)===n);if(k){o.out=o.out||k.out||0;o.sup=o.sup||k.sup||0}}
+  const y=ledYr(),v=p&&prcY(p,y),dc=PVX&&PVX.diff[x.code];
+  if(v){o.out=o.out||v.out;o.sup=o.sup||v.cost}
+  if((!o.sup||!o.out)&&LED_CAT&&!(dc&&y==="2027")){/* 내부 단가 파일은 어느 해 것인지 알 수 없어, 가격이 바뀐 제품의 2027년 원가로는 쓰지 않아요 */const k=(c&&LED_CAT.find(q=>ledKey(q.code)===c))||LED_CAT.find(q=>ledKey(q.name)===n);if(k){o.out=o.out||k.out||0;o.sup=o.sup||k.sup||0}}
   return o;
 }
 /* ───── 빈 출고가 채우기: 출고가가 없는 장부 제품을 단가표(D.prices)에서 찾아 미리 보여 주고, 고른 것만 채워요 ─────
@@ -1924,40 +1926,41 @@ function ledFill(x){
    이미 있는 출고가·공급가·물건대금은 바꾸지 않아요. */
 let LFG=[],LF_UNDO=null,LF_COST=1;
 const lfNorm=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
-const lfOut=p=>Math.round(+p.out||0)||ledSupVat(+p.sup||+p.cost||0)||0,lfSup=p=>Math.round(+p.sup||+p.cost||0);
+const lfV=(p,y)=>prcY(p,y)||{price:0,out:0,cost:0},lfOut=(p,y)=>{const v=lfV(p,y);return Math.round(v.out)||ledSupVat(v.cost)||0},lfSup=(p,y)=>Math.round(lfV(p,y).cost),lfOther=y=>y==="2026"?"2027":"2026";
 const lfSlots=x=>Array.isArray(x.lines)&&x.lines.length?x.lines:[x];
 const lfMissing=()=>D.ledger.flatMap(x=>lfSlots(x).map((l,i)=>({x,l,i})).filter(o=>!(+o.l.out>0)&&(o.l.item||o.l.code)));
-function lfIndex(){
+function lfIndex(y){
   const c=new Map(),n=new Map(),z=new Map(),add=(m,k,p)=>{if(k){const a=m.get(k);if(a)a.push(p);else m.set(k,[p])}};
-  D.prices.forEach(p=>{if(!lfOut(p))return;add(c,ledKey(p.code),p);add(n,ledKey(p.name),p);add(z,lfNorm(p.name),p)});
+  D.prices.forEach(p=>{if(!lfOut(p,y))return;add(c,ledKey(p.code),p);add(n,ledKey(p.name),p);add(z,lfNorm(p.name),p)});
   return l=>{for(const a of [c.get(ledKey(l.code)),n.get(ledKey(l.item)),z.get(lfNorm(l.item))]){if(!a)continue;
-    if(new Set(a.map(lfOut)).size===1)return a[0];const same=a.filter(p=>+p.price===+l.price);return same.length&&new Set(same.map(lfOut)).size===1?same[0]:null}return null};
+    const o=b=>new Set(b.map(p=>lfOut(p,y))).size===1;if(o(a))return a[0];const same=a.filter(p=>lfV(p,y).price===+l.price);return same.length&&o(same)?same[0]:null}return null};
 }
-function lfFind(q){const t=String(q||"").normalize("NFKC").toLowerCase().split(/[\s·,()]+/).filter(Boolean);if(!t.length)return[];
-  return D.prices.filter(p=>lfOut(p)).map(p=>{const k=(p.code+" "+p.name).normalize("NFKC").toLowerCase();return[p,t.filter(w=>k.includes(w)).length]}).filter(a=>a[1]===t.length||(a[1]&&a[1]>=t.length-1&&t.length>1)).sort((a,b)=>b[1]-a[1]||a[0].name.length-b[0].name.length).slice(0,20).map(a=>a[0])}
+function lfFind(q,y){const t=String(q||"").normalize("NFKC").toLowerCase().split(/[\s·,()]+/).filter(Boolean);if(!t.length)return[];
+  return D.prices.filter(p=>lfOut(p,y)||lfOut(p,lfOther(y))).map(p=>{const k=(p.code+" "+p.name).normalize("NFKC").toLowerCase();return[p,t.filter(w=>k.includes(w)).length]}).filter(a=>a[1]===t.length||(a[1]&&a[1]>=t.length-1&&t.length>1)).sort((a,b)=>b[1]-a[1]||a[0].name.length-b[0].name.length).slice(0,20).map(a=>a[0])}
+const lfSame=r=>r.py===r.y&&lfV(r.p,r.py).price===r.price;
 function ledFillOpen(){
-  if(!isAdmin())return;const hit=lfIndex(),g=new Map();
-  lfMissing().forEach(o=>{const k=[ledKey(o.l.code),ledKey(o.l.item),+o.l.price||0].join("|");let r=g.get(k);if(!r)g.set(k,r={item:o.l.item||o.l.code,price:+o.l.price||0,rows:[],p:hit(o.l)});r.rows.push(o)});
-  LFG=[...g.values()].map(r=>({...r,auto:!!r.p,on:!!r.p&&+r.p.price===r.price,d:r.rows.map(o=>o.x.date||"").sort().reverse()})).sort((a,b)=>(a.auto?a.on?0:1:2)-(b.auto?b.on?0:1:2)||b.d[0].localeCompare(a.d[0]));
+  if(!isAdmin()||prcNeed())return;const hit={2026:lfIndex("2026"),2027:lfIndex("2027")},g=new Map();
+  lfMissing().forEach(o=>{const k=[ledKey(o.l.code),ledKey(o.l.item),+o.l.price||0,prcYearOf(o.x.date)].join("|");let r=g.get(k);if(!r){const y=prcYearOf(o.x.date),p=hit[y](o.l),q=p||hit[lfOther(y)](o.l);g.set(k,r={item:o.l.item||o.l.code,price:+o.l.price||0,y,py:p?y:lfOther(y),rows:[],p:q})}r.rows.push(o)});
+  LFG=[...g.values()].map(r=>({...r,auto:!!r.p,on:!!r.p&&lfSame(r),d:r.rows.map(o=>o.x.date||"").sort().reverse()})).sort((a,b)=>(a.auto?a.on?0:1:2)-(b.auto?b.on?0:1:2)||b.d[0].localeCompare(a.d[0]));
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="빈 출고가 채우기"><div class="row"><b class="grow" style="font-size:18px">빈 출고가 채우기</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
   <div class="m sub">출고가가 없는 장부 제품을 단가표에서 찾았어요. 체크한 것만 채우고, 이미 적힌 금액은 바꾸지 않아요.</div><div id="lfbody"></div></div>`;
   $("#modal").classList.add("open");lfDraw();
 }
 function lfRow(r,i){
-  const p=r.p,diff=p&&+p.price!==r.price,dt=r.d[0]+(r.rows.length>1?` 외 ${r.rows.length-1}건`:"");
+  const p=r.p,oy=p&&r.py!==r.y,diff=p&&!oy&&!lfSame(r),dt=r.d[0]+(r.rows.length>1?` 외 ${r.rows.length-1}건`:"");
   return `<div style="padding:10px 0;border-top:.5px solid var(--sep)"><label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" style="flex:none;margin-top:2px" ${r.on?"checked":""} ${p?"":"disabled"} onchange="LFG[${i}].on=this.checked;lfFoot()" aria-label="${esc(r.item)} 채우기"><span class="grow"><span class="t">${esc(r.item)}</span><span class="m" style="display:block">${esc(dt)} · 장부 판매가 ${won(r.price)}</span>
-  ${p?`<span class="m" style="display:block">단가표: ${esc(p.name)}${p.code?" · "+esc(p.code):""}</span>${diff?`<span class="m" style="display:block;color:var(--red)">단가표 판매가는 ${won(+p.price||0)}이에요. 그때 출고가와 다를 수 있어요.</span>`:""}`:""}</span>${p?`<b style="white-space:nowrap">${won(lfOut(p))}</b>`:""}</label>
+  ${p?`<span class="m" style="display:block">${r.py}년 단가표: ${esc(p.name)}${p.code?" · "+esc(p.code):""}</span>${diff?`<span class="m" style="display:block;color:var(--red)">단가표 판매가는 ${won(lfV(p,r.py).price)}이에요. 그때 출고가와 다를 수 있어요.</span>`:""}${oy?`<span class="m" style="display:block;color:var(--red)">${r.y}년 출고가가 단가표에 없어 ${r.py}년 금액이에요.</span>`:""}`:""}</span>${p?`<b style="white-space:nowrap">${won(lfOut(p,r.py))}</b>`:""}</label>
   ${r.auto?"":`<div style="margin:6px 0 0 30px"><input placeholder="단가표에서 찾기" aria-label="${esc(r.item)} 단가표에서 찾기" value="${esc(r.q===undefined?r.item:r.q)}" oninput="LFG[${i}].q=this.value;lfOpts(${i})" autocomplete="off"><select id="lfs${i}" style="width:100%;margin-top:6px" aria-label="${esc(r.item)} 제품 고르기" onchange="lfPick(${i},this.value)">${lfOptHtml(r)}</select></div>`}</div>`;
 }
-function lfOptHtml(r){const c=lfFind(r.q===undefined?r.item:r.q);return `<option value="">${c.length?"제품을 골라 주세요 ("+c.length+"개)":"찾은 제품이 없어요"}</option>`+c.map(p=>`<option value="${esc(p.id)}" ${r.p&&r.p.id===p.id?"selected":""}>${esc(p.name)} · 판매가 ${won(+p.price||0)} · 출고가 ${won(lfOut(p))}</option>`).join("")}
+function lfOptHtml(r){const c=lfFind(r.q===undefined?r.item:r.q,r.y),yo=p=>lfOut(p,r.y)?r.y:lfOther(r.y);return `<option value="">${c.length?"제품을 골라 주세요 ("+c.length+"개)":"찾은 제품이 없어요"}</option>`+c.map(p=>`<option value="${esc(p.id)}" ${r.p&&r.p.id===p.id?"selected":""}>${esc(p.name)} · ${yo(p)}년 판매가 ${won(lfV(p,yo(p)).price)} · 출고가 ${won(lfOut(p,yo(p)))}</option>`).join("")}
 function lfOpts(i){const e=$("#lfs"+i);if(e)e.innerHTML=lfOptHtml(LFG[i])}
-function lfPick(i,id){const r=LFG[i];r.p=D.prices.find(p=>p.id===id)||null;r.on=!!r.p;lfDraw()}
+function lfPick(i,id){const r=LFG[i];r.p=D.prices.find(p=>p.id===id)||null;r.on=!!r.p;r.py=r.p&&!lfOut(r.p,r.y)?lfOther(r.y):r.y;lfDraw()}
 function lfAll(v){LFG.forEach(r=>{if(r.p)r.on=v});lfDraw()}
 function lfDraw(){
   const el=$("#lfbody");if(!el)return;const sh=el.closest(".sheet"),y=sh?sh.scrollTop:0,sec=(t,f)=>{const a=LFG.map((r,i)=>f(r)?lfRow(r,i):"").join("");return a?`<h3 style="margin:16px 0 4px;font-size:15px">${t}</h3>${a}`:""};
-  const ok=r=>r.auto&&+r.p.price===r.price,df=r=>r.auto&&+r.p.price!==r.price;
+  const ok=r=>r.auto&&lfSame(r),df=r=>r.auto&&!lfSame(r);
   el.innerHTML=(LFG.length?`<div class="row" style="gap:6px;margin-top:10px"><button class="pill" style="background:var(--g)" onclick="lfAll(true)">모두 체크</button><button class="pill" style="background:var(--g)" onclick="lfAll(false)">모두 해제</button></div>`:`<div class="empty">출고가가 빈 기록이 없어요.</div>`)
-  +sec("판매가까지 같은 제품",ok)+sec("판매가가 다른 제품",df)+sec("단가표에서 직접 골라야 하는 제품",r=>!r.auto)+`<div id="lffoot" style="position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:0 -4px calc(-16px - env(safe-area-inset-bottom));background:linear-gradient(var(--mat-sheet),var(--mat-sheet)),var(--bg);border-top:.5px solid var(--sep);padding:12px 4px calc(20px + env(safe-area-inset-bottom));z-index:2"></div>`;
+  +sec("판매가까지 같은 제품",ok)+sec("금액을 확인할 제품",df)+sec("단가표에서 직접 골라야 하는 제품",r=>!r.auto)+`<div id="lffoot" style="position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:0 -4px calc(-16px - env(safe-area-inset-bottom));background:linear-gradient(var(--mat-sheet),var(--mat-sheet)),var(--bg);border-top:.5px solid var(--sep);padding:12px 4px calc(20px + env(safe-area-inset-bottom));z-index:2"></div>`;
   lfFoot();if(sh)sh.scrollTop=y;
 }
 function lfFoot(){
@@ -1969,7 +1972,7 @@ function lfApply(){
   LFG.filter(r=>r.on&&r.p).forEach(r=>r.rows.forEach(({x:x0,i})=>{
     const x=live.get(x0.id),l=x&&lfSlots(x)[i];if(!l||+l.out>0||ledKey(l.item||l.code)!==ledKey(r.item))return;/* 여는 사이 다른 기기에서 바뀐 줄은 건너뛰어요 */
     if(!snap.has(x.id))snap.set(x.id,JSON.parse(JSON.stringify(x)));
-    l.out=lfOut(r.p);if(!(+l.sup>0))l.sup=lfSup(r.p);
+    l.out=lfOut(r.p,r.py);if(!(+l.sup>0))l.sup=lfSup(r.p,r.py);
     if(LF_COST&&!(+l.cost>0)){l.cost=ledBasis()==="out"?l.out:(ledSupVat(l.sup)||l.out);c++}
     if(l!==x){if(!i){x.out=l.out;x.sup=l.sup}x.cost=ledCalc(x).cost}n++}));
   if(!n){closeModal();toast("채울 기록이 없어요");return}
@@ -1992,9 +1995,9 @@ async function ledFind(q,i){
   if(q.length<1){box.innerHTML="";return}
   const cat=LED_CAT||await ledCatLoad();
   const terms=q.split(/\s+/);
-  const own=D.prices.filter(x=>!x.hide&&terms.every(t=>((x.code||"")+" "+x.name+" "+(x.cat||"")).toLowerCase().includes(t))).map(x=>({code:x.code||"",cat:x.cat||"단가표",name:x.name,price:+x.price||0,out:+x.out||0,sup:+x.sup||+x.cost||0}));
+  const yr=ledYr(),own=D.prices.filter(x=>!x.hide&&terms.every(t=>((x.code||"")+" "+x.name+" "+(x.cat||"")).toLowerCase().includes(t))).flatMap(x=>{const v=prcY(x,yr);return v?[{code:x.code||"",cat:x.cat||"단가표",name:x.name,price:v.price,out:v.out,sup:v.cost}]:[]});
   const oc=new Set(own.map(x=>ledKey(x.code)).filter(Boolean));
-  ledHits=own.concat(cat.filter(x=>terms.every(t=>x.k.includes(t))&&!oc.has(ledKey(x.code)))).slice(0,8).map(ledFill);
+  ledHits=own.concat(cat.filter(x=>terms.every(t=>x.k.includes(t))&&!oc.has(ledKey(x.code))&&!(yr==="2026"&&PVX&&PVX.only.has(x.code))).map(x=>{const d=PVX&&PVX.diff[x.code];return d?{...x,price:d[yr==="2026"?0:1],out:yr==="2026"?x.out:0,sup:yr==="2026"?x.sup:0}:x})).slice(0,8).map(ledFill);
   if((($("#lni"+i)||{}).value||"").trim().toLowerCase()!==q)return;
   box.innerHTML=ledHits.length?`<div class="card" style="margin:0 0 6px"><div class="body" style="padding:4px 10px">${ledHits.map((x,k)=>`<div onclick="ledPickProd(${k},${i})" style="padding:8px 0;border-top:${k?".5px solid var(--sep)":"0"};cursor:pointer"><div class="t" style="font-size:14px">${esc(x.name)}</div><div class="m">${esc(x.cat)}${x.code?" · "+esc(x.code):""} · 판매가 ${won(x.price)} · 출고가 ${x.out?won(x.out):"–"} · 공급가 ${x.sup?won(x.sup):"–"}</div></div>`).join("")}</div></div>`
     :(cat.length?"":`<div class="m">가격표를 불러오지 못했어요. 직접 입력해 주세요.</div>`);
@@ -2023,7 +2026,7 @@ function ledSave(){
   llSync();const pc=v=>Math.min(100,Math.max(0,Math.round((+v||0)*100)/100)),wn=v=>Math.max(0,Math.round(+v||0));
   for(const l of LL){const d=+l.disc||0;if(d<0||d>100){alert("할인율은 0~100 사이로 입력해 주세요");return}}
   const bundle=LLB.on&&LL.length>0?1:0,lines=LL.map(l=>({item:String(l.item||"").trim().slice(0,60),code:(l.code||"").slice(0,30),cat:(l.cat||"").slice(0,20),out:wn(l.out),sup:wn(l.sup),qty:Math.max(1,Math.round(+l.qty||1)),price:wn(l.price),disc:bundle?0:pc(l.disc),cost:wn(l.cost)})).filter(l=>l.price>0);
-  if(!ledEdit){const hit=lfIndex();lines.forEach(l=>{if(l.out||!(l.item||l.code))return;const p=hit(l);if(p&&+p.price===l.price){l.out=lfOut(p);if(!l.sup)l.sup=lfSup(p)}})}
+  if(!ledEdit){const y=ledYr(),hit=lfIndex(y);lines.forEach(l=>{if(l.out||!(l.item||l.code))return;const p=hit(l);if(p&&lfV(p,y).price===l.price){l.out=lfOut(p,y);if(!l.sup)l.sup=lfSup(p,y)}})}
   if(!lines.length){alert("제품의 판매가를 입력해 주세요");return}
   const bdisc=bundle?pc(LLB.disc):0,bfinal=bundle&&+LLB.final>0?wn(LLB.final):0;
   if(bundle&&!(bdisc>0)&&!bfinal&&!confirm("합산 할인율이 비어 있어요. 할인 없이 기록할까요?"))return;
@@ -2176,6 +2179,35 @@ function ledMain(cur){
 }
 /* ---------- 단가표 (에이스침대 제품별 판매가·납부 단가) ----------
    AMS 같은 외부 화면은 앱이 직접 읽지 않아요. 표를 복사해 붙여 넣거나 CSV 파일로 가져와요(D.prices, 동기화). */
+/* 연도별 단가: 줄의 price·out·cost는 2027년(지금) 금액, y26:{price,out,cost}는 2026년 금액이에요.
+   y26이 아직 없는 줄은 price-versions.json(해가 바뀌며 달라진 판매가)으로 이 줄이 어느 해 금액인지 가려요.
+   · 판매가가 작년 값이면 이 줄은 2026년 금액(2027년 판매가만 알고 원가는 빈칸) · 올해 값이면 2027년 금액(2026년 원가는 빈칸)
+   · 해가 바뀌어도 판매가가 그대로인 제품은 두 해가 같은 금액을 써요. 어느 한 해를 고치는 순간 두 해를 나눠 저장해요. */
+let PVX=null,PVX_P=null,prcYr="2027";
+function pvxLoad(){return PVX_P||(PVX_P=fetch("price-versions.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{PVX={diff:j.diff||{},only:new Set(j.only27||[])};if(page==="revenue"||page==="inventory"||page==="erp")render(true)}).catch(()=>{PVX_P=null}))}
+setTimeout(pvxLoad,800);
+function prcNeed(){if(PVX)return false;pvxLoad();toast("연도별 가격 정보를 불러오는 중이에요. 잠시 뒤 다시 해 주세요");return true}
+const prcYearOf=date=>String(date||today())>="2027"?"2027":"2026",prcAny=v=>!!v&&(v.price>0||v.out>0||v.cost>0);
+function prcY(x,y){ // 그 해에 없는 제품이면 null
+  const raw={price:+x.price||0,out:+x.out||0,cost:+x.cost||+x.sup||0};
+  if(x.y26){if(y==="2026")return prcAny(x.y26)?{price:+x.y26.price||0,out:+x.y26.out||0,cost:+x.y26.cost||0}:null;return prcAny(raw)||!prcAny(x.y26)?raw:null}
+  if(!PVX||!x.code)return raw;if(PVX.only.has(x.code))return y==="2026"?null:raw;
+  const d=PVX.diff[x.code];if(!d)return raw;const old=raw.price===d[0]||raw.price===d[2];
+  return y==="2026"?(old?{...raw,price:d[0]}:{price:d[0],out:0,cost:0}):(old?{price:d[1],out:0,cost:0}:raw);
+}
+function prcSet(x,y,patch){const z={price:0,out:0,cost:0},a=prcY(x,"2026")||z,b=prcY(x,"2027")||z;Object.assign(x,y==="2027"?{...b,...patch}:b);x.y26=y==="2026"?{...a,...patch}:{...a};delete x.sup}
+function prcMake(meta,m,y,only){ // 새 줄. only=직접 더한 제품(그 해에만 넣어요)
+  const d=PVX&&meta.code?PVX.diff[meta.code]:null,x={id:uid(),...meta,...m};
+  if(y==="2026"&&(d||only)){x.y26={...m};Object.assign(x,{price:d?d[1]:0,out:0,cost:0})}else if(only)x.y26={price:d?d[0]:0,out:0,cost:0};
+  return x;
+}
+const prcTwin=(code,name)=>D.prices.find(q=>code?q.code===code:q.name===name);
+function prcAddOne(meta,m){ // 직접 더하기: 다른 해에만 있던 제품이면 그 줄에 이 해 금액을 넣어요
+  const t=prcTwin(meta.code,meta.name);if(t&&!prcY(t,prcYr)){prcUndoPush([t]);prcSet(t,prcYr,m);return}
+  const x=prcMake(meta,m,prcYr,1);prcUndoPush([{id:x.id,_new:1}]);D.prices.push(x);
+}
+function prcYrSet(y){prcYr=y;prcLim=100;prcSel.clear();render(true)}
+const prcYrSeg=fn=>`<div class="tabs" role="tablist" aria-label="단가표 연도" style="margin:0 0 8px">${["2026","2027"].map(y=>`<button type="button" role="tab" aria-selected="${prcYr===y}" class="${prcYr===y?"on":""}" onclick="${fn}('${y}')">${y}년 단가</button>`).join("")}</div>`;
 const PRC_CH=["프레임","매트리스","사이드옵션","슬립케어"];let prcCh="전체",prcSelMode=false;let prcQ="",prcLim=100,prcShowHid=false;const prcSel=new Set();
 const prcNum=v=>{const n=parseInt(String(v==null?"":v).replace(/[^\d-]/g,""),10);return isFinite(n)?n:0};
 function prcSplit(line,d){
@@ -2226,15 +2258,19 @@ function prcPending(){
   toast("확장 프로그램에서 표를 받았어요. 미리보기를 확인하고 가져오기를 눌러 주세요");
 }
 function prcOpenImport(){
+  pvxLoad().then(()=>{if($("#prci"))prcPrev()});
   $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="단가표 가져오기"><div class="row"><b class="grow" style="font-size:18px">단가표 가져오기</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
-  <div class="m sub">AMS의 <b>엑셀 변환 → TAB 포맷 변환</b> 결과(또는 제품 표)를 복사해 아래에 붙여 넣으세요. (CSV 포맷도 읽어요) 첫 줄이 제목(제품명·판매가·납부단가·분류)이면 자동으로 열을 찾고, 제목이 없으면 <b>제품명, 판매가, 납부단가, 분류</b> 순서로 읽어요. AMS 표(코드·분류명·상품명·판매가·출고가·공급가)도 그대로 읽어요. 출고가나 공급가 중 하나만 있으면 <b>출고가 = 공급가 × 1.1(부가세 10%)</b>로 계산해 채워요. 이미 있는 제품은 <b>판매가·출고가·공급가만</b> 바뀌고, 이름·분류와 파일에 없는 제품은 그대로예요.</div>
+  <div id="prcyr" style="margin-top:10px">${prcYrSeg("prcImpYr")}</div><div class="m sub">AMS의 <b>엑셀 변환 → TAB 포맷 변환</b> 결과(또는 제품 표)를 복사해 아래에 붙여 넣으세요. (CSV 포맷도 읽어요) 첫 줄이 제목(제품명·판매가·납부단가·분류)이면 자동으로 열을 찾고, 제목이 없으면 <b>제품명, 판매가, 납부단가, 분류</b> 순서로 읽어요. AMS 표(코드·분류명·상품명·판매가·출고가·공급가)도 그대로 읽어요. 출고가나 공급가 중 하나만 있으면 <b>출고가 = 공급가 × 1.1(부가세 10%)</b>로 계산해 채워요. 이미 있는 제품은 <b>판매가·출고가·공급가만</b> 바뀌고, 이름·분류와 파일에 없는 제품은 그대로예요. 다른 해의 금액도 바뀌지 않아요.</div>
   <div class="form" style="border:0;padding:0"><textarea id="prci" rows="8" placeholder="제품명&#9;판매가&#9;납부단가&#10;퀸 매트리스&#9;1,500,000&#9;900,000" oninput="prcPrev()"></textarea>
   <div class="m" id="prcpv"></div>
   <label class="m">또는 CSV 파일 <input type="file" accept=".csv,.txt,text/csv,text/plain" onchange="prcFile(this)"></label>
   <button class="btn" onclick="prcImport()">가져오기</button></div></div>`;
   $("#modal").classList.add("open");
 }
-function prcPrev(){const r=prcParse(($("#prci")||{}).value),el=$("#prcpv");if(el)el.textContent=r.length?`제품 ${r.length}개를 읽었어요 · 첫 줄: ${r[0].name} / 판매가 ${won(r[0].price)}${r[0].out?" / 출고가 "+won(r[0].out):""}${r[0].cost?" / 공급가 "+won(r[0].cost):""} · ${(p=>`새로 추가 ${p.add.length}개, 금액 바뀜 ${p.up.length}개`)(prcPlan(r))}`:"읽을 수 있는 제품이 아직 없어요"}
+function prcImpYr(y){prcYr=y;prcLim=100;const e=$("#prcyr");if(e)e.innerHTML=prcYrSeg("prcImpYr");prcPrev()}
+/* 파일의 판매가가 어느 해 기준가와 더 맞는지 봐서, 연도를 잘못 고른 것 같으면 알려요 */
+function prcGuessYr(rows){let a=0,b=0;rows.forEach(r=>{const d=PVX&&PVX.diff[r.code];if(d){if(r.price===d[0])a++;else if(r.price===d[1])b++}});return a>=3&&a>b*3?"2026":b>=3&&b>a*3?"2027":""}
+function prcPrev(){const r=prcParse(($("#prci")||{}).value),el=$("#prcpv");if(el)el.textContent=r.length?`제품 ${r.length}개를 읽었어요 · 첫 줄: ${r[0].name} / 판매가 ${won(r[0].price)}${r[0].out?" / 출고가 "+won(r[0].out):""}${r[0].cost?" / 공급가 "+won(r[0].cost):""} · ${(p=>`새로 추가 ${p.add.length}개, 금액 바뀜 ${p.up.length}개`)(prcPlan(r))}${(g=>g&&g!==prcYr?` · ⚠️ 이 파일은 ${g}년 가격으로 보여요. 위에서 연도를 확인해 주세요`:"")(prcGuessYr(r))}`:"읽을 수 있는 제품이 아직 없어요"}
 async function prcFile(inp){
   const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
   const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);
@@ -2247,41 +2283,43 @@ function prcPlan(rows){
   D.prices.forEach(x=>{if(x.code){if(!byC.has(x.code))byC.set(x.code,x)}else if(!byN0.has(x.name))byN0.set(x.name,x);if(!byN.has(x.name))byN.set(x.name,x)});
   rows.forEach(r=>{const k=r.code||r.name;if(seen.has(k))return;seen.add(k);
     const x=r.code?byC.get(r.code)||byN0.get(r.name):byN.get(r.name);if(!x){add.push(r);return}
-    const c={};if(r.price&&r.price!==x.price)c.price=r.price;if(r.cost&&r.cost!==x.cost)c.cost=r.cost;if(r.out&&r.out!==x.out)c.out=r.out;if(r.code&&!x.code)c.code=r.code;if(r.cat&&!x.cat)c.cat=r.cat;
-    if(Object.keys(c).length)up.push([x,c])});
+    const c={},m={},v=prcY(x,prcYr)||{price:0,out:0,cost:0};if(r.price&&r.price!==v.price)m.price=r.price;if(r.cost&&r.cost!==v.cost)m.cost=r.cost;if(r.out&&r.out!==v.out)m.out=r.out;if(r.code&&!x.code)c.code=r.code;if(r.cat&&!x.cat)c.cat=r.cat;
+    if(Object.keys(c).length||Object.keys(m).length)up.push([x,c,m])});
   return {up,add};
 }
 function prcImport(){
   if(!isAdmin())return;
   const rows=prcParse(($("#prci")||{}).value);if(!rows.length){alert("읽을 수 있는 제품이 없어요. 제품명과 판매가 열이 있는지 확인해 주세요");return}
-  const {up,add}=prcPlan(rows),news=add.map(r=>({id:uid(),...r}));
+  if(prcNeed())return;const gy=prcGuessYr(rows);if(gy&&gy!==prcYr&&!confirm(`이 파일은 ${gy}년 가격으로 보여요.\n그래도 ${prcYr}년 단가표에 넣을까요?`))return;
+  const {up,add}=prcPlan(rows),news=add.map(({price,out,cost,...meta})=>prcMake(meta,{price,out,cost},prcYr));
   if(up.length||news.length)prcUndoPush([...up.map(a=>a[0]),...news.map(x=>({id:x.id,_new:1}))]);
-  up.forEach(([x,c])=>Object.assign(x,c));D.prices.push(...news);
+  up.forEach(([x,c,m])=>{if(Object.keys(m).length)prcSet(x,prcYr,m);Object.assign(x,c)});D.prices.push(...news);
   /* 매장 POS에서 손으로 바꿔 둔 옛 가격이 새 판매가를 가리지 않게, 이 파일에 있는 코드만 풀어요 */
-  let pos=0;try{const k="buy.prices",o=JSON.parse(localStorage.getItem(k)||"{}")||{};rows.forEach(r=>{if(r.code&&r.price>0&&o[r.code]!==undefined&&o[r.code]!==r.price){delete o[r.code];pos++}});if(pos){localStorage.setItem(k,JSON.stringify(o));const f=document.querySelector("#posbox iframe");if(f)f.src=f.src}}catch{}
-  closeModal();save();render();toast(`새 제품 ${news.length}개, 금액 바뀐 제품 ${up.length}개${pos?` · POS에서 손으로 바꾼 가격 ${pos}개도 새 가격으로`:""}`);
+  let pos=0;if(prcYr==="2027")try{const k="buy.prices",o=JSON.parse(localStorage.getItem(k)||"{}")||{};rows.forEach(r=>{if(r.code&&r.price>0&&o[r.code]!==undefined&&o[r.code]!==r.price){delete o[r.code];pos++}});if(pos){localStorage.setItem(k,JSON.stringify(o));const f=document.querySelector("#posbox iframe");if(f)f.src=f.src}}catch{}
+  closeModal();save();render();toast(`${prcYr}년 단가표 · 새 제품 ${news.length}개, 금액 바뀐 제품 ${up.length}개${pos?` · POS에서 손으로 바꾼 가격 ${pos}개도 새 가격으로`:""}`);
 }
 function prcEdit(id){
-  const x=id?D.prices.find(q=>q.id===id):{name:"",price:"",cost:"",cat:"",memo:""};if(!x)return;
-  $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="제품"><div class="row"><b class="grow" style="font-size:18px">${id?"제품 고치기":"＋ 제품 추가"}</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
+  const x0=id?D.prices.find(q=>q.id===id):null;if(id&&!x0)return;const x=x0?{...x0,...(prcY(x0,prcYr)||{})}:{name:"",price:"",cost:"",cat:"",memo:""};
+  $("#modal").innerHTML=`<div class="shade2" onclick="closeModal()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="제품"><div class="row"><b class="grow" style="font-size:18px">${id?"제품 고치기":"＋ 제품 추가"} · ${prcYr}년</b><button class="icon" onclick="closeModal()" aria-label="닫기">✕</button></div>
   <div class="form" style="border:0;padding:0"><input id="pn" maxlength="80" placeholder="제품명" value="${esc(x.name)}"><input id="pc" placeholder="분류 (선택, 예: 매트리스)" value="${esc(x.cat||"")}"><input id="pcd" maxlength="30" placeholder="코드 (선택)" value="${esc(x.code||"")}">
   <label class="m">판매가 (원)<input id="pp" type="number" min="0" inputmode="numeric" value="${esc(x.price)}"></label><label class="m">출고가 (원, 비우면 공급가×1.1)<input id="po" type="number" min="0" inputmode="numeric" value="${esc(x.out||"")}"></label><label class="m">공급가 · 회사에 납부할 단가 (원)<input id="pk" type="number" min="0" inputmode="numeric" value="${esc(x.cost||"")}"></label>
   <button class="btn" onclick="prcSave('${id||""}')">저장</button></div></div>`;
   $("#modal").classList.add("open");
 }
 function prcSave(id){
+  if(prcNeed())return;
   const name=$("#pn").value.trim().slice(0,80),price=Math.round(+$("#pp").value||0);if(!name||price<=0){alert("제품명과 판매가를 입력해 주세요");return}
-  const cost=Math.max(0,Math.round(+$("#pk").value||0)),rec={name,cat:$("#pc").value.trim().slice(0,20),code:$("#pcd").value.trim().slice(0,30),price,cost,out:Math.max(0,Math.round(+$("#po").value||0))||(cost?Math.round(cost*1.1):0)};
-  if(id){const x=D.prices.find(q=>q.id===id);if(x)Object.assign(x,rec)}else D.prices.push({id:uid(),...rec});
+  const cost=Math.max(0,Math.round(+$("#pk").value||0)),meta={name,cat:$("#pc").value.trim().slice(0,20),code:$("#pcd").value.trim().slice(0,30)},m={price,cost,out:Math.max(0,Math.round(+$("#po").value||0))||(cost?Math.round(cost*1.1):0)};
+  if(id){const x=D.prices.find(q=>q.id===id);if(x){prcSet(x,prcYr,m);Object.assign(x,meta)}}else prcAddOne(meta,m);
   closeModal();save();render();
 }
-function prcDel(id){if(dataGuard())return;if(!isAdmin()||!confirm("이 제품을 단가표에서 지울까요?"))return;D.prices=D.prices.filter(x=>x.id!==id);save();render()}
-function prcClear(){if(dataGuard())return;if(!isAdmin()||!confirm(`단가표 ${D.prices.length}개를 모두 지울까요? (장부 기록은 그대로예요)`))return;D.prices=[];save();render()}
+function prcDel(id){if(dataGuard())return;if(!isAdmin()||!confirm("이 제품을 단가표에서 지울까요? (2026년·2027년 금액이 함께 지워져요)"))return;D.prices=D.prices.filter(x=>x.id!==id);save();render()}
+function prcClear(){if(dataGuard())return;if(!isAdmin()||!confirm(`단가표 ${D.prices.length}개를 모두 지울까요? (2026년·2027년 금액이 함께 지워져요 · 장부 기록은 그대로예요)`))return;D.prices=[];save();render()}
 
 
 /* ---------- 챕터: 프레임 / 매트리스 / 사이드옵션 / 슬립케어 ---------- */
 function prcTabs(){
-  const vis=D.prices.filter(x=>prcShowHid||!x.hide),cnt=c=>c==="전체"?vis.length:c==="미분류"?vis.filter(x=>!x.ch).length:vis.filter(x=>x.ch===c).length;
+  const vis=D.prices.filter(x=>(prcShowHid||!x.hide)&&prcY(x,prcYr)),cnt=c=>c==="전체"?vis.length:c==="미분류"?vis.filter(x=>!x.ch).length:vis.filter(x=>x.ch===c).length;
   const tabs=["전체",...PRC_CH,...(vis.some(x=>!x.ch)?["미분류"]:[])];
   const todo=vis.filter(x=>!x.ch).length;
   return `<div class="tabs prc-tabs" role="tablist" aria-label="챕터" style="margin:0 0 8px;overflow-x:auto">${tabs.map(c=>`<button type="button" role="tab" class="${prcCh===c?"on":""}" onclick="prcCh='${c}';prcLim=100;render(true)">${c} <small>${cnt(c).toLocaleString("ko-KR")}</small></button>`).join("")}</div>${todo&&todo===vis.length?"":""}${todo?`<div class="row" style="gap:8px;margin:0 4px 8px;align-items:center"><span class="m grow" style="margin:0">챕터가 없는 제품 ${todo.toLocaleString("ko-KR")}개</span><button class="btn ghost" style="padding:4px 12px" onclick="prcAutoCh()">✨ 이름으로 자동 분류</button></div>`:""}`;
@@ -2347,7 +2385,7 @@ function prcBulkHide(h){
 }
 function prcBulkDel(){
   const list=prcSelList();if(!list.length||dataGuard())return;
-  if(!isAdmin()||!confirm(`선택한 ${list.length.toLocaleString("ko-KR")}개를 단가표에서 지울까요? (장부 기록은 그대로예요 · Ctrl+Z로 되돌릴 수 있어요)`))return;
+  if(!isAdmin()||!confirm(`선택한 ${list.length.toLocaleString("ko-KR")}개를 단가표에서 지울까요? (2026년·2027년 금액이 함께 지워져요 · 장부 기록은 그대로예요 · Ctrl+Z로 되돌릴 수 있어요)`))return;
   prcUndoPush(list);const ids=new Set(list.map(x=>x.id));D.prices=D.prices.filter(x=>!ids.has(x.id));prcSel.clear();prcSelMode=false;save();render(true);toast(`${list.length}개를 지웠어요`);
 }
 const prcFmt=n=>n>0?Number(n).toLocaleString("ko-KR"):"";
@@ -2359,16 +2397,17 @@ function prcRow(x){
 /* 칸을 고치면 그 자리에서 바로 저장해요(화면 순서는 다시 그릴 때 정렬돼요). 공급가를 고치면 출고가가 비었거나 '공급가×1.1' 그대로였을 때만 같이 맞춰요 */
 function prcCell(el){
   const tr=el.closest("tr"),x=D.prices.find(q=>q.id===tr.dataset.id);if(!x)return;
-  const c=el.dataset.c;prcUndoPush([{...x}]);
+  const c=el.dataset.c,mon=c==="price"||c==="out"||c==="cost",v0=prcY(x,prcYr)||{price:0,out:0,cost:0};if(mon&&prcNeed()){el.value=prcFmt(v0[c]);return}prcUndoPush([{...x}]);
   if(c==="name"){const v=el.value.trim().slice(0,80);if(!v){el.value=x.name;toast("제품명은 비울 수 없어요");return}x.name=v;el.value=v}
   else if(c==="code"||c==="cat"){const v=el.value.trim().slice(0,c==="code"?30:20);x[c]=v;el.value=v}
   else{
     const n=Math.max(0,prcNum(el.value));
-    if(c==="price"&&n<=0){el.value=prcFmt(x.price);toast("판매가는 0보다 커야 해요");return}
-    if(c==="cost"){const oc=+x.cost||0,auto=!(+x.out)||Math.round(oc*1.1)===+x.out;x.cost=n;if(auto){x.out=n?Math.round(n*1.1):0;const o=tr.querySelector('[data-c="out"]');if(o)o.value=prcFmt(x.out)}}
-    else x[c]=n;
+    if(c==="price"&&n<=0){PRC_UNDO.pop();el.value=prcFmt(v0.price);toast("판매가는 0보다 커야 해요");return}
+    const m={[c]:n};
+    if(c==="cost"&&(!v0.out||Math.round(v0.cost*1.1)===v0.out)){m.out=n?Math.round(n*1.1):0;const o=tr.querySelector('[data-c="out"]');if(o)o.value=prcFmt(m.out)}
+    prcSet(x,prcYr,m);
     el.value=prcFmt(n);
-    const d=prcDiff(x);tr.querySelectorAll("td.d").forEach(td=>{td.textContent=d[td.dataset.d];td.classList.toggle("neg",d.neg)});
+    const d=prcDiff(prcY(x,prcYr)||{});tr.querySelectorAll("td.d").forEach(td=>{td.textContent=d[td.dataset.d];td.classList.toggle("neg",d.neg)});
   }
   save();toast("저장했어요");
 }
@@ -2395,18 +2434,20 @@ function prcKey(e){
 /* 엑셀에서 복사한 칸(탭·줄바꿈)을 붙여넣으면, 누른 칸부터 오른쪽·아래로 채워요. 제품명 칸에서 시작하면 표 끝을 넘는 줄은 새 제품으로 더해요 */
 function prcPaste(e){
   const t=(e.clipboardData||window.clipboardData).getData("text");if(!/[\t\n]/.test(t.replace(/\n$/,"")))return; // 한 칸짜리는 기본 붙여넣기
-  e.preventDefault();
+  e.preventDefault();if(prcNeed())return;
   const rows=t.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(r=>r.split("\t"));
   const el=e.target,tr=el.closest("tr"),c0=PRC_COLS.indexOf(el.dataset.c);let cur=tr;const undo=[],now=Date.now();let added=0,chg=0;
   const trs=[];for(let r=tr;r;r=r.nextElementSibling)if(r.dataset.id)trs.push(r);
   rows.forEach((cells,ri)=>{
-    let x=trs[ri]?D.prices.find(q=>q.id===trs[ri].dataset.id):null;
-    if(!x){if(c0!==0||!(cells[0]||"").trim())return;x={id:uid(),name:"",price:0,cost:0,out:0,cat:"",code:"",_new:1};D.prices.push(x);undo.push({id:x.id,_new:1});added++}
+    let isNew=0;const m={};let x=trs[ri]?D.prices.find(q=>q.id===trs[ri].dataset.id):null;
+    if(!x){if(c0!==0||!(cells[0]||"").trim())return;x={id:uid(),name:"",price:0,cost:0,out:0,cat:"",code:"",_new:1};D.prices.push(x);isNew=1;undo.push({id:x.id,_new:1});added++}
     else undo.push({...x});
+    const v0=isNew?{price:0,out:0,cost:0}:prcY(x,prcYr)||{price:0,out:0,cost:0};
     cells.forEach((v,k)=>{const col=PRC_COLS[c0+k];if(!col)return;v=String(v).trim();
       if(col==="name"){if(v)x.name=v.slice(0,80)}
       else if(col==="code"||col==="cat")x[col]=v.slice(0,col==="code"?30:20);
-      else{const n=Math.max(0,prcNum(v));if(col==="cost"){const oc=+x.cost||0,auto=!(+x.out)||Math.round(oc*1.1)===+x.out;x.cost=n;if(auto)x.out=n?Math.round(n*1.1):0}else x[col]=n}});
+      else{const n=Math.max(0,prcNum(v));if(col==="cost"){const o=m.out===undefined?v0.out:m.out,auto=!o||Math.round(v0.cost*1.1)===o;m.cost=n;if(auto)m.out=n?Math.round(n*1.1):0}else m[col]=n}});
+    if(isNew){const{id,price,cost,out,_new,...meta}=x;Object.assign(x,prcMake(meta,{...v0,...m},prcYr,1),{id})}else if(Object.keys(m).length)prcSet(x,prcYr,m);
     delete x._new;if(!x.name)x.name="이름 없음";chg++;
   });
   if(!chg)return;prcUndoPush(undo);save();render(true);toast(`${chg}줄을 붙여넣었어요${added?` (새 제품 ${added}개)`:""} · Ctrl+Z로 되돌릴 수 있어요`);
@@ -2421,29 +2462,29 @@ function prcNew(e){ // 맨 아래 새 줄: 제품명과 판매가를 적고 Ente
   const g=c=>(tr.querySelector(`[data-n="${c}"]`)||{}).value||"";
   const name=g("name").trim(),price=prcNum(g("price"));
   if(!name||price<=0){if(e.type==="keydown"){e.preventDefault();toast("제품명과 판매가를 적어 주세요")}return}
-  e.preventDefault();const cost=Math.max(0,prcNum(g("cost")));
-  const x={id:uid(),name:name.slice(0,80),code:g("code").trim().slice(0,30),cat:g("cat").trim().slice(0,20),price,cost,out:Math.max(0,prcNum(g("out")))||(cost?Math.round(cost*1.1):0)};if(PRC_CH.includes(prcCh))x.ch=prcCh;
-  prcUndoPush([{id:x.id,_new:1}]);D.prices.push(x);save();render(true);toast("제품을 더했어요");
+  e.preventDefault();if(prcNeed())return;const cost=Math.max(0,prcNum(g("cost")));
+  const meta={name:name.slice(0,80),code:g("code").trim().slice(0,30),cat:g("cat").trim().slice(0,20)};if(PRC_CH.includes(prcCh))meta.ch=prcCh;
+  prcAddOne(meta,{price,cost,out:Math.max(0,prcNum(g("out")))||(cost?Math.round(cost*1.1):0)});save();render(true);toast("제품을 더했어요");
 }
 function prcExport(){
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=prcRows(),out=[["챕터","제품명","코드","분류","판매가","출고가","공급가","차액","차액률(%)"].map(q).join(",")];
   rows.forEach(x=>{const d=(+x.price||0)-(+x.cost||0);out.push([x.ch||"",x.name,x.code||"",x.cat||"",x.price||"",x.out||"",x.cost||"",+x.cost>0?d:"",+x.cost>0&&+x.price>0?Math.round(d/x.price*1000)/10:""].map(q).join(","))});
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv;charset=utf-8"}));a.download="단가표-"+today()+".csv";a.click();toast("현재 표를 CSV로 내보냈어요 ("+rows.length+"줄)")
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv;charset=utf-8"}));a.download="단가표-"+prcYr+"년-"+today()+".csv";a.click();toast("현재 표를 CSV로 내보냈어요 ("+rows.length+"줄)")
 }
 function prcRows(){
   const q=prcQ.trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean),k=prcSort.k,d=prcSort.d;
   const val=x=>k==="diff"?((+x.price||0)-(+x.cost||0)):k==="rate"?(+x.price>0&&+x.cost>0?((+x.price-+x.cost)/+x.price):-1):(["price","out","cost"].includes(k)?(+x[k]||0):k==="ch"?(PRC_CH.indexOf(x.ch)+1||9):String(x[k]||""));
-  return D.prices.filter(x=>(prcShowHid||!x.hide)&&(prcCh==="전체"||(prcCh==="미분류"?!x.ch:x.ch===prcCh))&&(!terms.length||terms.every(t=>((x.code||"")+" "+x.name+" "+(x.cat||"")).toLowerCase().includes(t)))).sort((a,b)=>{const A=val(a),B=val(b);const r=typeof A==="number"?A-B:A.localeCompare(B,"ko");return (r||String(a.name).localeCompare(String(b.name),"ko"))*d});
+  return D.prices.flatMap(x=>{const v=prcY(x,prcYr);return v?[{...x,...v}]:[]}).filter(x=>(prcShowHid||!x.hide)&&(prcCh==="전체"||(prcCh==="미분류"?!x.ch:x.ch===prcCh))&&(!terms.length||terms.every(t=>((x.code||"")+" "+x.name+" "+(x.cat||"")).toLowerCase().includes(t)))).sort((a,b)=>{const A=val(a),B=val(b);const r=typeof A==="number"?A-B:A.localeCompare(B,"ko");return (r||String(a.name).localeCompare(String(b.name),"ko"))*d});
 }
 function prcView(){
   /* 제품이 수천 개라 한 번에 다 그리면 화면이 멈춰요. 100개씩만 그리고 '더 보기'로 늘려요. */
-  const q=prcQ.trim(),all=prcRows(),rows=all.slice(0,prcLim);
-  return `<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="btn grow" onclick="prcOpenImport()">표 붙여넣기 · CSV 가져오기</button><button class="btn ghost" onclick="prcEdit()">＋ 제품</button><button class="btn ghost" onclick="prcExport()">CSV로 내보내기</button><button class="btn ghost" onclick="prcUndo()">↶ 되돌리기</button><button class="btn ${prcSelMode?"":"ghost"}" onclick="prcToggleSel()">${prcSelMode?"✓ 선택 끝내기":"☑ 선택"}</button></div>
-  <input placeholder="제품 검색 (${D.prices.length}개)" value="${esc(prcQ)}" oninput="prcQ=this.value;prcLim=100;clearTimeout(window._prcT);window._prcT=setTimeout(()=>render(true),200)" style="margin-bottom:8px">${q?`<div class="m" style="margin:0 4px 8px">검색 결과 ${all.length.toLocaleString("ko-KR")}개</div>`:""}
-  ${prcTabs()}${prcBar(all)}<div class="card"><h3>제품 단가표 <span class="m sub" style="margin:0">엑셀처럼: 칸을 눌러 바로 고쳐요 · 방향키·Enter 이동 · 여러 칸 붙여넣기 · 머리글 눌러 정렬 · Ctrl+Z 되돌리기</span></h3><div class="body" style="padding:8px 6px">${rows.length?`<div class="prc-wrap"><table class="prct${prcSelMode?" sel":""}"><thead><tr>${prcSelMode?`<th class="ck"><input type="checkbox" class="pck" ${all.length&&all.every(x=>prcSel.has(x.id))?"checked":""} onclick="prcPickAll(this.checked)" aria-label="전체 선택" title="검색된 제품 전체 선택"></th>`:""}<th class="c-nm" onclick="prcSortBy('name')" style="cursor:pointer">제품명${prcArrow('name')}</th><th class="c-cd" onclick="prcSortBy('code')" style="cursor:pointer">코드${prcArrow('code')}</th><th class="c-ch" onclick="prcSortBy('ch')" style="cursor:pointer">챕터${prcArrow('ch')}</th><th class="c-ct" onclick="prcSortBy('cat')" style="cursor:pointer">분류${prcArrow('cat')}</th><th class="r c-n" onclick="prcSortBy('price')" style="cursor:pointer">판매가${prcArrow('price')}</th><th class="r c-n" onclick="prcSortBy('out')" style="cursor:pointer">출고가${prcArrow('out')}</th><th class="r c-n" onclick="prcSortBy('cost')" style="cursor:pointer">공급가${prcArrow('cost')}</th><th class="r c-d" onclick="prcSortBy('diff')" style="cursor:pointer">차액${prcArrow('diff')}</th><th class="r c-d" onclick="prcSortBy('rate')" style="cursor:pointer">차액률${prcArrow('rate')}</th><th></th></tr></thead><tbody>${rows.map(prcRow).join("")}</tbody><tfoot>${prcNewRow()}</tfoot></table></div>`:'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
+  if(!PVX)pvxLoad();const q=prcQ.trim(),all=prcRows(),rows=all.slice(0,prcLim),inY=D.prices.map(x=>prcY(x,prcYr)).filter(Boolean),noOut=inY.filter(v=>!v.out&&!v.cost).length;
+  return `${prcYrSeg("prcYrSet")}${noOut?`<div class="m" style="margin:0 4px 8px">${prcYr}년 출고가를 모르는 제품이 ${noOut.toLocaleString("ko-KR")}개 있어요. ${prcYr}년 기준가 파일을 가져오면 채워져요.</div>`:""}<div class="row" style="gap:8px;margin:4px 0 8px;flex-wrap:wrap"><button class="btn grow" style="min-width:220px" onclick="prcOpenImport()">표 붙여넣기 · CSV 가져오기</button><button class="btn ghost" onclick="prcEdit()">＋ 제품</button><button class="btn ghost" onclick="prcExport()">CSV로 내보내기</button><button class="btn ghost" onclick="prcUndo()">↶ 되돌리기</button><button class="btn ${prcSelMode?"":"ghost"}" onclick="prcToggleSel()">${prcSelMode?"✓ 선택 끝내기":"☑ 선택"}</button></div>
+  <input placeholder="제품 검색 (${inY.length}개)" value="${esc(prcQ)}" oninput="prcQ=this.value;prcLim=100;clearTimeout(window._prcT);window._prcT=setTimeout(()=>render(true),200)" style="margin-bottom:8px">${q?`<div class="m" style="margin:0 4px 8px">검색 결과 ${all.length.toLocaleString("ko-KR")}개</div>`:""}
+  ${prcTabs()}${prcBar(all)}<div class="card"><h3>${prcYr}년 제품 단가표 <span class="m sub" style="margin:0">엑셀처럼: 칸을 눌러 바로 고쳐요 · 방향키·Enter 이동 · 여러 칸 붙여넣기 · 머리글 눌러 정렬 · Ctrl+Z 되돌리기</span></h3><div class="body" style="padding:8px 6px">${rows.length?`<div class="prc-wrap"><table class="prct${prcSelMode?" sel":""}"><thead><tr>${prcSelMode?`<th class="ck"><input type="checkbox" class="pck" ${all.length&&all.every(x=>prcSel.has(x.id))?"checked":""} onclick="prcPickAll(this.checked)" aria-label="전체 선택" title="검색된 제품 전체 선택"></th>`:""}<th class="c-nm" onclick="prcSortBy('name')" style="cursor:pointer">제품명${prcArrow('name')}</th><th class="c-cd" onclick="prcSortBy('code')" style="cursor:pointer">코드${prcArrow('code')}</th><th class="c-ch" onclick="prcSortBy('ch')" style="cursor:pointer">챕터${prcArrow('ch')}</th><th class="c-ct" onclick="prcSortBy('cat')" style="cursor:pointer">분류${prcArrow('cat')}</th><th class="r c-n" onclick="prcSortBy('price')" style="cursor:pointer">판매가${prcArrow('price')}</th><th class="r c-n" onclick="prcSortBy('out')" style="cursor:pointer">출고가${prcArrow('out')}</th><th class="r c-n" onclick="prcSortBy('cost')" style="cursor:pointer">공급가${prcArrow('cost')}</th><th class="r c-d" onclick="prcSortBy('diff')" style="cursor:pointer">차액${prcArrow('diff')}</th><th class="r c-d" onclick="prcSortBy('rate')" style="cursor:pointer">차액률${prcArrow('rate')}</th><th></th></tr></thead><tbody>${rows.map(prcRow).join("")}</tbody><tfoot>${prcNewRow()}</tfoot></table></div>`:'<div class="empty">'+(D.prices.length?"검색 결과가 없어요":"단가표가 비어 있어요. AMS의 제품 표를 복사해 붙여 넣거나 ＋ 제품으로 하나씩 넣어 보세요.")+'</div>'}
   ${all.length>rows.length?`<button class="btn ghost" style="margin-top:10px;width:100%" onclick="prcLim+=200;render()">더 보기 (${(all.length-rows.length).toLocaleString("ko-KR")}개 남음)</button>`:""}
   ${D.prices.length?'<button class="btn ghost" style="margin-top:10px" onclick="prcClear()">단가표 모두 지우기</button>':""}</div></div>
-  <div class="m sub" style="margin:8px 4px">장부 기록에서 제품명을 고르면 판매가와 납부 단가가 자동으로 채워져요. 차액은 판매가 − 납부 단가이고, 할인·배송료는 장부에서 건마다 반영해요.</div>`;
+  <div class="m sub" style="margin:8px 4px">장부 기록에서 제품명을 고르면 판매일에 맞는 해의 판매가와 납부 단가가 자동으로 채워져요. 차액은 판매가 − 납부 단가이고, 할인·배송료는 장부에서 건마다 반영해요.</div>`;
 }
 function addRev(){const a=+$("#ra").value;if(!a)return;const co=$("#rco").value;D.revenue.push({id:uid(),date:$("#rd").value||today(),co,ch:$("#rc").value,amount:a,memo:$("#rm").value.trim()});revCo=co;closeModal();save();render();toast("수익을 기록했어요")}
 
@@ -5206,7 +5247,7 @@ function gSearchIndex(){
   [["travel/","ellttoong.trip"]].forEach(x=>add("☰","메뉴",x[1],"도구 열기",`location.href='${x[0]}'`));
   if(isAdmin()){
     D.ledger.forEach(r=>add("📒","장부",(r.cname||"고객")+" · "+(r.item||"제품"),(r.date||"")+(r.seller?" · "+r.seller:"")+" · "+won(ledTotalOf(r)),`gGoLed(${JSON.stringify(r.cname||r.item||"")})`,(r.cphone||"")+" "+(r.memo||"")+" "+(r.code||"")+" "+(r.lines||[]).map(l=>(l.item||"")+" "+(l.code||"")).join(" ")));
-    D.prices.forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));
+    D.prices.map(x=>({...x,...(prcY(x,"2027")||prcY(x,"2026")||{})})).forEach(x=>add("💲","단가표",x.name,(x.code?x.code+" · ":"")+"판매가 "+won(x.price)+(x.cost?" · 공급가 "+won(x.cost):""),`gGoPrc(${JSON.stringify(x.code||x.name)})`,x.cat));
     D.contents.forEach(c=>add("🗂","컨텐츠",c.title,(CH[c.ch]||"")+" · "+stInfo(c.stage)[1]+(c.due?" · 마감 "+c.due:""),`gGoCon(${JSON.stringify(c.title)})`,c.memo));
     D.todo.forEach(t=>add("☑️","할 일",t.title,(t.date||"")+(t.done?" · 완료":""),`go('todo')`));
     D.revenue.forEach(r=>add("💰","수익",(r.co||"")+" · "+won(r.amount),(r.date||"")+(r.memo?" · "+r.memo:""),`go('revenue')`,r.ch));
@@ -5228,7 +5269,7 @@ function gSearch(v){
   box.classList.add("on");
 }
 function gGoLed(q){revCo=REV_GOAL;revTab="led";ledQ=q;go("revenue")}
-function gGoPrc(q){revCo=REV_GOAL;revTab="prc";prcQ=q;go("revenue")}
+function gGoPrc(q){revCo=REV_GOAL;revTab="prc";prcYr="2027";prcQ=q;go("revenue")}
 function gGoCon(q){window._q=q;cStage="all";go("contents")}
 function gGoEv(d){if(d){schSel=d;schM=d.slice(0,7)}go("schedule")}
 function gGoInv(q){invQ=q;go("inventory")}

@@ -1366,16 +1366,26 @@ var WSX=null,WSIG='';
 function wsApi(){try{if(window.parent&&window.parent!==window&&window.parent.WS&&window.parent.WS.D)return window.parent.WS}catch(e){}return null}
 function wsData(){var a=wsApi();if(a)return a.D;try{var d=JSON.parse(localStorage.getItem('rino-ws')||'null');return d&&Array.isArray(d.prices)?d:null}catch(e){return null}}
 function wsIdx(){if(WSX)return WSX;WSX={};var d=wsData();if(d&&Array.isArray(d.prices))d.prices.forEach(function(x){if(x&&x.code)WSX[x.code]=x});return WSX}
-function wsSig(){var i=wsIdx();return Object.keys(i).map(function(c){var x=i[c];return c+':'+x.price+':'+(x.cost||x.sup||0)+':'+(x.out||0)}).join('|')}
+function wsSig(){var i=wsIdx();return Object.keys(i).map(function(c){var x=i[c];return c+':'+x.price+':'+(x.cost||x.sup||0)+':'+(x.out||0)+(x.y26?':'+x.y26.price+':'+x.y26.cost+':'+x.y26.out:'')}).join('|')}
 function wsWrite(d){var a=wsApi();if(a){a.save()}else{try{d.updated=Date.now();localStorage.setItem('rino-ws',JSON.stringify(d))}catch(e){}}WSX=null;WSIG=wsSig()}
+/* 단가표 줄의 연도별 금액(앱의 prcY·prcSet과 같은 규칙): price·out·cost는 2027년, y26은 2026년 */
+function wsY(x,y){
+  var raw={price:+x.price||0,out:+x.out||0,cost:+x.cost||+x.sup||0},any=function(q){return q.price>0||q.out>0||q.cost>0};
+  if(x.y26)return y==='2026'?{price:+x.y26.price||0,out:+x.y26.out||0,cost:+x.y26.cost||0}:raw;
+  var d=pvDiff(x.code);if(PVD&&PVD.only.has(x.code)&&y==='2026')return {price:0,out:0,cost:0};if(!d)return raw;
+  var old=raw.price===d[0]||raw.price===d[2];
+  return y==='2026'?(old?{price:d[0],out:raw.out,cost:raw.cost}:{price:d[0],out:0,cost:0}):(old?{price:d[1],out:0,cost:0}:raw);
+}
+function wsSplit(x,p26){if(!PVD)return;var a=wsY(x,'2026'),b=wsY(x,'2027');if(p26>0&&!PVD.only.has(x.code))a.price=p26;x.price=b.price;x.out=b.out;x.cost=b.cost;delete x.sup;x.y26=a}
+function wsPrice26(code,price){var d=wsData();if(!d||!PVD)return;var x=d.prices.filter(function(q){return q&&q.code===code})[0];if(!x)return;wsSplit(x,price);if(!wsApi())x.u=Date.now();wsWrite(d)}
 function wsUpsert(v,price,o,sp,name,cat){
   var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];
-  if(!x){if(!(o||sp||price!==v.base))return;x={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:v.code,name:name,cat:cat||'',price:price,cost:sp,out:o};d.prices.push(x)}
-  else{x.price=price;x.cost=sp;x.out=o}
+  if(!x){if(!(o||sp||price!==v.base))return;x={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:v.code,name:name,cat:cat||'',price:price,cost:sp,out:o};if(PVD)x.y26=PVD.only.has(v.code)?{price:0,out:0,cost:0}:{price:pvPrice(v.code,v.base,'2026').price,out:0,cost:0};d.prices.push(x)}
+  else{wsSplit(x,pvPrice(v.code,v.base,'2026').price);x.price=price;x.cost=sp;x.out=o}
   if(!wsApi())x.u=Date.now();
   wsWrite(d);
 }
-function wsPriceReset(v){var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];if(!x)return;x.price=v.base;if(!wsApi())x.u=Date.now();wsWrite(d)}
+function wsPriceReset(v){var d=wsData();if(!d)return;var x=d.prices.filter(function(q){return q&&q.code===v.code})[0];if(!x)return;wsSplit(x,pvPrice(v.code,v.base,'2026').price);x.price=v.base;if(!wsApi())x.u=Date.now();wsWrite(d)}
 function priceOv(code,base){var x=wsIdx()[code];if(x&&x.price>0&&x.price!==base)return Math.round(x.price);return PRICES[code]}
 /* ───── 가격 버전(2026년·2027년) ─────
    price-versions.json: 해가 바뀌며 달라진 판매가 { 코드:[2026, 2027] }와 2027년에 새로 생긴 코드. 사진·제품 설정은 두 버전이 같은 것을 써요.
@@ -1387,8 +1397,9 @@ function pvPrice(code,base,ver){
   /* d[2]가 있으면 매장에 잘못 저장된 원래 금액이에요(그 금액도 올바른 해 가격으로 바꿔요) */
   var d=pvDiff(code),y=ver||PV,b=base,ov;
   if(d&&d.indexOf(base)>=0)b=y==='2026'?d[0]:d[1];
-  if(y==='2026'){var s=+SET.p26[code];if(s>0)return {price:s,base:b};if(d)return {price:b,base:b};ov=priceOv(code,b)}
-  else{ov=priceOv(code,b);if(d&&ov===d[0]&&!SET.k27[code])ov=0} // 단가표에 남아 있는 작년 금액이 올해 가격을 가리지 않게
+  var w=wsIdx()[code],w26=w&&w.y26;
+  if(y==='2026'){if(w26&&w26.price>0)return {price:Math.round(w26.price),base:b};var s=+SET.p26[code];if(s>0)return {price:s,base:b};if(d)return {price:b,base:b};ov=priceOv(code,b)}
+  else{ov=priceOv(code,b);if(d&&ov===d[0]&&!SET.k27[code]&&!(w26&&w.price===ov))ov=0} // 단가표에 남아 있는 작년 금액이 올해 가격을 가리지 않게
   return {price:ov>0?ov:b,base:b};
 }
 function pvKeep26(v){if(!(+SET.p26[v.code]>0)&&!pvDiff(v.code))SET.p26[v.code]=pvPrice(v.code,v.base,'2026').price}
@@ -1397,7 +1408,7 @@ function pvMeta(m){if(m)PV_META=m;if(!PV_META)return;meta=!PVD?PV_META:{updated:
 function pvUI(){
   var b=$('pvsw');b.hidden=!PVD;document.body.classList.toggle('pv26',!!PVD&&PV==='2026');
   Array.prototype.forEach.call(b.querySelectorAll('[data-pv]'),function(x){x.setAttribute('aria-checked',x.getAttribute('data-pv')===PV?'true':'false')});
-  $('pvNote').textContent=!PVD?'':PV==='2026'?'지금 2026년 가격을 보고 있어요. 여기서 고치면 2026년 가격만 바뀌어요. 2026년과 가격이 달라진 상품의 원가는 비워 두고, 원가는 2027년에서만 고쳐요.':'지금 2027년 가격을 보고 있어요. 여기서 고쳐도 2026년 가격은 그대로예요.';
+  $('pvNote').textContent=!PVD?'':PV==='2026'?'지금 2026년 가격을 보고 있어요. 여기서 고치면 2026년 가격만 바뀌어요. 2026년 원가는 앱의 수익 › 단가표 「2026년 단가」에서 고쳐요.':'지금 2027년 가격을 보고 있어요. 여기서 고쳐도 2026년 가격은 그대로예요.';
 }
 function pvSet(y){
   if(!PVD||y===PV)return;
@@ -1409,9 +1420,9 @@ function pvSet(y){
   toast(y+'년 가격으로 바꿨어요'+(miss?' · 장바구니의 '+miss+'개는 2026년에 없던 상품이라 2027년 가격 그대로예요':''));
 }
 function costOf(v){
-  if(PV==='2026'&&pvDiff(v.code))return {o:null,s:null};
   var x=wsIdx()[v.code],c=COSTS[v.code]||{};
-  var o=x&&x.out>0?x.out:(c.o>0?c.o:(v.bo>0?v.bo:null)),sp=x&&(x.cost>0||x.sup>0)?(x.cost>0?x.cost:x.sup):(c.s>0?c.s:(v.bs>0?v.bs:null));
+  var y=x?wsY(x,PV):null;if(PV==='2026'&&(pvDiff(v.code)||(x&&x.y26)))return {o:y&&y.out>0?y.out:null,s:y&&y.cost>0?y.cost:null};
+  var o=y&&y.out>0?y.out:(c.o>0?c.o:(v.bo>0?v.bo:null)),sp=y&&y.cost>0?y.cost:(c.s>0?c.s:(v.bs>0?v.bs:null));
   return {o:o,s:sp};
 }
 function savePrices(){try{localStorage.setItem(PRICE_KEY,JSON.stringify(PRICES));cloudSetDirty();return true}catch(e){return false}}
@@ -4707,7 +4718,7 @@ $('ptSave').addEventListener('click',function(){
   var rows=Array.prototype.slice.call($('ptBody').children),bad=rows.filter(function(tr){return !(numOf(tr.querySelector('input').value)>0)});
   if(bad.length){bad[0].querySelector('input').focus();toast('금액이 비었거나 0인 칸이 있어요');return}
   if(PV==='2026'){
-    rows.forEach(function(tr,i){var v=cur.variants[i],n=numOf(tr.querySelector('input').value);if(n!==v.price){SET.p26[v.code]=n;v.price=n}});
+    rows.forEach(function(tr,i){var v=cur.variants[i],n=numOf(tr.querySelector('input').value);if(n!==v.price){SET.p26[v.code]=n;wsPrice26(v.code,n);v.price=n}});
     saveSet();refresh();renderPriceTable();setInfo();toast('2026년 가격을 저장했어요 · 2027년 가격은 그대로예요');return;
   }
   var pvCh=0;
@@ -4730,7 +4741,7 @@ $('ptSave').addEventListener('click',function(){
 $('ptReset').addEventListener('click',function(){
   if(!cur.variants.some(function(v){return v.price!==v.base||(PV!=='2026'&&PRICES[v.code]!=null)})){toast('이 모델은 바꾼 가격이 없어요');return}
   if(!confirm('「'+cur.name+'」의 가격을 가격표 금액으로 되돌릴까요?'))return;
-  if(PV==='2026')cur.variants.forEach(function(v){delete SET.p26[v.code];if(pvPrice(v.code,v.base).price!==v.base)SET.p26[v.code]=v.base;v.price=v.base});
+  if(PV==='2026')cur.variants.forEach(function(v){delete SET.p26[v.code];if(pvPrice(v.code,v.base).price!==v.base)SET.p26[v.code]=v.base;if((wsIdx()[v.code]||{}).y26)wsPrice26(v.code,v.base);v.price=v.base});
   else{cur.variants.forEach(function(v){if(v.price!==v.base)pvKeep26(v);delete SET.k27[v.code];delete PRICES[v.code];v.price=v.base;wsPriceReset(v)});savePrices()}
   saveSet();refresh();renderPriceTable();setInfo();toast('원래 가격으로 되돌렸어요');
 });
